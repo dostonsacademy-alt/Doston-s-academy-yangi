@@ -3,7 +3,7 @@
 ## Tayyor ✅
 | Qism | Holat |
 |---|---|
-| Supabase baza (`supabase/migrations/` 0001–0013) | Yuklangan; Dashboard → Database → Migrations'da ko'rinadi |
+| Supabase baza (`supabase/migrations/` 0001–0015) | Yuklangan; Dashboard → Database → Migrations'da ko'rinadi |
 | Moliya hisobi (FIFO, ulush, reestr, ketganlar zarari, oy yopish) | Eski Moliya v11.0 bilan solishtirildi — 162/162 mos |
 | Ko'chirish (`supabase/kochirish/kochir.py`, `solishtir.py`) | 30.11.2026 Excel holati ko'chirilgan; qayta-qayta ishga tushirsa bo'ladi |
 | Sayt (GitHub Pages: dostonsacademy-alt.github.io/Doston-s-academy-yangi) | Supabase'ga ulangan: login + PIN, barcha sahifalar, So'rovlar |
@@ -13,6 +13,8 @@
 | Botga kirish (0010–0011) | Faqat telefon raqami: xodim — sayt paroli bilan bir marta tasdiqlaydi; ota-ona — "Farzandingiz shumi?" → Ha → darhol ochiladi (sozlama: OTA_ONA_AVTO_TASDIQ); topilmasa — ismini yozadi, admin tasdiqlaydi. Sayt Telegram ichida ochilsa `mini/` ga o'tadi |
 | Reestr davomat jadvali, ulush tafsiloti (0012) | Reestr → «Davomat jadvali»: o'tgan kunlarni ham o'zgartirish, pul o'zi qayta hisoblanadi; o'qituvchi puli — qaysi o'quvchining qaysi to'lovidan |
 | Rollar (0013) | superadmin, o'qituvchi, **kassir** (faqat to'lov qabul qiladi: bugungi sana, Naqd/Karta/Click/Payme/O'tkazma). Admin o'zi ham o'qituvchi bo'lsa — menyuda «Admin / O'qituvchi» almashtirgichi |
+| O'qituvchi logini, to'lov cheki (0014) | Admin o'zi ham dars bersa — Xodimlar → O'qituvchi → o'z ismi: alohida login (oqt_uchun). To'lov cheki ota-onaga har doim boradi |
+| Reestr tarifi (0015) | Har o'quvchiga alohida (yozilishlar.reestr_tarif); bo'sh — umumiy 659 200; yangi qo'shilganlarga avtomatik 560 000 (REESTR_NARX_YANGI). Reestr → Davomat jadvali → ism → tarif |
 | Ruxsatlar (0009) | anon faqat `mini_*` ni chaqiradi; xodim — sayt sahifalari va PIN; ichki funksiyalar (hisobla, oyni_yop, ledger...) faqat baza ichidan |
 
 ## Keyingi ishlar (tartib bilan)

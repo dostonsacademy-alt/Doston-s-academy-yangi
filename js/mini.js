@@ -282,7 +282,7 @@
 
   // ---------------------------------------------------------------- Ota-ona: xabar sozlamalari
   const OBUNA = [["kelmadi", "Darsga kelmasa", "Shu kuni darsga kelmaganida xabar"], ["test", "Test natijasi", "Ball va guruhdagi o'rni"],
-    ["oylik", "Oylik hisobot", "Oy yakunida davomat, vazifa, natijalar"], ["qarz", "To'lov eslatmasi", "Qarz bo'lsa oy boshida eslatma"], ["tolov", "To'lov cheki", "To'lov qabul qilinganda"]];
+    ["oylik", "Oylik hisobot", "Oy yakunida davomat, vazifa, natijalar"], ["qarz", "To'lov eslatmasi", "Qarz bo'lsa oy boshida eslatma"]];   // to'lov cheki har doim keladi
   function sozlama() {
     const o = M.men.obuna || {};
     const el = ekran(`

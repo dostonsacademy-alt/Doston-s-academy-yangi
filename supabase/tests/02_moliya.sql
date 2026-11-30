@@ -37,6 +37,8 @@ insert into q values
 insert into public.oquvchilar (fish) select fish from q order by kod;
 insert into public.yozilishlar (oquvchi_id, fan_id, kod, qoshilgan, oldingi_qarz, reestr)
   select o.id, 1, q.kod, q.qosh, q.oldingi, q.reestr from q join public.oquvchilar o on o.fish = q.fish;
+-- M-H eski (umumiy 659 200) tarifda — yangi qo'shilganlarga trigger 560 000 beradi, bu yerda eski holatni sinaymiz
+update public.yozilishlar set reestr_tarif = null where kod = 'M-H';
 insert into public.narxlar (yozilish_id, oydan, narx, chegirma_foiz)
   select y.id, '2026-10-01', q.narx, q.cheg from q join public.yozilishlar y on y.kod = q.kod where not q.reestr;
 -- a'zolik
@@ -110,6 +112,15 @@ update public.narxlar set narx = 300000 where yozilish_id = (select id from publ
 select case when (select summa from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'M-A' and oy = '2026-10-01') = 200000
              and (select summa from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'M-A' and oy = '2026-11-01') = 300000
             then 'PASS' else 'FAIL' end || '  yopilgan oktabr o''zgarmadi, noyabr yangi narxda';
+
+-- Reestr tarifi: yangi qo'shilgan reestr — 560 000; M-H ni yangi tarifga o'tkazsak: 560000 × 8 / 12 = 373 333 → 373 000
+select case when (select reestr_tarif from public.yozilishlar where kod = 'M-H') is null then 'PASS' else 'FAIL' end || '  M-H eski tarifda (umumiy)';
+update public.yozilishlar set reestr_tarif = 560000 where kod = 'M-H';
+select public.hisobla((select id from public.yozilishlar where kod = 'M-H')) \g /dev/null
+select case when summa = 373000 then 'PASS' else 'FAIL' end || '  M-H yangi tarif 560000: ' || summa from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'M-H' and h.oy = '2026-11-01';
+insert into public.oquvchilar (fish) values ('Yangi reestr bola');
+insert into public.yozilishlar (oquvchi_id, fan_id, kod, qoshilgan, reestr) select id, 1, 'M-Y', '2026-11-20', true from public.oquvchilar where fish = 'Yangi reestr bola';
+select case when reestr_tarif = 560000 then 'PASS' else 'FAIL' end || '  yangi reestr o''quvchiga avtomatik tarif: ' || reestr_tarif from public.yozilishlar where kod = 'M-Y';
 
 -- Jadval o'zgarishi: G2 endi faqat Du, Chor — kelgusi juma darslari bekor
 select set_config('app.bugun', '2026-11-30', true) \g /dev/null
