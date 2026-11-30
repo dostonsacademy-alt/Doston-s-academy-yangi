@@ -72,14 +72,14 @@
     if (!m.telefon_kerak) return farzandYoz(true);
     const el = ekran(`<div class="auth"><div class="box">
       ${logo()}<h2>${esc(markaz())}</h2>
-      <p class="s">Assalomu alaykum${m.tg && m.tg.ism ? ", " + esc(m.tg.ism) : ""}! Ro'yxatdan o'tish uchun telefon raqamingizni yuboring —
-        u markazdagi ma'lumotlar bilan solishtiriladi va administrator tasdiqlaydi.</p>
+      <p class="s">Assalomu alaykum${m.tg && m.tg.ism ? ", " + esc(m.tg.ism) : ""}! Farzandingiz natijalarini ko'rish uchun telefon raqamingizni ulashing.
+        Raqam markazda yozilgan raqamga mos kelsa — bo'lim darhol ochiladi. Login va parol kerak emas.</p>
       <button class="btn pri katta" id="tel">${ic("phone")} Telefon raqamni yuborish</button>
       <div class="err-t" id="e"></div>
       <p class="small muted" style="margin:18px 0 0">O'qituvchi yoki administratormisiz? <a href="#" id="xodim">Login va parol bilan kirish</a></p>
     </div></div>`);
     el.querySelector("#xodim").onclick = e => { e.preventDefault(); xodimKirish(); };
-    el.querySelector("#tel").onclick = () => {
+    const sora = () => {
       const e = el.querySelector("#e"); e.textContent = "";
       if (!TG || !TG.requestContact || !TG.isVersionAtLeast || !TG.isVersionAtLeast("6.9")) { e.textContent = "Telegram ilovangizni yangilang (raqam yuborish uchun)."; return; }
       TG.requestContact(async (ok, javob) => {
@@ -91,11 +91,15 @@
           M.men = await API.mini("telefon", { p_kontakt: imzoli });
           haptic("success");
           if (M.men.xodim) return rol("xodim");
+          if (tasdiqlangan().length) { toast("Xush kelibsiz! Farzandingiz ma'lumotlari ochildi", "ok"); return rol("ota"); }
           if (!M.men.topildi) return farzandYoz(true);
           royxat();
         } catch (x) { xatoEkran(x.message, true); }
       });
     };
+    el.querySelector("#tel").onclick = sora;
+    // birinchi ochilishda Telegram o'zi "raqamni ulashasizmi?" deb so'raydi — ota-ona faqat "Ulashish"ni bosadi
+    if (!royxat.soraldi) { royxat.soraldi = true; setTimeout(sora, 400); }
   }
 
   function xodimKirish() {

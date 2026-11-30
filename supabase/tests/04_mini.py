@@ -12,6 +12,10 @@ def imzo(maydon):
     return urllib.parse.urlencode(maydon, quote_via=urllib.parse.quote)
 
 
+def kontakt(uid, tel):
+    return imzo({"auth_date": str(int(time.time())), "contact": json.dumps({"user_id": uid, "phone_number": tel, "first_name": "X"}, separators=(",", ":"))})
+
+
 def init(uid, ism):
     return imzo({"auth_date": str(int(time.time()) - 10), "user": json.dumps({"id": uid, "first_name": ism}, separators=(",", ":"))})
 
@@ -64,6 +68,8 @@ select pg_temp.s('farzand', $$ (select string_agg(format('%s %s: kel %s/%s, vazi
        from jsonb_array_elements(public.mini_farzand({ONA}, 801, null) -> 'fanlar') f) $$);
 select pg_temp.s('begona farzand', $$ public.mini_farzand({ONA}, 802, null)::text $$);
 select pg_temp.s('ro''yxatdan o''tmagan', $$ public.mini_farzand({BEGONA}, 801, null)::text $$);
+select pg_temp.s('avto ulanish (raqam mos)', $$ (public.mini_telefon({q(init(6005, "Ota"))}, {q(kontakt(6005, '+998 90 000 00 02'))}) -> 'farzandlar')::text $$);
+select pg_temp.s('kutilgan so''rovlar / bildirishnoma', $$ jsonb_array_length(public.sorovlar_royxati() -> 'ota_ona') || ' / ' || (select sarlavha from public.bildirishnomalar order by id desc limit 1) $$);
 select pg_temp.s('obuna', $$ public.mini_obuna({ONA}, 'qarz', false)::text $$);
 select pg_temp.s('mini_men', $$ (public.mini_men({ONA}) -> 'farzandlar')::text $$);
 select pg_temp.s('anon: mini_soro / oyni_yop / hisobla / ledger / sayt_bosh', $$

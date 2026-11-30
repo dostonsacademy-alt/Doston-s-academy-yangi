@@ -23,6 +23,7 @@ create function pg_temp.s(izoh text, ifoda text) returns text language plpgsql a
 declare r text; begin execute 'select (' || ifoda || ')::text' into r; return izoh || ': ' || coalesce(r, 'null');
 exception when others then return izoh || ': XATO — ' || sqlerrm; end $f$;
 insert into vault.decrypted_secrets values ('telegram_bot_token', '{TOKEN}');
+update public.sozlamalar set qiymat = 'false' where kalit = 'OTA_ONA_AVTO_TASDIQ';   -- admin tasdiqlaydigan yo'l
 insert into auth.users (id, email, encrypted_password) values ('00000000-0000-0000-0000-0000000000aa', 'admin@doston.local', extensions.crypt('admin123', extensions.gen_salt('bf')));
 insert into public.xodimlar (id, auth_id, login, ism, rol, telefon) values
   ('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000aa', 'admin', 'Admin', 'superadmin', null),

@@ -245,6 +245,10 @@
         <div class="card"><div class="card-h"><h3>Markaz</h3></div><div class="card-b"><div class="form">
           ${f("MARKAZ_NOMI", "Markaz nomi", "")}${f("MARKAZ_TELEFON", "Telefon", "Hisobotlar va botda ko'rsatiladi")}</div></div></div>
         <div class="card"><div class="card-h"><h3>Telegram bot</h3></div><div class="card-b"><div class="form">
+          <div class="fld"><label>Ota-onani ulash</label><select class="inp" data-k="OTA_ONA_AVTO_TASDIQ">
+            <option value="true" ${String(s.OTA_ONA_AVTO_TASDIQ) !== "false" ? "selected" : ""}>Raqami mos kelsa — darhol ulanadi</option>
+            <option value="false" ${String(s.OTA_ONA_AVTO_TASDIQ) === "false" ? "selected" : ""}>Har birini admin tasdiqlaydi</option></select>
+            <span class="small faint">Telegram tasdiqlagan raqam o'quvchining ota-ona raqamiga mos kelsa</span></div>
           ${f("QARZ_ESLATMA_KUNLARI", "Qarz eslatma kunlari", "Masalan: 10, 20, 30")}${f("KUNLIK_SOAT", "Kunlik xulosa soati", "0–23", "numeric")}</div></div></div></div>
         <div style="margin:16px 0"><button class="btn pri" id="sSaqla">Saqlash</button></div>
         <div class="grid g2"><div class="card"><div class="card-h"><h3>Fanlar</h3></div>${d.fanlar.map(x => `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>${esc(x.fan)}</b><span>O'quvchi kodi: ${esc(x.harf)}-1001…</span></div></div>`).join("")}
