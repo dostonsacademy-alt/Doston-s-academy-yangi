@@ -18,7 +18,6 @@
     document.body.innerHTML = `<div class="auth"><form class="box" autocomplete="on">
       ${logo()}
       <h2>${esc(markaz())}</h2><p class="s">Boshqaruv paneliga kirish</p>
-      ${API.DEMO ? `<div class="note blue" style="margin-bottom:16px"><div><b>Namuna rejim</b><p>API ulanmagan — ma'lumotlar o'ylab topilgan. Kirish: <b>admin</b> / <b>admin123</b> yoki <b>aziz</b> / <b>123456</b>, PIN: <b>1234</b></p></div></div>` : ""}
       <div class="stack">
         <div class="fld"><label for="l">Login</label><input class="inp" id="l" name="username" autocomplete="username" required autocapitalize="none"></div>
         <div class="fld"><label for="p">Parol</label><input class="inp" id="p" name="password" type="password" autocomplete="current-password" required></div>
@@ -85,7 +84,6 @@
       if (n === "ok") return yubor();
       if (pin.length >= 6) return;
       pin += n; chiz();
-      if (bosqich === 0 && pin.length === 4 && API.DEMO) yubor();
     };
     el.addEventListener("click", e => {
       const b = e.target.closest("[data-n],[data-x]");
@@ -118,13 +116,14 @@
     if (A) {
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlar"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilar"], ["#/reestr", "bank", "Reestr"],
         ["#/tolovlar", "wallet", "To'lovlar"], ["#/qarzdorlar", "alert", "Qarzdorlar"], ["#/hisobotlar", "chart", "Hisobotlar"]]]);
-      s.push(["Boshqaruv", [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sozlamalar", "gear", "Sozlamalar"], ["#/amallar", "log", "Amallar jurnali"]]]);
+      s.push(["Boshqaruv", [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sorovlar", "bell", "So'rovlar"], ["#/sozlamalar", "gear", "Sozlamalar"], ["#/amallar", "log", "Amallar jurnali"]]]);
       s.push(["Hisob", [["#/profil", "user", "Profil"]]]);
     } else {
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlarim"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilarim"], ["#/reestr", "bank", "Reestr"], ["#/qarzdorlar", "alert", "To'lov holati"]]]);
       s.push(["Hisob", [["#/oyligim", "wallet", "Mening oyligim"], ["#/profil", "user", "Profil"]]]);
     }
-    return s.map(([t, a]) => `<div class="nav-sec">${t}</div><nav class="nav">${a.map(([h, i, l]) => `<a href="${h}" data-h="${h}">${ic(i)}<span class="lbl">${l}</span></a>`).join("")}</nav>`).join("");
+    const son = { "#/sorovlar": m.bildirishnoma || 0 };
+    return s.map(([t, a]) => `<div class="nav-sec">${t}</div><nav class="nav">${a.map(([h, i, l]) => `<a href="${h}" data-h="${h}">${ic(i)}<span class="lbl">${l}</span>${son[h] ? `<span class="cnt">${son[h]}</span>` : ""}</a>`).join("")}</nav>`).join("");
   }
 
   function qobiq() {
@@ -141,13 +140,12 @@
       </aside>
       <div class="scrim"></div>
       <div class="main">
-        ${API.DEMO ? `<div class="banner">${ic("eye")} Namuna rejim — ma'lumotlar o'ylab topilgan, jadvallarga hech narsa yozilmaydi.</div>` : ""}
         ${m.sifatida ? `<div class="banner">${ic("eye")} Siz <b>${esc(m.sifatida)}</b> (o'qituvchi) ko'rinishidasiz. <a href="#" id="sifatChiq" style="margin-left:auto;font-weight:600">Admin ko'rinishiga qaytish</a></div>` : ""}
         <header class="top">
           <button class="ibtn burger" id="burger" aria-label="Menyu">${ic("menu")}</button>
           <div class="search" id="qidir" role="button" tabindex="0">${ic("search")}<span class="lbl">Qidirish: o'quvchi, guruh, sahifa…</span><kbd>Ctrl K</kbd></div>
           <div class="sp"></div>
-          <span class="chip" id="sinx" title="Ma'lumotlar Google jadvallardan olinadi"><span class="dot"></span><span id="sinxT">Yangilandi</span></span>
+          <span class="chip" id="sinx" title="Ma'lumotlar Supabase bazasidan"><span class="dot"></span><span id="sinxT">Yangilandi</span></span>
           ${f.rol === "admin" ? `<label class="sifat ${m.sifatida ? "on" : ""}" title="O'qituvchi ko'rinishida tekshirish">${ic("eye")}<select id="sifat"><option value="">Admin</option>${m.oqituvchilar.map(o => `<option ${o === m.sifatida ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>` : ""}
           <button class="ibtn" id="yanBtn" title="Yangilash" aria-label="Yangilash">${ic("refresh")}</button>
           <button class="ibtn hide-m" id="temaBtn" title="Tun / kun" aria-label="Mavzu">${ic(tema() === "dark" ? "sun" : "moon")}</button>
@@ -259,7 +257,9 @@
   document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && App.men) { e.preventDefault(); palitra(); } });
 
   // ---------------------------------------------------------------- Boshlash
+  let tayyor = false;
   async function boshla() {
+    if (!tayyor) { tayyor = true; try { await API.tayyor(); } catch (e) { } }
     if (!API.token) return kirishEkran();
     document.body.innerHTML = `<div class="loading" style="min-height:100vh"><span class="spin"></span> ${esc(markaz())}</div>`;
     try { App.men = await API.soro("men"); }

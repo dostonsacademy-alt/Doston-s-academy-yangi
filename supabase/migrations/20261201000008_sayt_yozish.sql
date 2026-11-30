@@ -538,7 +538,8 @@ language plpgsql security definer set search_path = public as $$
 declare c jsonb := public.sayt_ctx(p);
 begin
   perform public.sayt_admin(c);
-  return public.sorov_hal_((c ->> 'xodim')::uuid, p ->> 'turi', (p ->> 'id')::int, (p ->> 'ha')::boolean, nullif(p ->> 'oquvchi', '')::int);
+  return public.sorov_hal_((c ->> 'xodim')::uuid, p ->> 'turi', (p ->> 'id')::int, (p ->> 'ha')::boolean,
+                          coalesce(nullif(p ->> 'oquvchi', '')::int, (select oquvchi_id from public.yozilishlar where kod = p ->> 'oquvchiKod')));
 end $$;
 
 create or replace function public.sayt_bildirishnomalar(p jsonb default '{}') returns jsonb

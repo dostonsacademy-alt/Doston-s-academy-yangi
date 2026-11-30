@@ -9,7 +9,7 @@
   S.reestr = async (el, arg, q) => {
     await App.yukla(el, "reestr", { oy: q.oy }, d => {
       const tl = d.talaba;
-      let h = `<div class="head-row"><div><h1 class="page">Reestr (davlat) o'quvchilar</h1><p class="sub" style="margin:0">Alohida yuritiladi · davomat fan jadvallaridan olinadi</p></div><div class="sp"></div>${oySel(d.oylar, d.oy)}</div>`;
+      let h = `<div class="head-row"><div><h1 class="page">Reestr (davlat) o'quvchilar</h1><p class="sub" style="margin:0">Alohida yuritiladi · davomat jurnaldan olinadi</p></div><div class="sp"></div>${oySel(d.oylar, d.oy)}</div>`;
       if (d.admin) {
         const R = d.R, gl = d.guruh.slice().sort((a, b) => b.r.yoq - a.r.yoq);
         h += `<div class="grid g-main" style="margin-bottom:16px"><div>${App.reestrKarta(R, d.oy, false)}
@@ -24,7 +24,7 @@
             ${d.guruh.filter(g => g.belgilanmagan.length).map(g => `<a class="list-item" href="#/jurnal/${encodeURIComponent(g.fan)}/${encodeURIComponent(g.guruh)}"><span class="ic amber">${ic("cal")}</span><div class="tx"><b>${esc(g.guruh)} · ${esc(g.fan)}</b><span>${g.belgilanmagan.length} ta dars belgilanmagan: ${g.belgilanmagan.map(s => s.slice(8)).join(", ")}</span></div><span class="chev">${ic("chev")}</span></a>`).join("") ||
               `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>Hammasi belgilangan</b></div></div>`}
             ${gl.filter(g => g.r.yoq > 0).slice(0, 4).map(g => `<div class="list-item"><span class="ic red">${ic("trend")}</span><div class="tx"><b>${esc(g.guruh)} · ${esc(g.fan)}</b><span>Bu oy yo'qotildi: ${som(g.r.yoq)}</span></div></div>`).join("")}</div>
-            <div class="card kpi"><div class="v num">${ming(d.davlat.tolangan * 1000)}<small>so'm</small></div><div class="l">Davlatdan tushgan (${oyNomi(d.oy)} uchun)</div>
+            <div class="card kpi"><div class="v num">${ming(d.davlat.tolangan)}<small>so'm</small></div><div class="l">Davlatdan tushgan (${oyNomi(d.oy)} uchun)</div>
               <div class="d">Hisoblangan: <b>${som(d.davlat.kutilgan)}</b> · Kutilmoqda: <b>${som(Math.max(d.davlat.kutilgan - d.davlat.tolangan - d.davlat.zarar, 0))}</b><br>O'qituvchi ulushi: <b>${d.ulush}%</b> · To'liq oylik: <b>${som(d.narx)}</b></div></div>
           </div></div>
           <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Guruhlar bo'yicha</h3><p>Eng ko'p yo'qotayotganlar tepada</p></div><div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Guruh</th><th class="r">O'quvchi</th><th class="r">Dars o'tildi</th><th class="r">Ishlangan</th><th class="r">Yo'qotilgan</th><th class="r">Prognoz</th><th class="r">Maksimal</th></tr></thead><tbody>
@@ -37,9 +37,9 @@
           ${d.admin ? `<td class="r num" data-l="Ishlangan">${som(t.ish)}</td><td class="r num bold" data-l="Prognoz">${som(t.prog)}</td>` : ""}</tr>`).join("") || `<tr><td colspan="8" class="empty">Bu oyda reestr o'quvchi yo'q</td></tr>`}
         </tbody></table></div></div>
         <details class="card" style="margin-top:16px"><summary class="card-h" style="padding-bottom:16px;cursor:pointer;color:var(--blue);font-weight:600">${ic("eye")} Qanday hisoblanadi?</summary><div class="card-b small" style="padding-top:0">
-          <p>Reestr o'quvchining oylik summasi = <b>to'liq oylik (REESTR_NARX)</b> × <b>kelgan darslar</b> ÷ <b>oydagi barcha rejadagi darslar</b> (Moliya jadvalidagi formula bilan bir xil).</p>
+          <p>Reestr o'quvchining oylik summasi = <b>to'liq oylik (REESTR_NARX)</b> × <b>kelgan darslar</b> ÷ <b>oydagi barcha rejadagi darslar</b>.</p>
           <p><b>Ishlangan</b> — hozirgacha kelgan darslar uchun. <b>Prognoz</b> — qolgan darslarga hozirgi davomat foizi bilan kelsa. <b>Maksimal</b> — barcha darslarga kelsa.</p>
-          <p>Davlat puli keyingi oy «Davlat» usulida yoziladi. Kelajak edu (Face ID) bilan ulanganda davomat o'sha yerdan olinadi — hozircha fan jadvalidagi belgilar ishlatiladi.</p></div></details>`;
+          <p>Davlat puli keyingi oy «Davlat» usulida yoziladi. Kelajak edu (Face ID) bilan ulanganda davomat o'sha yerdan olinadi — hozircha jurnaldagi belgilar ishlatiladi.</p></div></details>`;
       el.innerHTML = h;
       oyBog(el, "#/reestr");
     });
@@ -56,22 +56,25 @@
       Object.keys(d.kassa).filter(k => k.slice(0, 7) === oy).forEach(k => Object.keys(d.kassa[k]).forEach(u => { oyK[u] = (oyK[u] || 0) + d.kassa[k][u]; }));
       const norm = s => String(s || "").toLowerCase().replace(/[ʻʼ'`‘’]/g, "");
       const t = d.tolovlar.filter(x => (!f.oy || x.sana.slice(0, 7) === f.oy) && (!f.s || norm(x.oq + " " + x.izoh + " " + x.usul).includes(norm(f.s))));
-      el.innerHTML = `<div class="head-row"><div><h1 class="page">To'lovlar</h1><p class="sub" style="margin:0">Moliya → «To'lovlar» varag'i bilan bir xil</p></div><div class="sp"></div><button class="btn ok" id="yTol">${ic("plus")} To'lov qabul qilish</button></div>
+      el.innerHTML = `<div class="head-row"><div><h1 class="page">To'lovlar</h1><p class="sub" style="margin:0">Avval eng eski qarz yopiladi, ortgani avans bo'ladi</p></div><div class="sp"></div><button class="btn ok" id="yTol">${ic("plus")} To'lov qabul qilish</button></div>
         <div class="grid g3 keep2" style="margin-bottom:16px">
-          <div class="card kpi green"><div class="v num">${ming(jamiB * 1000)}<small>so'm</small></div><div class="l">Bugungi tushum</div><div class="d">${Object.keys(bk).map(u => `${esc(u)}: <b>${som(bk[u])}</b>`).join(" · ") || "Hali to'lov yo'q"}</div></div>
-          <div class="card kpi"><div class="v num">${ming(Object.values(oyK).reduce((a, x) => a + x, 0) * 1000)}<small>so'm</small></div><div class="l">${oyNomi(oy)} kassasi</div><div class="d">${Object.keys(oyK).map(u => `${esc(u)}: <b>${som(oyK[u])}</b>`).join("<br>") || "—"}</div></div>
+          <div class="card kpi green"><div class="v num">${ming(jamiB)}<small>so'm</small></div><div class="l">Bugungi tushum</div><div class="d">${Object.keys(bk).map(u => `${esc(u)}: <b>${som(bk[u])}</b>`).join(" · ") || "Hali to'lov yo'q"}</div></div>
+          <div class="card kpi"><div class="v num">${ming(Object.values(oyK).reduce((a, x) => a + x, 0))}<small>so'm</small></div><div class="l">${oyNomi(oy)} kassasi</div><div class="d">${Object.keys(oyK).map(u => `${esc(u)}: <b>${som(oyK[u])}</b>`).join("<br>") || "—"}</div></div>
           <a class="card kpi red" href="#/qarzdorlar" style="color:inherit"><div class="v">${ic("alert")}</div><div class="l">Qarzdorlar ro'yxati</div><div class="d">Qarzdorni tanlab, bir bosishda to'lov yozing</div></a>
         </div>
         <div class="filters"><input class="inp grow" id="ts" placeholder="O'quvchi, izoh, usul…" value="${esc(f.s)}">
           <select class="inp" id="to"><option value="">Barcha oylar</option>${d.oylar.slice().reverse().map(o => `<option value="${o}" ${o === f.oy ? "selected" : ""}>${oyNomi(o)}</option>`).join("")}</select></div>
-        <div class="card"><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>Sana</th><th>O'quvchi</th><th class="r">Summa</th><th>Usul</th><th>O'qituvchi</th><th>Taqsimot</th><th>Izoh</th></tr></thead><tbody>
+        <div class="card"><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>Sana</th><th>O'quvchi</th><th class="r">Summa</th><th>Usul</th><th>O'qituvchi</th><th>Taqsimot</th><th>Izoh</th><th></th></tr></thead><tbody>
         ${t.slice(0, 300).map(x => `<tr><td class="first">${sana(x.sana)}<span class="show-m"> · ${esc(x.oq)}</span></td><td data-l="O'quvchi" class="hide-m">${esc(x.oq)}${!x.id ? ' <span class="pill red">aniqlanmagan</span>' : ""}</td>
-          <td class="r num bold" data-l="Summa" style="color:${x.usul === "Zarar" ? "var(--red)" : "inherit"}">${som(x.summa)}</td><td data-l="Usul">${esc(x.usul)}</td><td data-l="O'qituvchi">${esc(x.oqt)}</td><td data-l="Taqsimot" class="small">${esc(x.taq)}</td><td data-l="Izoh" class="small">${esc(x.izoh)}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">To'lov yo'q</td></tr>`}
-        </tbody></table></div></div><p class="small muted">To'lovlar o'chirilmaydi. Xato yozilgan bo'lsa — Moliya jadvalida tuzating yoki izoh qoldiring.</p>`;
+          <td class="r num bold" data-l="Summa" style="color:${x.usul === "Zarar" ? "var(--red)" : "inherit"}">${som(x.summa)}</td><td data-l="Usul">${esc(x.usul)}</td><td data-l="O'qituvchi">${esc(x.oqt)}</td><td data-l="Taqsimot" class="small">${esc(x.taq)}</td><td data-l="Izoh" class="small">${esc(x.izoh)}${x.qabul ? `<br><span class="faint">qabul: ${esc(x.qabul)}</span>` : ""}</td>
+          <td>${x.bekor ? '<span class="pill gray">bekor</span>' : `<button class="btn sm danger" data-bekor="${x.q}" title="Bekor qilish">✕</button>`}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">To'lov yo'q</td></tr>`}
+        </tbody></table></div></div><p class="small muted">To'lovlar o'chirilmaydi. Xato yozilgan bo'lsa — «Bekor qilish» (sababi bilan), keyin to'g'risini qayta yozing.</p>`;
       const ts = el.querySelector("#ts");
       ts.oninput = () => { f.s = ts.value; const p = ts.selectionStart; chiz(d); const n = el.querySelector("#ts"); n.focus(); n.setSelectionRange(p, p); };
       el.querySelector("#to").onchange = e => { f.oy = e.target.value; chiz(d); };
       el.querySelector("#yTol").onclick = tanlaVaTol;
+      el.querySelectorAll("[data-bekor]").forEach(b => b.onclick = () => modal({ sarl: "To'lovni bekor qilish", html: `<p style="margin-top:0">To'lov o'chirilmaydi — «bekor» deb belgilanadi va hisobdan chiqadi.</p><div class="fld"><label>Sababi</label><input class="inp" id="bs" placeholder="Masalan: summa xato yozilgan"></div>`,
+        tugmalar: [{ matn: "Yopish" }, { matn: "Bekor qilish", cls: "pri", f: async m => { await API.soro("tolovBekor", { q: Number(b.dataset.bekor), sabab: qiy(m, "#bs") }); API.keshTozala(); toast("Bekor qilindi", "ok"); App.route(); } }] }));
     }
     async function tanlaVaTol() {
       const o = await API.soro("oquvchilar", {}, { kesh: "oquvchilar{}" + API.sifatida });
@@ -101,7 +104,7 @@
         const jOld = oddiy.reduce((a, t) => a + t.qOld, 0), jShu = oddiy.reduce((a, t) => a + t.qJor, 0);
         h = `<div class="head-row"><div><h1 class="page">Qarzdorlar</h1><p class="sub" style="margin:0">${q.g ? esc(q.g.replace("|", " · ")) + " · <a href='#/qarzdorlar'>hammasi</a>" : "Faqat qarzi borlar"}</p></div></div>
         <div class="grid g3 keep2" style="margin-bottom:16px"><div class="card kpi red"><div class="v num">${oddiy.length}<small>ta</small></div><div class="l">Qarzdor o'quvchi</div><div class="d">Jami: <b>${som(jOld + jShu)}</b></div></div>
-          <div class="card kpi"><div class="v num">${ming(jShu * 1000)}<small>so'm</small></div><div class="l">${oyNomi(d.joriy)} uchun</div><div class="d">Oldingi oylardan: <b>${som(jOld)}</b></div></div>
+          <div class="card kpi"><div class="v num">${ming(jShu)}<small>so'm</small></div><div class="l">${oyNomi(d.joriy)} uchun</div><div class="d">Oldingi oylardan: <b>${som(jOld)}</b></div></div>
           <div class="card kpi"><div class="v num">${rs.length}<small>ta</small></div><div class="l">Reestr (davlatdan kutilmoqda)</div><div class="d">${som(rs.reduce((a, t) => a + t.qarz, 0))}</div></div></div>`;
         h += Object.keys(gur).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map(k => {
           const a = gur[k].filter(t => !t.ketgan).sort((x, y) => (x.reestr - y.reestr) || (y.qarz - x.qarz));
@@ -125,12 +128,12 @@
   S.hisobotlar = async (el, arg, q) => {
     await App.yukla(el, "statistika", { oy: q.oy }, d => {
       const J = d.jami, mx = Math.max(1, ...d.dinamika.map(x => Math.max(x.kutilma, x.tolandi)));
-      el.innerHTML = `<div class="head-row"><div><h1 class="page">Hisobotlar</h1><p class="sub" style="margin:0">Moliya → «📊 Statistika» bilan bir xil hisob</p></div><div class="sp"></div>${oySel(d.oylar, d.oy)}<button class="btn" onclick="print()">Chop etish</button></div>
+      el.innerHTML = `<div class="head-row"><div><h1 class="page">Hisobotlar</h1><p class="sub" style="margin:0">Oylar bo'yicha moliya va o'qituvchilar hisob-kitobi</p></div><div class="sp"></div>${oySel(d.oylar, d.oy)}<button class="btn" onclick="print()">Chop etish</button></div>
         <div class="grid g4 keep2" style="margin-bottom:16px">
-          <div class="card kpi"><div class="v num">${ming(J.kutilma * 1000)}<small>so'm</small></div><div class="l">Kutilma</div><div class="d">Ketganlar zarari ayirilgan</div></div>
-          <div class="card kpi green"><div class="v num">${ming(J.tolandi * 1000)}<small>so'm</small></div><div class="l">To'landi</div><div class="d">${J.foiz == null ? "—" : J.foiz + "%"}</div></div>
-          <div class="card kpi red"><div class="v num">${ming(J.tolanmadi * 1000)}<small>so'm</small></div><div class="l">To'lanmadi</div><div class="d">Zarar (ketganlar): <b>${som(d.J.zarar)}</b></div></div>
-          <div class="card kpi"><div class="v num">${ming(d.J.kassa * 1000)}<small>so'm</small></div><div class="l">Kassaga jami tushum</div><div class="d">Eski qarzdan: <b>${som(d.J.eski)}</b><br>${Object.keys(d.usul).map(u => `${esc(u)}: <b>${som(d.usul[u])}</b>`).join(" · ")}</div></div></div>
+          <div class="card kpi"><div class="v num">${ming(J.kutilma)}<small>so'm</small></div><div class="l">Kutilma</div><div class="d">Ketganlar zarari ayirilgan</div></div>
+          <div class="card kpi green"><div class="v num">${ming(J.tolandi)}<small>so'm</small></div><div class="l">To'landi</div><div class="d">${J.foiz == null ? "—" : J.foiz + "%"}</div></div>
+          <div class="card kpi red"><div class="v num">${ming(J.tolanmadi)}<small>so'm</small></div><div class="l">To'lanmadi</div><div class="d">Zarar (ketganlar): <b>${som(d.J.zarar)}</b></div></div>
+          <div class="card kpi"><div class="v num">${ming(d.J.kassa)}<small>so'm</small></div><div class="l">Kassaga jami tushum</div><div class="d">Eski qarzdan: <b>${som(d.J.eski)}</b><br>${Object.keys(d.usul).map(u => `${esc(u)}: <b>${som(d.usul[u])}</b>`).join(" · ")}</div></div></div>
         <div class="grid g2" style="margin-bottom:16px"><div class="card"><div class="card-h"><h3>O'qituvchilar bo'yicha · ${oyNomi(d.oy)}</h3></div><div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>O'qituvchi</th><th class="r">Kutilma</th><th class="r">To'landi</th><th class="r">To'lanmadi</th><th class="r">%</th></tr></thead><tbody>
           ${d.oqt.map(r => `<tr><td class="first">${esc(r.nm)}</td><td class="r num" data-l="Kutilma">${som(r.kutilma)}</td><td class="r num" data-l="To'landi">${som(r.tolandi)}</td><td class="r num" data-l="To'lanmadi" style="color:var(--red)">${som(r.tolanmadi)}</td><td class="r bold" data-l="%">${r.foiz == null ? "—" : r.foiz + "%"}</td></tr>`).join("")}
           </tbody><tfoot><tr><td>UMUMIY</td><td class="r num">${som(J.kutilma)}</td><td class="r num">${som(J.tolandi)}</td><td class="r num">${som(J.tolanmadi)}</td><td class="r">${J.foiz == null ? "—" : J.foiz + "%"}</td></tr></tfoot></table></div></div>
@@ -149,7 +152,7 @@
   // ============================================================ O'QITUVCHILAR
   S.oqituvchilar = async el => {
     await App.yukla(el, "oqituvchilar", {}, d => {
-      el.innerHTML = `<div class="head-row"><div><h1 class="page">O'qituvchilar</h1><p class="sub" style="margin:0">Ro'yxat fan jadvallaridagi «Guruhlar» dan keladi</p></div></div>
+      el.innerHTML = `<div class="head-row"><div><h1 class="page">O'qituvchilar</h1><p class="sub" style="margin:0">Guruhlarga biriktirilgan o'qituvchilar; ulush %, oylik va hisob-kitob</p></div></div>
         <div class="grid g3" style="margin-bottom:16px">${d.oqt.map(o => `<div class="card"><div class="card-h" style="display:flex;gap:12px;align-items:center"><span class="av">${esc(UI.bosh(o.ism))}</span><div style="flex:1;min-width:0"><h3>${esc(o.ism)}</h3><p>${esc(o.fan || "—")} · ulush ${o.ulush}%</p></div></div>
           <div class="card-b"><div class="small muted">${o.guruhlar.length ? esc(o.guruhlar.join(", ")) : "Guruhi yo'q"}</div>
           <div style="margin:12px 0"><div class="small muted">${o.qoldiq < 0 ? "Ortiqcha berilgan" : "Markaz berishi kerak"}</div><div class="bold num" style="font-size:22px;color:${o.qoldiq < 0 ? "var(--red)" : "var(--green)"}">${som(Math.abs(o.qoldiq))}</div></div>
@@ -161,10 +164,10 @@
       const top = n => d.oqt.find(o => o.ism === n);
       el.querySelectorAll("[data-oy]").forEach(b => b.onclick = () => { const o = top(b.dataset.oy);
         modal({ sarl: `Oylik berish: ${o.ism}`, html: `<div class="note blue" style="margin-bottom:14px"><div><b>${o.qoldiq < 0 ? "Ortiqcha berilgan" : "Markaz berishi kerak"}: ${som(Math.abs(o.qoldiq))}</b><p>Yozilgach o'qituvchiga Telegram orqali xabar boradi</p></div></div>
-          <div class="form"><div class="fld"><label>Summa (so'm)</label><input class="inp" id="os" inputmode="numeric" value="${o.qoldiq > 0 ? o.qoldiq * 1000 : ""}"></div>
+          <div class="form"><div class="fld"><label>Summa (so'm)</label><input class="inp" id="os" inputmode="numeric" value="${o.qoldiq > 0 ? o.qoldiq : ""}"></div>
           <div class="fld"><label>Qaysi oy uchun</label>${oySel(d.oylar, d.joriy, "oo")}</div><div class="fld full"><label>Izoh</label><input class="inp" id="oi"></div></div>`,
           tugmalar: [{ matn: "Bekor" }, { matn: "Berildi", cls: "ok", f: async m => {
-            const s = Math.round(Number(qiy(m, "#os").replace(/\s/g, "")) / 1000 * 100) / 100;
+            const s = Math.round(Number(qiy(m, "#os").replace(/\s/g, "")));
             if (!(await tasdiq(`${esc(o.ism)} ga <b>${som(s)}</b> oylik berildi — yozilsinmi?`))) return false;
             const r = await API.soro("oylikBer", { ism: o.ism, summa: s, oy: qiy(m, "#oo"), izoh: qiy(m, "#oi") });
             API.keshTozala(); toast("Yozildi. " + (r.xabar || ""), "ok"); App.route(); } }] }); });
@@ -188,9 +191,9 @@
     await App.yukla(el, "oyligim", {}, d => {
       const ox = d.ledger[d.ledger.length - 1] || { qoldiq: 0, ulush: 0 };
       el.innerHTML = `<h1 class="page">Mening oyligim</h1><p class="sub">Ulush: ${d.ulush}% (oddiy) · ${d.rUlush}% (reestr). Ulush faqat tushgan puldan hisoblanadi.</p>
-        <div class="grid g3 keep2" style="margin-bottom:16px"><div class="card kpi ${ox.qoldiq < 0 ? "red" : "green"}"><div class="v num">${ming(Math.abs(ox.qoldiq) * 1000)}<small>so'm</small></div><div class="l">${ox.qoldiq < 0 ? "Ortiqcha berilgan (keyingi oydan ushlanadi)" : "Markaz berishi kerak"}</div></div>
-          <div class="card kpi"><div class="v num">${ming(ox.ulush * 1000)}<small>so'm</small></div><div class="l">Bu oy ulushingiz</div><div class="d">shundan eski qarzdan: <b>${som((ox.kO || 0) + (ox.kR || 0))}</b></div></div>
-          <div class="card kpi"><div class="v num">${ming((ox.berildi || 0) * 1000)}<small>so'm</small></div><div class="l">Bu oy berildi</div></div></div>
+        <div class="grid g3 keep2" style="margin-bottom:16px"><div class="card kpi ${ox.qoldiq < 0 ? "red" : "green"}"><div class="v num">${ming(Math.abs(ox.qoldiq))}<small>so'm</small></div><div class="l">${ox.qoldiq < 0 ? "Ortiqcha berilgan (keyingi oydan ushlanadi)" : "Markaz berishi kerak"}</div></div>
+          <div class="card kpi"><div class="v num">${ming(ox.ulush)}<small>so'm</small></div><div class="l">Bu oy ulushingiz</div><div class="d">shundan eski qarzdan: <b>${som((ox.kO || 0) + (ox.kR || 0))}</b></div></div>
+          <div class="card kpi"><div class="v num">${ming((ox.berildi || 0))}<small>so'm</small></div><div class="l">Bu oy berildi</div></div></div>
         <div class="grid g2"><div class="card"><div class="card-h"><h3>Oylar bo'yicha</h3></div><div class="card-b">${ledgerJadval(d.ledger)}</div></div>
         <div class="card"><div class="card-h"><h3>Berilgan oyliklar</h3></div>${d.oyliklar.map(x => `<div class="list-item"><span class="ic green">${ic("wallet")}</span><div class="tx"><b>${som(x.summa)}</b><span>${sana(x.sana)} · ${oyNomi(x.oy)} uchun${x.izoh ? " · " + esc(x.izoh) : ""}</span></div></div>`).join("") || `<div class="empty">Hali yo'q</div>`}</div></div>`;
     });
@@ -205,7 +208,7 @@
           <td data-l="Holat">${u.faol ? '<span class="pill green">Faol</span>' : '<span class="pill gray">O\'chirilgan</span>'}${u.parol ? "" : ' <span class="pill red">parol yo\'q</span>'}</td><td data-l="PIN">${u.pin ? "✅" : "—"}</td><td data-l="Oxirgi kirish" class="small">${u.oxirgi ? new Date(u.oxirgi).toLocaleString("uz-UZ") : "—"}</td>
           <td><button class="btn sm" data-u="${esc(u.login)}">${ic("edit")}</button></td></tr>`).join("")}
         </tbody></table></div></div>
-        <p class="small muted">Xodim o'chirilmaydi — «Faol» belgisi olinadi. Parolni Moliya jadvalidagi yashirin «Sayt foydalanuvchilar» varag'ida ham tiklash mumkin («Yangi parol» ustuni).</p>`;
+        <p class="small muted">Xodim o'chirilmaydi — «Faol» belgisi olinadi. Parol esdan chiqsa — shu yerda yangi parol bering. Telegram Mini App'ga ulanganlar «TG» belgisi bilan.</p>`;
       const ochModal = u => {
         const yangi = !u;
         u = u || { login: "", ism: "", rol: "oqituvchi", oqituvchi: "", faol: true };
@@ -233,29 +236,62 @@
     await App.yukla(el, "sozlamalar", {}, d => {
       const s = d.soz;
       const f = (k, l, iz, tur) => `<div class="fld"><label>${l}</label><input class="inp" data-k="${k}" value="${esc(s[k])}" ${tur ? `inputmode="${tur}"` : ""}><span class="small faint">${iz}</span></div>`;
-      el.innerHTML = `<h1 class="page">Sozlamalar</h1><p class="sub">Moliya jadvalidagi «Sozlamalar» varag'iga yoziladi</p>
-        <div class="grid g2"><div class="card"><div class="card-h"><h3>Xavfsizlik</h3></div><div class="card-b"><div class="form">
+      el.innerHTML = `<h1 class="page">Sozlamalar</h1><p class="sub">Supabase bazasidagi sozlamalar</p>
+        <div class="grid g2"><div class="card"><div class="card-h"><h3>Xavfsizlik va darslar</h3></div><div class="card-b"><div class="form">
           ${f("SAYT_PIN_DAQIQA", "PIN so'rash muddati (daqiqa)", "Har shuncha daqiqada PIN so'raladi (5–1440)", "numeric")}
-          ${f("SAYT_TOKEN_KUN", "Login + parol muddati (kun)", "Shuncha kundan keyin qayta login so'raladi", "numeric")}</div></div></div>
+          ${f("DARS_OCHILISH_SOATI", "Dars ochilish vaqti", "Dars kuni shu soatdan belgilash mumkin (07:00)")}</div></div></div>
         <div class="card"><div class="card-h"><h3>Reestr</h3></div><div class="card-b"><div class="form">
-          ${f("REESTR_NARX", "To'liq oylik (ming so'm)", "Davomat bo'yicha hisoblanadi", "decimal")}${f("REESTR_ULUSH", "O'qituvchi ulushi, %", "Davlatdan tushgan puldan", "numeric")}</div></div></div>
+          ${f("REESTR_NARX", "To'liq oylik (so'm)", "Shu oydan boshlab; davomat bo'yicha hisoblanadi", "numeric")}${f("REESTR_ULUSH", "O'qituvchi ulushi, %", "Davlatdan tushgan puldan", "numeric")}</div></div></div>
         <div class="card"><div class="card-h"><h3>Markaz</h3></div><div class="card-b"><div class="form">
-          ${f("MARKAZ_NOMI", "Markaz nomi", "")}${f("MARKAZ_TELEFON", "Telefon", "Rasmli hisobotlar ostida")}</div></div></div>
+          ${f("MARKAZ_NOMI", "Markaz nomi", "")}${f("MARKAZ_TELEFON", "Telefon", "Hisobotlar va botda ko'rsatiladi")}</div></div></div>
         <div class="card"><div class="card-h"><h3>Telegram bot</h3></div><div class="card-b"><div class="form">
-          ${f("QARZ_ESLATMA_KUNLARI", "Qarz eslatma kunlari", "Masalan: 10, 20, 30")}${f("KUNLIK_SOAT", "Kunlik xulosa soati", "O'zgartirsangiz Moliya → «2) Avtomatik ishlarni yoqish» ni qayta bosing", "numeric")}</div></div></div></div>
+          ${f("QARZ_ESLATMA_KUNLARI", "Qarz eslatma kunlari", "Masalan: 10, 20, 30")}${f("KUNLIK_SOAT", "Kunlik xulosa soati", "0–23", "numeric")}</div></div></div></div>
         <div style="margin:16px 0"><button class="btn pri" id="sSaqla">Saqlash</button></div>
-        <div class="grid g2"><div class="card"><div class="card-h"><h3>Ulangan jadvallar</h3></div>${d.fanlar.map(x => `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>${esc(x.fan)}</b><span>ID harfi: ${esc(x.harf)} · guruh varaqlari: ${x.sayt ? "darhol yangilanadi" : "soatlik (SaytFan.gs ulanmagan)"}</span></div></div>`).join("")}
+        <div class="grid g2"><div class="card"><div class="card-h"><h3>Fanlar</h3></div>${d.fanlar.map(x => `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>${esc(x.fan)}</b><span>O'quvchi kodi: ${esc(x.harf)}-1001…</span></div></div>`).join("")}
           ${d.fanHolat.filter(x => !/^✅/.test(x.holat)).map(x => `<div class="list-item"><span class="ic red">${ic("alert")}</span><div class="tx"><b>${esc(x.holat)}</b><span>${esc(x.link.slice(0, 60))}</span></div></div>`).join("")}
-          <div class="list-item"><div class="tx"><span>API versiyasi: ${esc(d.versiya)}</span></div><button class="btn sm" id="sYan">${ic("refresh")} Hammasini hozir yangilash</button></div></div>
-        <div class="card"><div class="card-h"><h3>Kelajak edu</h3><p>Reestr davomati manbasi</p></div><div class="card-b"><div class="note"><span>${ic("bank")}</span><div><b>Hozir: fan jadvallaridagi davomat</b><p>Kelajak edu da Face ID bilan belgilangan davomatni avtomatik olish uchun u tomonda API yoki eksport (Excel) imkoniyati kerak. Bu aniqlangach — shu yerda ulanadi.</p></div></div></div></div></div>`;
+          <div class="list-item"><div class="tx"><span>API versiyasi: ${esc(d.versiya)}</span></div><button class="btn sm" id="sYan">${ic("refresh")} Hammasini qayta hisoblash</button></div></div>
+        <div class="card"><div class="card-h"><h3>Kelajak edu</h3><p>Reestr davomati manbasi</p></div><div class="card-b"><div class="note"><span>${ic("bank")}</span><div><b>Hozir: jurnaldagi davomat</b><p>Kelajak edu da Face ID bilan belgilangan davomatni avtomatik olish uchun u tomonda API yoki eksport (Excel) imkoniyati kerak. Bu aniqlangach — shu yerda ulanadi.</p></div></div></div></div></div>`;
       el.querySelector("#sSaqla").onclick = async () => {
         const o = {};
         el.querySelectorAll("[data-k]").forEach(i => { if (String(s[i.dataset.k]) !== i.value.trim()) o[i.dataset.k] = i.value.trim(); });
         if (!Object.keys(o).length) return toast("O'zgarish yo'q");
         try { await API.soro("sozSaqla", { soz: o }); API.keshTozala(); toast("Saqlandi", "ok"); if (o.SAYT_PIN_DAQIQA) App.men.pinDaqiqa = Number(o.SAYT_PIN_DAQIQA); App.route(); } catch (e) { toast(e.message, "err"); }
       };
-      el.querySelector("#sYan").onclick = async e => { const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span> Yangilanmoqda (1 daqiqagacha)…';
+      el.querySelector("#sYan").onclick = async e => { const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span> Hisoblanmoqda…';
         try { await API.soro("yangila"); API.keshTozala(); toast("Yangilandi", "ok"); App.route(); } catch (x) { toast(x.message, "err"); b.disabled = false; } };
+    });
+  };
+
+  // ============================================================ SO'ROVLAR (Mini App orqali ulanish)
+  S.sorovlar = async el => {
+    await App.yukla(el, "sorovlar", {}, d => {
+      const v = x => new Date(x).toLocaleString("uz-UZ");
+      const qator = (t, x, sarl, iz) => `<div class="list-item"><div class="tx"><b>${sarl}</b><span>${iz} · ${v(x.vaqt)}</span></div>
+        <button class="btn sm ok" data-t="${t}" data-id="${x.id}" data-ha="1">${ic("check")} Tasdiqlash</button><button class="btn sm danger" data-t="${t}" data-id="${x.id}" data-ha="0">Rad etish</button></div>`;
+      const n = d.xodim.length + d.ota_ona.length + d.matn.length;
+      el.innerHTML = `<h1 class="page">So'rovlar</h1><p class="sub">Telegram Mini App orqali ulanmoqchi bo'lganlar. Tasdiqlangandan keyin o'z bo'limi ochiladi va unga xabar boradi.</p>
+        ${!n ? `<div class="card empty">${ic("check")} Kutilayotgan so'rov yo'q</div>` : ""}
+        ${d.xodim.length ? `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Xodimlar</h3></div>${d.xodim.map(x => qator("xodim", x, `${esc(x.xodim)} (${x.rol === "oqituvchi" ? "o'qituvchi" : esc(x.rol)})`, `Telegram: ${esc(x.tg_ism || "—")}, +${esc(x.telefon || "")}`)).join("")}</div>` : ""}
+        ${d.ota_ona.length ? `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Ota-onalar</h3><p>Telefon raqami bazadagi ota-ona raqamiga mos kelgan</p></div>${d.ota_ona.map(x => qator("ota_ona", x, `${esc(x.fish)} ning ota-onasi`, `${esc(x.guruh || "—")} · Telegram: ${esc(x.tg_ism || "—")}, +${esc(x.telefon || "")}`)).join("")}</div>` : ""}
+        ${d.matn.length ? `<div class="card"><div class="card-h"><h3>Raqami topilmagan ota-onalar</h3><p>Farzandini o'zi yozgan — tasdiqlashda o'quvchini tanlang</p></div>${d.matn.map(x => qator("matn", x, `"${esc(x.matn)}"`, `Telegram: ${esc(x.tg_ism || "—")}, +${esc(x.telefon || "")}`)).join("")}</div>` : ""}`;
+      el.querySelectorAll("[data-t]").forEach(b => b.onclick = async () => {
+        const turi = b.dataset.t, id = Number(b.dataset.id), ha = b.dataset.ha === "1";
+        let oquvchi = null;
+        if (turi === "matn" && ha) {
+          const o = await API.soro("oquvchilar", {}, { kesh: App.kalit ? App.kalit("oquvchilar") : "oquvchilar{}" });
+          oquvchi = await new Promise(res => {
+            const m = modal({ sarl: "Qaysi o'quvchi?", html: `<input class="inp" id="qs" placeholder="Ism…"><div id="qr" style="margin-top:10px;max-height:50vh;overflow-y:auto"></div>`, yopildi: () => res(null) });
+            const inp = m.el.querySelector("#qs"), r = m.el.querySelector("#qr");
+            const ch = () => { const s = inp.value.toLowerCase(); r.innerHTML = o.tal.filter(t => !t.ketgan && t.ism.toLowerCase().includes(s)).slice(0, 30)
+              .map(t => `<a class="list-item" href="#" data-oid="${esc(t.id)}" style="padding:10px 6px"><div class="tx"><b>${esc(t.ism)}</b><span>${esc(t.fan)} · ${esc(t.guruh)} · ${esc(t.id)}</span></div></a>`).join(""); };
+            inp.oninput = ch; ch();
+            r.onclick = e => { const a = e.target.closest("[data-oid]"); if (!a) return; e.preventDefault(); res(a.dataset.oid); m.yop(); };
+          });
+          if (!oquvchi) return;
+        } else if (!(await tasdiq(ha ? "Tasdiqlaysizmi? Shundan keyin u ma'lumotlarni ko'ra boshlaydi." : "Rad etasizmi?", ha ? "Tasdiqlash" : "Rad etish"))) return;
+        try { await API.soro("sorovHal", { turi, id, ha, oquvchiKod: oquvchi }); toast(ha ? "Tasdiqlandi" : "Rad etildi", "ok"); API.keshTozala(); App.route(); }
+        catch (e) { toast(e.message, "err"); }
+      });
     });
   };
 
@@ -276,13 +312,13 @@
       <div class="grid g2"><div class="card"><div class="card-h"><h3>Parolni o'zgartirish</h3></div><div class="card-b"><div class="stack">
         <div class="fld"><label>Joriy parol</label><input class="inp" type="password" id="pe" autocomplete="current-password"></div>
         <div class="fld"><label>Yangi parol</label><input class="inp" type="password" id="py" autocomplete="new-password" placeholder="kamida 6 belgi"></div>
-        <button class="btn pri" id="pB">O'zgartirish</button><p class="small muted" style="margin:0">Parol o'zgargach PIN ham qaytadan o'rnatiladi.</p></div></div></div>
+        <button class="btn pri" id="pB">O'zgartirish</button></div></div></div>
       <div class="card"><div class="card-h"><h3>PIN kod</h3><p>Har ${m.pinDaqiqa} daqiqada so'raladi</p></div><div class="card-b"><div class="stack">
         <div class="fld"><label>Joriy parol</label><input class="inp" type="password" id="ne" autocomplete="current-password"></div>
         <div class="fld"><label>Yangi PIN (4–6 raqam)</label><input class="inp" type="password" id="ny" inputmode="numeric" maxlength="6"></div>
         <button class="btn pri" id="nB">PIN ni o'zgartirish</button></div></div></div>
       <div class="card"><div class="card-h"><h3>Ko'rinish</h3></div><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="App.temaAlmashtir()">${ic("moon")} Tun / kun rejimi</button><button class="btn" onclick="App.pinEkran('PIN').then(()=>App.route())">${ic("lock")} Hozir qulflash</button><button class="btn danger" id="chq">${ic("out")} Chiqish</button></div></div></div>`;
-    el.querySelector("#pB").onclick = async () => { try { await API.soro("parolOzgartir", { eski: el.querySelector("#pe").value, yangi: el.querySelector("#py").value }); toast("Parol o'zgardi. Yangi PIN o'rnating", "ok"); await App.pinEkran("PIN_ORNAT"); App.route(); } catch (e) { toast(e.message, "err"); } };
+    el.querySelector("#pB").onclick = async () => { try { await API.soro("parolOzgartir", { eski: el.querySelector("#pe").value, yangi: el.querySelector("#py").value }); toast("Parol o'zgardi. Boshqa qurilmalardan chiqarildingiz", "ok"); el.querySelector("#pe").value = el.querySelector("#py").value = ""; } catch (e) { toast(e.message, "err"); } };
     el.querySelector("#nB").onclick = async () => { try { await API.pinOrnat(el.querySelector("#ny").value, el.querySelector("#ne").value); toast("PIN o'zgardi", "ok"); el.querySelector("#ny").value = el.querySelector("#ne").value = ""; } catch (e) { toast(e.message, "err"); } };
     el.querySelector("#chq").onclick = () => API.chiqish();
   };
