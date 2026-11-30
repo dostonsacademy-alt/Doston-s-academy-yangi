@@ -1,0 +1,276 @@
+/* Ilova qobig'i: kirish, PIN qulfi, menyu, yo'naltirish (router), qidiruv */
+(function () {
+  const { esc, ic, toast, modal } = UI;
+  const App = window.App = { men: null, sahifalar: {}, joriyYol: "" };
+
+  // ---------------------------------------------------------------- Mavzu (tun / kun)
+  const tema = () => document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  function temaQoy(t) { if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); API.LS.set("da_tema", t || null); }
+  temaQoy(API.LS.get("da_tema"));
+  App.temaAlmashtir = () => { temaQoy(tema() === "dark" ? "light" : "dark"); const b = document.getElementById("temaBtn"); if (b) b.innerHTML = ic(tema() === "dark" ? "sun" : "moon"); };
+
+  const markaz = () => (App.men && App.men.markaz) || (window.DA_CONFIG || {}).MARKAZ || "Doston's Academy";
+  const logo = () => `<div class="logo">DA</div>`;
+
+  // ---------------------------------------------------------------- Kirish
+  function kirishEkran(xabar) {
+    App.men = null;
+    document.body.innerHTML = `<div class="auth"><form class="box" autocomplete="on">
+      ${logo()}
+      <h2>${esc(markaz())}</h2><p class="s">Boshqaruv paneliga kirish</p>
+      ${API.DEMO ? `<div class="note blue" style="margin-bottom:16px"><div><b>Namuna rejim</b><p>API ulanmagan — ma'lumotlar o'ylab topilgan. Kirish: <b>admin</b> / <b>admin123</b> yoki <b>aziz</b> / <b>123456</b>, PIN: <b>1234</b></p></div></div>` : ""}
+      <div class="stack">
+        <div class="fld"><label for="l">Login</label><input class="inp" id="l" name="username" autocomplete="username" required autocapitalize="none"></div>
+        <div class="fld"><label for="p">Parol</label><input class="inp" id="p" name="password" type="password" autocomplete="current-password" required></div>
+        <div class="err-t" id="e">${esc(xabar || "")}</div>
+        <button class="btn pri" style="width:100%;height:46px" type="submit">Kirish</button>
+      </div></form></div>`;
+    const f = document.querySelector("form");
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const b = f.querySelector("button"), e = f.querySelector("#e");
+      b.disabled = true; b.innerHTML = '<span class="spin"></span>'; e.textContent = "";
+      try {
+        const j = await API.kirish(f.l.value.trim(), f.p.value);
+        if (j.pinOrnat) await pinEkran("PIN_ORNAT");
+        await boshla();
+      } catch (x) { e.textContent = x.message; b.disabled = false; b.textContent = "Kirish"; }
+    };
+    setTimeout(() => f.l.focus(), 50);
+  }
+
+  // ---------------------------------------------------------------- PIN qulfi
+  let pinVada = null;
+  function pinEkran(kod) {
+    if (pinVada) return pinVada.p;
+    let res;
+    const p = new Promise(r => { res = r; });
+    pinVada = { p };
+    const ornat = kod === "PIN_ORNAT";
+    let bosqich = ornat ? 1 : 0, birinchi = "", pin = "";
+    const el = document.createElement("div");
+    el.className = "auth";
+    el.style.cssText = "position:fixed;inset:0;z-index:100";
+    const chiz = (xato) => {
+      const sarl = bosqich === 0 ? "PIN kodni kiriting" : bosqich === 1 ? "Yangi PIN o'rnating" : "PIN ni yana bir bor kiriting";
+      const iz = bosqich === 0 ? `Xavfsizlik uchun har ${(App.men && App.men.pinDaqiqa) || 60} daqiqada so'raladi` : "4–6 ta raqam. Har safar kirishda shu PIN so'raladi";
+      el.innerHTML = `<div class="box" style="text-align:center">
+        <div style="display:flex;justify-content:center">${logo()}</div>
+        <h2>${sarl}</h2><p class="s" style="margin:0">${iz}</p>
+        <div class="pin-dots ${xato ? "shake" : ""}">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < pin.length ? "f" : ""}" ${i >= 4 && bosqich === 0 && pin.length <= 4 ? 'style="opacity:.35"' : ""}></i>`).join("")}</div>
+        <div class="err-t">${esc(xato || "")}</div>
+        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join("")}
+          <button class="e" data-x="ok">Tayyor</button><button data-n="0">0</button><button class="e" data-x="del">⌫</button></div>
+        <p style="margin:18px 0 0"><a href="#" data-x="chiq">${App.men && App.men.foy ? esc(App.men.foy.ism) + " emasmisiz? " : ""}Chiqish</a></p></div>`;
+    };
+    const tugadi = () => { el.remove(); pinVada = null; document.removeEventListener("keydown", kb); res(); };
+    const yubor = async () => {
+      if (pin.length < 4) return chiz("Kamida 4 ta raqam");
+      if (bosqich === 1) { birinchi = pin; pin = ""; bosqich = 2; return chiz(); }
+      if (bosqich === 2) {
+        if (pin !== birinchi) { pin = ""; bosqich = 1; return chiz("Mos kelmadi, qaytadan"); }
+        try { await API.pinOrnat(pin); toast("PIN o'rnatildi", "ok"); tugadi(); } catch (x) { pin = ""; bosqich = 1; chiz(x.message); }
+        return;
+      }
+      try { await API.pin(pin); tugadi(); }
+      catch (x) {
+        pin = "";
+        if (x.kod === "KIRISH") { el.remove(); pinVada = null; document.removeEventListener("keydown", kb); return; }   // kirish ekrani o'zi chiqadi
+        if (x.kod === "PIN_ORNAT") { bosqich = 1; }
+        chiz(x.message);
+      }
+    };
+    const bos = n => {
+      if (n === "del") { pin = pin.slice(0, -1); return chiz(); }
+      if (n === "ok") return yubor();
+      if (pin.length >= 6) return;
+      pin += n; chiz();
+      if (bosqich === 0 && pin.length === 4 && API.DEMO) yubor();
+    };
+    el.addEventListener("click", e => {
+      const b = e.target.closest("[data-n],[data-x]");
+      if (!b) return;
+      e.preventDefault();
+      if (b.dataset.x === "chiq") { el.remove(); pinVada = null; document.removeEventListener("keydown", kb); API.chiqish(); return; }
+      bos(b.dataset.n !== undefined ? b.dataset.n : b.dataset.x);
+    });
+    const kb = e => { if (/^\d$/.test(e.key)) bos(e.key); else if (e.key === "Backspace") bos("del"); else if (e.key === "Enter") bos("ok"); };
+    document.addEventListener("keydown", kb);
+    chiz();
+    document.body.appendChild(el);
+    return p;
+  }
+  App.pinEkran = pinEkran;
+  API.pinKerak = kod => pinEkran(kod);
+  API.onChiqdi = () => kirishEkran();
+
+  // Faolsiz turganda ham PIN muddati o'tsa — qulf
+  setInterval(() => {
+    if (!App.men || pinVada || !API.token) return;
+    const m = (App.men.pinDaqiqa || 60) * 60000;
+    if (Date.now() - API.pinVaqt() > m) pinEkran("PIN").then(() => route());
+  }, 20000);
+
+  // ---------------------------------------------------------------- Menyu
+  function menyu() {
+    const m = App.men, A = m.admin;
+    const s = [["Asosiy", [["#/", "home", "Bosh sahifa"]]]];
+    if (A) {
+      s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlar"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilar"], ["#/reestr", "bank", "Reestr"],
+        ["#/tolovlar", "wallet", "To'lovlar"], ["#/qarzdorlar", "alert", "Qarzdorlar"], ["#/hisobotlar", "chart", "Hisobotlar"]]]);
+      s.push(["Boshqaruv", [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sozlamalar", "gear", "Sozlamalar"], ["#/amallar", "log", "Amallar jurnali"]]]);
+      s.push(["Hisob", [["#/profil", "user", "Profil"]]]);
+    } else {
+      s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlarim"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilarim"], ["#/reestr", "bank", "Reestr"], ["#/qarzdorlar", "alert", "To'lov holati"]]]);
+      s.push(["Hisob", [["#/oyligim", "wallet", "Mening oyligim"], ["#/profil", "user", "Profil"]]]);
+    }
+    return s.map(([t, a]) => `<div class="nav-sec">${t}</div><nav class="nav">${a.map(([h, i, l]) => `<a href="${h}" data-h="${h}">${ic(i)}<span class="lbl">${l}</span></a>`).join("")}</nav>`).join("");
+  }
+
+  function qobiq() {
+    const m = App.men, f = m.foy;
+    const yig = API.LS.get("da_yig") === "1";
+    document.body.innerHTML = `<div class="app ${yig ? "yigilgan" : ""}">
+      <aside class="side">
+        <div class="brand">${logo()}<div><b>${esc(markaz())}</b><small>Boshqaruv paneli</small></div></div>
+        ${menyu()}
+        <div class="side-foot">
+          <div class="me-card"><span class="av">${esc(UI.bosh(f.ism))}</span><div style="flex:1;min-width:0"><b>${esc(f.ism)}</b><small>${f.rol === "admin" ? "Administrator" : "O'qituvchi"}${m.sifatida ? " · " + esc(m.sifatida) + " sifatida" : ""}</small></div></div>
+          <nav class="nav" style="margin-top:8px"><a href="#" id="yigBtn">${ic("collapse")}<span class="lbl">Yig'ish</span></a><a href="#" id="chiqBtn">${ic("out")}<span class="lbl">Chiqish</span></a></nav>
+        </div>
+      </aside>
+      <div class="scrim"></div>
+      <div class="main">
+        ${API.DEMO ? `<div class="banner">${ic("eye")} Namuna rejim — ma'lumotlar o'ylab topilgan, jadvallarga hech narsa yozilmaydi.</div>` : ""}
+        ${m.sifatida ? `<div class="banner">${ic("eye")} Siz <b>${esc(m.sifatida)}</b> (o'qituvchi) ko'rinishidasiz. <a href="#" id="sifatChiq" style="margin-left:auto;font-weight:600">Admin ko'rinishiga qaytish</a></div>` : ""}
+        <header class="top">
+          <button class="ibtn burger" id="burger" aria-label="Menyu">${ic("menu")}</button>
+          <div class="search" id="qidir" role="button" tabindex="0">${ic("search")}<span class="lbl">Qidirish: o'quvchi, guruh, sahifa…</span><kbd>Ctrl K</kbd></div>
+          <div class="sp"></div>
+          <span class="chip" id="sinx" title="Ma'lumotlar Google jadvallardan olinadi"><span class="dot"></span><span id="sinxT">Yangilandi</span></span>
+          ${f.rol === "admin" ? `<label class="sifat ${m.sifatida ? "on" : ""}" title="O'qituvchi ko'rinishida tekshirish">${ic("eye")}<select id="sifat"><option value="">Admin</option>${m.oqituvchilar.map(o => `<option ${o === m.sifatida ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>` : ""}
+          <button class="ibtn" id="yanBtn" title="Yangilash" aria-label="Yangilash">${ic("refresh")}</button>
+          <button class="ibtn hide-m" id="temaBtn" title="Tun / kun" aria-label="Mavzu">${ic(tema() === "dark" ? "sun" : "moon")}</button>
+        </header>
+        <main class="content" id="sahifa"></main>
+      </div></div>`;
+    const app = document.querySelector(".app");
+    document.getElementById("burger").onclick = () => app.classList.toggle("menu");
+    document.querySelector(".scrim").onclick = () => app.classList.remove("menu");
+    document.getElementById("yigBtn").onclick = e => { e.preventDefault(); app.classList.toggle("yigilgan"); API.LS.set("da_yig", app.classList.contains("yigilgan") ? "1" : null); };
+    document.getElementById("chiqBtn").onclick = async e => { e.preventDefault(); if (await UI.tasdiq("Tizimdan chiqasizmi?", "Chiqish")) API.chiqish(); };
+    document.getElementById("temaBtn").onclick = App.temaAlmashtir;
+    document.getElementById("yanBtn").onclick = () => { API.keshTozala(); route(); };
+    document.getElementById("qidir").onclick = palitra;
+    const s = document.getElementById("sifat");
+    if (s) s.onchange = () => sifatQoy(s.value);
+    const sc = document.getElementById("sifatChiq");
+    if (sc) sc.onclick = e => { e.preventDefault(); sifatQoy(""); };
+    sinxYoz();
+  }
+
+  async function sifatQoy(v) {
+    API.setSifatida(v);
+    try { App.men = await API.soro("men"); } catch (e) { toast(e.message, "err"); API.setSifatida(""); App.men = await API.soro("men"); }
+    qobiq(); location.hash = "#/"; route();
+  }
+
+  function sinxYoz(vaqt) {
+    const t = document.getElementById("sinxT");
+    if (!t) return;
+    const v = vaqt || (App.men && App.men.yangilandi);
+    if (!v) return;
+    const d = Math.round((Date.now() - new Date(v).getTime()) / 60000);
+    t.textContent = "Yangilandi: " + (d < 1 ? "hozirgina" : d < 60 ? d + " daqiqa oldin" : new Date(v).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" }));
+  }
+  App.sinxYoz = sinxYoz;
+
+  // ---------------------------------------------------------------- Router
+  function yol() {
+    const h = location.hash.replace(/^#/, "") || "/";
+    const [p, qs] = h.split("?");
+    const q = {};
+    (qs || "").split("&").filter(Boolean).forEach(x => { const [k, v] = x.split("="); q[decodeURIComponent(k)] = decodeURIComponent(v || ""); });
+    const qism = p.split("/").filter(Boolean).map(decodeURIComponent);
+    return { nom: qism[0] || "bosh", arg: qism.slice(1), q, h: "#/" + (qism[0] || "") };
+  }
+  async function route() {
+    const el = document.getElementById("sahifa");
+    if (!el || !App.men) return;
+    const y = yol();
+    App.joriyYol = location.hash;
+    document.querySelectorAll(".nav a[data-h]").forEach(a => a.classList.toggle("on", a.dataset.h === (y.nom === "bosh" ? "#/" : y.h) || (y.nom === "jurnal" && a.dataset.h === "#/davomat") || (y.nom === "oquvchi" && a.dataset.h === "#/oquvchilar")));
+    document.querySelector(".app").classList.remove("menu");
+    const f = App.sahifalar[y.nom];
+    if (!f) { el.innerHTML = `<div class="empty">Sahifa topilmadi. <a href="#/">Bosh sahifa</a></div>`; return; }
+    window.scrollTo(0, 0);
+    try { await f(el, y.arg, y.q); }
+    catch (e) {
+      if (e.kod === "KIRISH") return;
+      if (App.joriyYol !== location.hash) return;
+      el.innerHTML = `<div class="card"><div class="empty">${ic("alert")}<p><b>Xato:</b> ${esc(e.message)}</p><button class="btn" onclick="App.route()">Qayta urinish</button></div></div>`;
+    }
+  }
+  App.route = route;
+  App.yol = yol;
+  window.addEventListener("hashchange", route);
+
+  // Sahifa yuklash: keshda bo'lsa darhol ko'rsatadi, keyin yangisini oladi
+  App.yukla = async (el, amal, p, chiz) => {
+    const kalit = amal + JSON.stringify(p || {}) + API.sifatida, joy = location.hash;
+    const k = API.kesh(kalit);
+    if (k) chiz(k); else el.innerHTML = `<div class="loading"><span class="spin"></span> Yuklanmoqda…</div>`;
+    const j = await API.soro(amal, p, { kesh: kalit });
+    if (joy !== location.hash) return j;
+    if (!k || JSON.stringify(k) !== JSON.stringify(j)) chiz(j);
+    if (j.yangilandi) sinxYoz(j.yangilandi);
+    return j;
+  };
+
+  // ---------------------------------------------------------------- Qidiruv (Ctrl K)
+  async function palitra() {
+    const sah = Array.from(document.querySelectorAll(".nav a[data-h]")).map(a => ({ t: a.textContent.trim(), h: a.dataset.h, i: "chev" }));
+    const m = modal({ cls: "cmd", html: `<input placeholder="O'quvchi, guruh yoki sahifa nomi…" autocomplete="off"><div class="res"></div>` });
+    m.el.querySelector(".modal-b").style.padding = "0";
+    const inp = m.el.querySelector("input"), res = m.el.querySelector(".res");
+    let tal = [], gur = [], tanl = 0, nat = [];
+    const chiz = () => {
+      const s = inp.value.trim().toLowerCase().replace(/[ʻʼ'`‘’]/g, "");
+      const mos = x => x.toLowerCase().replace(/[ʻʼ'`‘’]/g, "").includes(s);
+      nat = sah.filter(x => !s || mos(x.t)).slice(0, s ? 5 : 20)
+        .concat(s ? gur.filter(g => mos(g.guruh + " " + g.fan)).slice(0, 5).map(g => ({ t: `${g.guruh} · ${g.fan}`, h: `#/jurnal/${encodeURIComponent(g.fan)}/${encodeURIComponent(g.guruh)}`, i: "group" })) : [])
+        .concat(s ? tal.filter(t => mos(t.ism + " " + t.id)).slice(0, 12).map(t => ({ t: `${t.ism} — ${t.fan}, ${t.guruh}${t.ketgan ? " (ketgan)" : ""}`, h: "#/oquvchi/" + encodeURIComponent(t.id), i: "grad" })) : []);
+      tanl = Math.min(tanl, Math.max(nat.length - 1, 0));
+      res.innerHTML = nat.map((x, i) => `<a href="${x.h}" class="${i === tanl ? "on" : ""}">${ic(x.i)}${esc(x.t)}</a>`).join("") || `<div class="empty">Topilmadi</div>`;
+    };
+    inp.oninput = () => { tanl = 0; chiz(); };
+    inp.onkeydown = e => {
+      if (e.key === "ArrowDown") { tanl = Math.min(tanl + 1, nat.length - 1); chiz(); e.preventDefault(); }
+      if (e.key === "ArrowUp") { tanl = Math.max(tanl - 1, 0); chiz(); e.preventDefault(); }
+      if (e.key === "Enter" && nat[tanl]) { location.hash = nat[tanl].h; m.yop(); }
+    };
+    res.onclick = e => { if (e.target.closest("a")) m.yop(); };
+    chiz();
+    try {
+      const j = await API.soro("oquvchilar", {}, { kesh: "oquvchilar{}" + API.sifatida });
+      tal = j.tal; gur = j.guruhlar; chiz();
+    } catch (e) { }
+  }
+  document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && App.men) { e.preventDefault(); palitra(); } });
+
+  // ---------------------------------------------------------------- Boshlash
+  async function boshla() {
+    if (!API.token) return kirishEkran();
+    document.body.innerHTML = `<div class="loading" style="min-height:100vh"><span class="spin"></span> ${esc(markaz())}</div>`;
+    try { App.men = await API.soro("men"); }
+    catch (e) {
+      if (e.kod === "KIRISH") return;
+      if (e.kod === "RUXSAT" || /biriktirilmagan|sifatida/.test(e.message)) { API.setSifatida(""); try { App.men = await API.soro("men"); } catch (x) { return kirishEkran(x.message); } }
+      else { document.body.innerHTML = `<div class="auth"><div class="box" style="text-align:center">${logo()}<h2>Ulanib bo'lmadi</h2><p class="s">${esc(e.message)}</p><button class="btn pri" onclick="location.reload()">Qayta urinish</button></div></div>`; return; }
+    }
+    qobiq();
+    route();
+  }
+  App.boshla = boshla;
+  document.addEventListener("DOMContentLoaded", boshla);
+})();
