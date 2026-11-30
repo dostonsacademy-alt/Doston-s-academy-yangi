@@ -78,7 +78,8 @@ class H(http.server.BaseHTTPRequestHandler):
             c = claims((self.headers.get("Authorization") or "").replace("Bearer ", "")) or {}
             args = ", ".join(f"{k} => $J${json.dumps(v) if isinstance(v, (dict, list)) else ('' if v is None else v)}$J$" + ("::jsonb" if isinstance(v, (dict, list)) else "") for k, v in d.items())
             args = args.replace("=> $J$$J$", "=> null")
-            sql = f"""set role authenticated;
+            rol = "authenticated" if c.get("sub") else "anon"   # Mini App — anon kalit bilan
+            sql = f"""set role {rol};
 select set_config('request.jwt.claim.sub', '{c.get('sub', '')}', false) \\g /dev/null
 select set_config('request.jwt.claims', '{json.dumps({'session_id': c.get('session_id', '')})}', false) \\g /dev/null
 select to_json(public.{fn}({args}));"""

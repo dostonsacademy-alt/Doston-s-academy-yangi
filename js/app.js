@@ -104,7 +104,7 @@
 
   // Faolsiz turganda ham PIN muddati o'tsa — qulf
   setInterval(() => {
-    if (!App.men || pinVada || !API.token) return;
+    if (API.MINI || !App.men || pinVada || !API.token) return;
     const m = (App.men.pinDaqiqa || 60) * 60000;
     if (Date.now() - API.pinVaqt() > m) pinEkran("PIN").then(() => route());
   }, 20000);
@@ -116,11 +116,12 @@
     if (A) {
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlar"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilar"], ["#/reestr", "bank", "Reestr"],
         ["#/tolovlar", "wallet", "To'lovlar"], ["#/qarzdorlar", "alert", "Qarzdorlar"], ["#/hisobotlar", "chart", "Hisobotlar"]]]);
-      s.push(["Boshqaruv", [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sorovlar", "bell", "So'rovlar"], ["#/sozlamalar", "gear", "Sozlamalar"], ["#/amallar", "log", "Amallar jurnali"]]]);
-      s.push(["Hisob", [["#/profil", "user", "Profil"]]]);
+      s.push(["Boshqaruv", API.MINI ? [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/sorovlar", "bell", "So'rovlar"], ["#/amallar", "log", "Amallar jurnali"]]
+        : [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sorovlar", "bell", "So'rovlar"], ["#/sozlamalar", "gear", "Sozlamalar"], ["#/amallar", "log", "Amallar jurnali"]]]);
+      if (!API.MINI) s.push(["Hisob", [["#/profil", "user", "Profil"]]]);
     } else {
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlarim"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilarim"], ["#/reestr", "bank", "Reestr"], ["#/qarzdorlar", "alert", "To'lov holati"]]]);
-      s.push(["Hisob", [["#/oyligim", "wallet", "Mening oyligim"], ["#/profil", "user", "Profil"]]]);
+      s.push(["Hisob", API.MINI ? [["#/oyligim", "wallet", "Mening oyligim"]] : [["#/oyligim", "wallet", "Mening oyligim"], ["#/profil", "user", "Profil"]]]);
     }
     const son = { "#/sorovlar": m.bildirishnoma || 0 };
     return s.map(([t, a]) => `<div class="nav-sec">${t}</div><nav class="nav">${a.map(([h, i, l]) => `<a href="${h}" data-h="${h}">${ic(i)}<span class="lbl">${l}</span>${son[h] ? `<span class="cnt">${son[h]}</span>` : ""}</a>`).join("")}</nav>`).join("");
@@ -135,7 +136,8 @@
         ${menyu()}
         <div class="side-foot">
           <div class="me-card"><span class="av">${esc(UI.bosh(f.ism))}</span><div style="flex:1;min-width:0"><b>${esc(f.ism)}</b><small>${f.rol === "admin" ? "Administrator" : "O'qituvchi"}${m.sifatida ? " · " + esc(m.sifatida) + " sifatida" : ""}</small></div></div>
-          <nav class="nav" style="margin-top:8px"><a href="#" id="yigBtn">${ic("collapse")}<span class="lbl">Yig'ish</span></a><a href="#" id="chiqBtn">${ic("out")}<span class="lbl">Chiqish</span></a></nav>
+          <nav class="nav" style="margin-top:8px">${API.MINI ? (App.miniRollar && App.miniRollar() > 1 ? `<a href="#" id="rolBtn">${ic("users")}<span class="lbl">Ota-ona bo'limi</span></a>` : "")
+            : `<a href="#" id="yigBtn">${ic("collapse")}<span class="lbl">Yig'ish</span></a><a href="#" id="chiqBtn">${ic("out")}<span class="lbl">Chiqish</span></a>`}</nav>
         </div>
       </aside>
       <div class="scrim"></div>
@@ -143,7 +145,7 @@
         ${m.sifatida ? `<div class="banner">${ic("eye")} Siz <b>${esc(m.sifatida)}</b> (o'qituvchi) ko'rinishidasiz. <a href="#" id="sifatChiq" style="margin-left:auto;font-weight:600">Admin ko'rinishiga qaytish</a></div>` : ""}
         <header class="top">
           <button class="ibtn burger" id="burger" aria-label="Menyu">${ic("menu")}</button>
-          <div class="search" id="qidir" role="button" tabindex="0">${ic("search")}<span class="lbl">Qidirish: o'quvchi, guruh, sahifa…</span><kbd>Ctrl K</kbd></div>
+          <div class="search" id="qidir" role="button" tabindex="0">${ic("search")}<span class="lbl">Qidirish: o'quvchi, guruh, sahifa…</span>${API.MINI ? "" : "<kbd>Ctrl K</kbd>"}</div>
           <div class="sp"></div>
           <span class="chip" id="sinx" title="Ma'lumotlar Supabase bazasidan"><span class="dot"></span><span id="sinxT">Yangilandi</span></span>
           ${f.rol === "admin" ? `<label class="sifat ${m.sifatida ? "on" : ""}" title="O'qituvchi ko'rinishida tekshirish">${ic("eye")}<select id="sifat"><option value="">Admin</option>${m.oqituvchilar.map(o => `<option ${o === m.sifatida ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>` : ""}
@@ -155,8 +157,10 @@
     const app = document.querySelector(".app");
     document.getElementById("burger").onclick = () => app.classList.toggle("menu");
     document.querySelector(".scrim").onclick = () => app.classList.remove("menu");
-    document.getElementById("yigBtn").onclick = e => { e.preventDefault(); app.classList.toggle("yigilgan"); API.LS.set("da_yig", app.classList.contains("yigilgan") ? "1" : null); };
-    document.getElementById("chiqBtn").onclick = async e => { e.preventDefault(); if (await UI.tasdiq("Tizimdan chiqasizmi?", "Chiqish")) API.chiqish(); };
+    const yb = document.getElementById("yigBtn"), cb = document.getElementById("chiqBtn"), rb = document.getElementById("rolBtn");
+    if (yb) yb.onclick = e => { e.preventDefault(); app.classList.toggle("yigilgan"); API.LS.set("da_yig", app.classList.contains("yigilgan") ? "1" : null); };
+    if (cb) cb.onclick = async e => { e.preventDefault(); if (await UI.tasdiq("Tizimdan chiqasizmi?", "Chiqish")) API.chiqish(); };
+    if (rb) rb.onclick = e => { e.preventDefault(); App.miniRol("ota"); };
     document.getElementById("temaBtn").onclick = App.temaAlmashtir;
     document.getElementById("yanBtn").onclick = () => { API.keshTozala(); route(); };
     document.getElementById("qidir").onclick = palitra;
@@ -210,6 +214,7 @@
     }
   }
   App.route = route;
+  App.qobiq = qobiq;
   App.yol = yol;
   window.addEventListener("hashchange", route);
 
@@ -259,6 +264,7 @@
   // ---------------------------------------------------------------- Boshlash
   let tayyor = false;
   async function boshla() {
+    if (API.MINI && App.miniBoshla) return App.miniBoshla();
     if (!tayyor) { tayyor = true; try { await API.tayyor(); } catch (e) { } }
     if (!API.token) return kirishEkran();
     document.body.innerHTML = `<div class="loading" style="min-height:100vh"><span class="spin"></span> ${esc(markaz())}</div>`;

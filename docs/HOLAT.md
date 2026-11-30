@@ -3,20 +3,18 @@
 ## Tayyor ✅
 | Qism | Holat |
 |---|---|
-| Supabase baza (`supabase/migrations/` 0001–0008) | Yuklangan; Dashboard → Database → Migrations'da ko'rinadi |
+| Supabase baza (`supabase/migrations/` 0001–0009) | Yuklangan; Dashboard → Database → Migrations'da ko'rinadi |
 | Moliya hisobi (FIFO, ulush, reestr, ketganlar zarari, oy yopish) | Eski Moliya v11.0 bilan solishtirildi — 162/162 mos |
 | Ko'chirish (`supabase/kochirish/kochir.py`, `solishtir.py`) | 30.11.2026 Excel holati ko'chirilgan; qayta-qayta ishga tushirsa bo'ladi |
 | Sayt (GitHub Pages: dostonsacademy-alt.github.io/Doston-s-academy-yangi) | Supabase'ga ulangan: login + PIN, barcha sahifalar, So'rovlar |
 | Jurnal | O'tgan / ketganlar oxirida xira, izoh bilan; telefonda faqat belgilar |
 | Mini App baza qismi (imzo, ro'yxat, tasdiq, xabar navbati) | Yuklangan, sinalgan (`tests/03_telegram.py`) |
+| Mini App sahifasi (`mini/`, `js/mini.js`, `css/mini.css`) | Ro'yxatdan o'tish (telefon / login), ota-ona ko'rinishi (davomat, vazifa, testlar, to'lov, xabar sozlamalari), xodim — saytning o'zi (`mini_soro`, PIN'siz). Sinalgan (`tests/04_mini.py` + brauzer) |
+| Ruxsatlar (0009) | anon faqat `mini_*` ni chaqiradi; xodim — sayt sahifalari va PIN; ichki funksiyalar (hisobla, oyni_yop, ledger...) faqat baza ichidan |
 
 ## Keyingi ishlar (tartib bilan)
-1. **Telegram Mini App sahifasi** (`mini/` papka, GitHub Pages): kirish (Telegram imzosi), telefon yuborish, ro'yxatdan o'tish;
-   rollar bo'yicha bo'limlar — ota-ona (farzandim, davomat, natijalar, to'lov/qarz, sozlamalar),
-   o'qituvchi (bugungi darslar, davomat/vazifa belgilash, test ballari, to'lov holati summasiz, oyligim),
-   superadmin (bosh ko'rsatkichlar, so'rovlarni tasdiqlash, to'lov qabul qilish, istalgan jurnal).
-   Baza: `mini_*` funksiyalarini kengaytirish (ma'lumot berish va belgilash).
-2. **Botni sozlash**: BotFather → Menu button / Web App URL; bot tokenini Supabase **Vault**'ga (`telegram_bot_token`) — foydalanuvchi o'zi qo'yadi.
+1. ~~Telegram Mini App sahifasi~~ — tayyor.
+2. **Botni sozlash** (foydalanuvchi qiladi): BotFather → Menu button / Web App URL `https://dostonsacademy-alt.github.io/Doston-s-academy-yangi/mini/`; bot tokenini Supabase **Vault**'ga (`telegram_bot_token`) — foydalanuvchi o'zi qo'yadi.
 3. **Avtomatik xabarlar** (pg_cron): ota-onaga "bugun kelmadi", test natijasi, oylik hisobot, qarz eslatmasi;
    xodimlarga kunlik xulosa, ketma-ket 2 dars qoldirganlar, haftalik hisobot.
 4. **Rasmli hisobotlar** — GitHub Actions: test natijasi, oylik hisobot, moliya yakuni (PNG → Telegram); logotiplar Drive'dan.
@@ -30,3 +28,5 @@
 * Doston — superadmin va o'z guruhlarida o'qituvchi.
 * SQL'ni men Supabase Management API orqali joylayman (`supabase/sql_yubor.py`); har yangi migratsiyani
   `supabase_migrations.schema_migrations` ga ham yozib qo'yaman.
+* Xodimlarning Telegram ID'lari eski jadvaldan ko'chgan — ular Mini App'ni ochishi bilan darhol o'z bo'limiga kiradi.
+* M-1038 va I-1110 — telefoni bir xil, ismi biroz farq qiladi: bitta bola bo'lsa, birlashtirish kerak.

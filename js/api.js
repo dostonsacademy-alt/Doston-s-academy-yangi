@@ -1,6 +1,7 @@
 /* API: Supabase bilan aloqa.
    Kirish — Supabase Auth (login@doston.local + parol), keyin PIN (bazada tekshiriladi).
-   Har sahifa — baza funksiyasi: sayt_<amal>(p jsonb). Oxirgi javoblar qurilmada saqlanadi — sahifa darhol ochiladi. */
+   Har sahifa — baza funksiyasi: sayt_<amal>(p jsonb). Oxirgi javoblar qurilmada saqlanadi — sahifa darhol ochiladi.
+   Telegram Mini App (window.DA_MINI): kirish Telegram imzosi bilan — har so'rov mini_soro(initData, amal, p) orqali. */
 (function () {
   const CFG = window.DA_CONFIG || {};
   const LS = {
@@ -11,13 +12,17 @@
     document.addEventListener("DOMContentLoaded", () => { document.body.innerHTML = "<p style='padding:24px;font-family:sans-serif'>Sozlama xatosi: Supabase ulanmagan (js/config.js).</p>"; });
     return;
   }
+  const MINI = !!window.DA_MINI;
+  const TG = window.Telegram && window.Telegram.WebApp;
+  const initData = () => (TG && TG.initData) || "";
   const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: "da_auth", detectSessionInUrl: false }
+    auth: MINI ? { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+               : { persistSession: true, autoRefreshToken: true, storageKey: "da_auth", detectSessionInUrl: false }
   });
   const holat = { sessiya: null, sifatida: LS.get("da_sifatida") || "" };
 
   // ------------------------------------------------ Qurilmadagi kesh
-  const KS = "da_kesh_v3";
+  const KS = MINI ? "da_kesh_mini" : "da_kesh_v3";
   let kesh = {};
   try { kesh = JSON.parse(LS.get(KS) || "{}") || {}; } catch (e) { kesh = {}; }
   let saqlaT = null;
@@ -55,11 +60,12 @@
     const arg = Object.assign({}, p || {});
     if (holat.sifatida) arg.sifatida = holat.sifatida;
     try {
-      const j = await rpc("sayt_" + amal.toLowerCase(), { p: arg });
+      const j = MINI ? await rpc("mini_soro", { p_init: initData(), p_amal: amal, p: arg })
+                     : await rpc("sayt_" + amal.toLowerCase(), { p: arg });
       if (opt.kesh) { kesh[opt.kesh] = { t: Date.now(), j }; keshSaqla(); }
       return j;
     } catch (e) {
-      if (e.kod === "KIRISH") { API.chiqdi(); throw e; }
+      if (e.kod === "KIRISH") { if (MINI) { if (API.onMiniKirish) API.onMiniKirish(e); } else API.chiqdi(); throw e; }
       if ((e.kod === "PIN" || e.kod === "PIN_ORNAT") && API.pinKerak && !opt.pinsiz) {
         await API.pinKerak(e.kod);
         return soro(amal, p, opt);
@@ -70,14 +76,19 @@
 
   const API = {
     sb,
-    get token() { return !!holat.sessiya; },
+    MINI, TG,
+    get token() { return MINI ? !!initData() : !!holat.sessiya; },
+    // Mini App: mini_<nom>(p_init, ...) — Telegram imzosi har so'rovda
+    mini(nom, args) { return rpc("mini_" + nom, Object.assign({ p_init: initData() }, args || {})); },
     get sifatida() { return holat.sifatida; },
     setSifatida(v) { holat.sifatida = v || ""; LS.set("da_sifatida", v || null); },
     kesh(k) { return kesh[k] && kesh[k].j; },
+    keshQoy(k, j) { kesh[k] = { t: Date.now(), j }; keshSaqla(); },
     keshTozala,
     ozgardi() { if (API.onYangi) setTimeout(API.onYangi, 50); },   // baza darhol yangilanadi — joriy sahifani qayta o'qish
     pinKerak: null, onChiqdi: null, onYangi: null,
     async tayyor() {
+      if (MINI) return !!initData();
       const { data } = await sb.auth.getSession();
       holat.sessiya = data.session;
       sb.auth.onAuthStateChange((ev, s) => { holat.sessiya = s; if (ev === "SIGNED_OUT" && API.onChiqdi) API.onChiqdi(); });
