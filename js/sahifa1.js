@@ -224,14 +224,14 @@
           <div style="flex:1"><h3>${dt ? `${dt.getDate()}-${UI.OYLAR[dt.getMonth()].toLowerCase()}, ${KUN[dt.getDay()].toLowerCase()}` : "Dars"}</h3>
           <p>${x.ochiq ? (otdi ? `Keldi: ${d.qatorlar.filter(r => r.D[darsI] === 1).length} / ${d.qatorlar.filter(r => r.D[darsI] !== null).length}` : "Hali hech kim belgilanmagan") : "Bu dars hali ochilmagan — dars kuni soat 07:00 da ochiladi"}</p></div>
           ${x.ochiq ? `<button class="btn sm" id="hammaKeldi">${ic("check")} Hammasi keldi</button>` : ""}</div>
-          ${x.ochiq ? d.qatorlar.map((r, k) => `<div class="jrow" data-id="${esc(r.id)}"><span class="n">${k + 1}</span><div class="nm"><b>${esc(r.ism)}</b>${r.reestr ? '<span class="pill violet" style="font-size:11px;padding:1px 7px">reestr</span> ' : ""}${!r.faol ? `<span class="small faint">${esc(r.belgi || "ketgan")}</span>` : ""}</div>
+          ${x.ochiq ? d.qatorlar.map((r, k) => `<div class="jrow ${r.faol ? "" : "soya"}" data-id="${esc(r.id)}"><span class="n">${r.faol ? k + 1 : ""}</span><div class="nm"><b>${esc(r.ism)}</b>${r.reestr ? '<span class="pill violet" style="font-size:11px;padding:1px 7px">reestr</span> ' : ""}${!r.faol ? `<span class="small faint izoh">${esc(r.belgi || "ketgan")}</span>` : ""}</div>
             ${holatD(r, darsI, otdi)} ${holatV(r, darsI)}</div>`).join("") : `<div class="empty">${ic("lock")}<p>Dars ochilgach shu yerda belgilaysiz.</p></div>`}
-        </div><p class="small muted" style="margin-top:10px">Dars «o'tilgan» hisoblanadi, agar kamida bitta o'quvchi «Keldi» deb belgilansa. Belgi qo'yilgach ☑ hech qachon avtomatik o'chirilmaydi.</p>`;
+        </div><p class="small muted" style="margin-top:10px">Dars «o'tilgan» hisoblanadi, agar kamida bitta o'quvchi «Keldi» deb belgilansa. Boshqa guruhga o'tgan va ketganlar oy oxirigacha ro'yxat oxirida xira ko'rinadi, keyingi oydan chiqmaydi. «—» — o'quvchi o'sha kuni bu guruhda emas edi.</p>`;
       } else if (tab === "test") {
         const och = d.testlar.filter(t => t.max > 0 && t.ochiq !== false);
         h += `<div class="grid g-main"><div class="card"><div class="card-h"><h3>Test ballari</h3><p>${och.length ? "Ballni yozing — o'zi saqlanadi. Natija rasmi botga yuboriladi." : "Hali ochilgan test yo'q"}</p></div>
           <div class="card-b tbl-wrap">${och.length ? `<table class="tbl"><thead><tr><th>O'quvchi</th>${och.map(t => `<th class="c">${esc(t.nom)}<br><span class="faint">${t.max} ball</span></th>`).join("")}</tr></thead><tbody>
-          ${d.qatorlar.map(r => `<tr data-id="${esc(r.id)}"><td>${esc(r.ism)}${!r.faol ? ' <span class="faint small">(ketgan)</span>' : ""}</td>${och.map(t => { const i = d.testlar.indexOf(t);
+          ${d.qatorlar.map(r => `<tr data-id="${esc(r.id)}" class="${r.faol ? "" : "soya"}"><td>${esc(r.ism)}${!r.faol ? `<br><span class="faint small">${esc(r.belgi || "ketgan")}</span>` : ""}</td>${och.map(t => { const i = d.testlar.indexOf(t);
             return `<td class="c"><input class="inp ball num" type="number" inputmode="numeric" min="0" max="${t.max}" data-c="${t.c}" value="${r.T[i] === "" ? "" : esc(r.T[i])}"></td>`; }).join("")}</tr>`).join("")}
           </tbody></table>` : `<div class="empty">Test kuni kelganda ball kiritiladi. O'ngdagi forma orqali test sanasini yozing.</div>`}</div></div>
           <div class="card"><div class="card-h"><h3>Test qo'shish</h3><p>Test kuni ballar shu yerga kiritiladi</p></div><div class="card-b"><div class="stack">
@@ -241,14 +241,14 @@
             <div id="tRoy" style="margin-top:16px"></div></div></div></div>`;
       } else if (tab === "nat") {
         h += `<div class="card"><div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>O'quvchi</th>${d.natija.map(n => `<th class="r">${esc(n.nom)}</th>`).join("")}</tr></thead><tbody>
-          ${d.qatorlar.map(r => `<tr class="${r.faol ? "" : "ketgan"}"><td class="first">${esc(r.ism)}${r.reestr ? ' <span class="pill violet" style="font-size:11px">reestr</span>' : ""}</td>${d.natija.map((n, i) => { const v = r.N[i];
+          ${d.qatorlar.map(r => `<tr class="${r.faol ? "" : "ketgan soya"}"><td class="first">${esc(r.ism)}${!r.faol ? `<br><span class="faint small">${esc(r.belgi || "ketgan")}</span>` : ""}${r.reestr ? ' <span class="pill violet" style="font-size:11px">reestr</span>' : ""}</td>${d.natija.map((n, i) => { const v = r.N[i];
             const rang = typeof v !== "number" ? "" : i === 4 ? (v > 0 ? "color:var(--green)" : v < 0 ? "color:var(--red)" : "") : v >= .85 ? "color:var(--green)" : v < .6 ? "color:var(--red)" : "";
             return `<td class="r num bold" data-l="${esc(n.nom)}" style="${rang}">${typeof v === "number" ? (i === 4 ? (v > 0 ? "+" : "") + Math.round(v * 100) + "%" : foiz(v)) : "—"}</td>`; }).join("")}</tr>`).join("")}
           </tbody></table></div></div><p class="small muted">Davomat va vazifa — o'tilgan darslar bo'yicha; reestr o'quvchida davomat oydagi barcha rejadagi darslarga nisbatan. Umumiy % — uchalasining o'rtachasi.</p>`;
       } else {
         h += `<div class="card"><div class="card-b tbl-wrap"><table class="grid-j"><thead><tr><th class="nm">O'quvchi</th>${d.darslar.map(s => `<th colspan="2" title="${sana(s.sana)}">${s.sana ? Number(s.sana.slice(8)) : "?"}</th>`).join("")}</tr>
           <tr><th class="nm"></th>${d.darslar.map(() => `<th class="faint">D</th><th class="faint">V</th>`).join("")}</tr></thead><tbody>
-          ${d.qatorlar.map(r => `<tr data-id="${esc(r.id)}"><td class="nm">${esc(r.ism)}</td>${d.darslar.map((s, i) => {
+          ${d.qatorlar.map(r => `<tr data-id="${esc(r.id)}" class="${r.faol ? "" : "soya"}"><td class="nm">${esc(r.ism)}${!r.faol ? `<br><span class="faint small">${esc(r.belgi || "ketgan")}</span>` : ""}</td>${d.darslar.map((s, i) => {
             const a = r.D[i], b = r.V[i];
             return (a === null ? `<td class="na">·</td>` : `<td class="cl t${a}" data-c="${s.d}" data-k="D" data-i="${i}">${a ? "✓" : otdiF(i) ? "✗" : "○"}</td>`) +
               (b === null ? `<td class="na">·</td>` : `<td class="cl v${b}" data-c="${s.v}" data-k="V" data-i="${i}">${b ? "✓" : "○"}</td>`); }).join("")}</tr>`).join("")}

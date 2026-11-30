@@ -154,6 +154,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .dchip.on { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); }
 .dchip.yopiq { opacity: .45; } .dchip.otdi { border-bottom: 3px solid var(--green-2); } .dchip.bugun small { color: var(--blue); font-weight: 700; }
 .jrow { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line2); }
+.jrow.soya, tr.soya td { opacity: .5; }
+.jrow.soya .izoh { display: block; font-style: italic; }
 .jrow .n { width: 22px; color: var(--faint); font-size: 12px; text-align: right; }
 .jrow .nm { flex: 1; min-width: 0; } .jrow .nm b { font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tg { min-width: 86px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); padding: 0 10px; }
