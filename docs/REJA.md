@@ -9,22 +9,19 @@
 ## 1. Umumiy tuzilma
 
 ```
- ┌──────────────── Sayt (GitHub Pages, bepul) ───────────────┐
- │  Admin / o'qituvchi paneli — hozirgi dizayn saqlanadi      │
- └───────────────┬────────────────────────────────────────────┘
-                 │ supabase-js (to'g'ridan-to'g'ri, ~0.1–0.3 s)
- ┌───────────────▼──────────────── Supabase (bepul reja) ─────┐
- │ PostgreSQL baza  ── RLS: har kim faqat ruxsat etilganini    │
- │   jadvallar + hisob funksiyalari + hisobot ko'rinishlari    │
- │ Auth (login + parol)   PIN — baza darajasida tekshiriladi   │
- │ pg_cron (rejali ishlar)  →  Edge Functions:                 │
- │    • telegram-bot  (webhook: xodimlar + ota-onalar)         │
- │    • xabar-yubor   (navbatdagi xabarlar, rasmlar)           │
- │    • zaxira        (har kecha eksport)                      │
- │    • kelajak-edu   (keyingi bosqich)                        │
- └────────────────────────────────────────────────────────────┘
-        ▲                                   ▲
-  Telegram (xodim, ota-ona)        Zaxira: alohida PRIVATE repo / Google Drive
+ Sayt (GitHub Pages)          Telegram Mini App (GitHub Pages)
+   login + parol + PIN          Telegram imzosi (parolsiz)
+            │                              │
+            └──────────────┬───────────────┘
+                           ▼
+ ┌──────────────────── Supabase (bepul reja) ─────────────────────┐
+ │ PostgreSQL: jadvallar, hisob funksiyalari, hisobotlar          │
+ │ RLS + RPC: har kim faqat ruxsat etilganini ko'radi / yozadi    │
+ │ pg_cron: rejali ishlar · pg_net: Telegram'ga xabar yuborish    │
+ │ Vault: bot tokeni (maxfiy)                                     │
+ └────────────────────────────────────────────────────────────────┘
+                           │
+              Zaxira: har kecha yopiq joyga eksport
 ```
 
 * **Mantiq bazada**: to'lov taqsimoti (avval eski qarz — FIFO), oylik hisob, reestr, ulush — PostgreSQL funksiyalari.
@@ -139,42 +136,45 @@ bosh sahifa ("Diqqat talab qiladi" bilan), guruhlar, davomat jurnali (keldi / va
 
 ---
 
-## 5. Telegram bot (yangi)
+## 5. Telegram bot va Mini App (serversiz)
 
-Bitta bot, kim yozganiga qarab ikki xil menyu ko'rsatadi.
+**Hozirgi bot qayta sozlanadi.** Alohida server yo'q:
 
-**Xodimlar uchun** (hozirgi funksiyalar saqlanadi):
-* Test natijasi (guruh bo'yicha), oylik hisobot, oy yakuni.
-* Kunlik xulosa, ketma-ket 2 dars qoldirganlar.
-* Qarz eslatmasi kunlari, haftalik hisobot (ketganlar), o'qituvchiga "oylik berildi" xabari.
-* Rasmli hisobotlar: 1-bosqichda chiroyli formatlangan matn, keyin rasm (Edge Function'da PNG chiziladi).
+```
+Telegram bot ──(menyu tugmasi)──► Mini App (GitHub Pages) ──► Supabase (RPC)
+  ▲                                                              │
+  └──────── xabarlar: Supabase o'zi yuboradi (pg_net + pg_cron) ◄┘
+```
 
-**Ota-onalar uchun:**
-1. Ota-ona botga /start bosadi → **"📱 Telefon raqamni yuborish"** (Telegram raqamni o'zi tasdiqlaydi).
-2. Raqam bazadagi ota-ona telefoniga mos kelsa — tizim farzand(lar)ni topadi; mos kelmasa — ota-ona farzandi ismini yozadi.
-3. **Saytga bildirishnoma** keladi (va superadminga Telegram xabar): *"Rahimov Sardor (Matematika, Aziz guruhi) ning ota-onasi +998 90 … ulanmoqchi"*.
-4. Superadmin saytda **Tasdiqlash** yoki **Rad etish** ni bosadi.
-5. Tasdiqlangandan keyingina ota-ona ma'lumot oladi (va unga "ulandingiz" xabari boradi). Bir ota-onada bir nechta farzand bo'lishi mumkin.
+* **Mini App** — Telegram ichida ochiladigan sahifa (shu repoda). Har ochilishda Telegram foydalanuvchini imzolaydi,
+  Supabase imzoni bot tokeni bilan tekshiradi — parol so'ralmaydi.
+* **Bot tokeni** Supabase **Vault** da saqlanadi (siz o'zingiz qo'yasiz), saytda ham, GitHub'da ham yo'q.
+* **Xabarlar** navbat orqali: Supabase har daqiqada navbatdagi xabarlarni Telegram'ga yuboradi.
 
-| Menyu | Nima ko'rsatadi |
+### Ro'yxatdan o'tish (hamma uchun bitta yo'l)
+1. Bot → **Mini App** ni ochish → **"📱 Telefon raqamni yuborish"** (Telegram raqamni o'zi tasdiqlaydi).
+2. Tizim raqam bo'yicha qidiradi:
+   * **xodim** (o'qituvchi / admin) telefoniga mos — "Falonchi o'qituvchi sifatida ulanmoqchi" so'rovi;
+   * **ota-ona** telefoniga mos — "Falonchining ota-onasi ulanmoqchi" so'rovi (har bir farzand uchun);
+   * hech narsa topilmasa — farzandining ismini yozadi, so'rov superadminga boradi.
+3. **Superadmin** saytda (yoki Mini App'da) **Tasdiqlash / Rad etish** ni bosadi; so'rov kelganda unga Telegram xabar ham boradi.
+4. Tasdiqlangandan keyin Mini App'da **o'z roli ochiladi**. Bir odam ham o'qituvchi, ham ota-ona bo'lsa — ikkala bo'lim ham chiqadi.
+* Xodim login va parolini bilsa — Mini App'da bir marta kiritib, darhol ulanadi (tasdiq shart emas).
+  Birinchi superadmin shu yo'l bilan ulanadi.
+
+### Mini App'da rollar
+| Rol | Mini App'da nima bor |
 |---|---|
-| 👤 Farzandim | Qaysi fan, qaysi guruh, o'qituvchi, dars kunlari va vaqti |
-| 📊 Natijalar | Shu oy: davomat %, vazifa %, test ballari, umumiy % (o'zlashtirish), o'tgan oyga nisbatan o'sish |
-| 📅 Davomat | Oxirgi darslar: keldi / kelmadi / vazifa |
-| 📝 Testlar | Har test bali va maksimal ball |
-| 💳 To'lov | Oylik to'lov summasi, to'langan, **qarz summasi** va qaysi oylar uchun |
-| ☎️ Bog'lanish | Markaz va o'qituvchi telefoni |
+| **Superadmin** | Bosh sahifa (tushum, qarzdorlar, bugungi darslar), so'rovlarni tasdiqlash, o'quvchi qidirish, to'lov qabul qilish, istalgan guruh jurnali |
+| **O'qituvchi** | Bugungi darslarim, davomat va vazifa belgilash, test ballari, guruhimdagi to'lov holati (summasiz), mening oyligim |
+| **Ota-ona** | Farzandim (fan, guruh, ustoz, dars vaqti), davomat, natijalar, to'lov va qarz, sozlamalar (qaysi xabarlar kelsin) |
 
-**Avtomatik xabarlar** (ota-ona sozlamadan o'chirib qo'ya oladi):
-* ❗ Farzandingiz bugun darsga kelmadi (dars belgilangach).
-* 📝 Test natijasi.
-* 📈 Oylik hisobot kartasi (oy oxirida).
-* ✅ To'lov qabul qilindi (chek).
-* ⏰ To'lov eslatmasi (belgilangan kunlarda).
+### Xabarlar
+**Xodimlar uchun** (hozirgilar saqlanadi): test natijasi, oylik hisobot, oy yakuni, kunlik xulosa, ketma-ket 2 dars qoldirganlar,
+qarz eslatmasi kunlari, haftalik hisobot, o'qituvchiga "oylik berildi", yangi ro'yxatdan o'tish so'rovlari (superadminga).
 
-Rejali ishlar `pg_cron` orqali bajariladi (masalan, kunlik xulosa 19:00 da). Xabarlar navbat orqali yuboriladi: Telegram cheklovlariga mos, xato bo'lsa qayta uriniladi.
-
----
+**Ota-onalar uchun** (o'chirib qo'ysa bo'ladi): ❗ bugun kelmadi, 📝 test natijasi, 📈 oylik hisobot kartasi, ✅ to'lov qabul qilindi,
+⏰ to'lov eslatmasi.
 
 ## 6. Ma'lumotlarni ko'chirish
 
@@ -223,7 +223,7 @@ Rejali ishlar `pg_cron` orqali bajariladi (masalan, kunlik xulosa 19:00 da). Xab
 | 1 | Baza | Jadvallar, rollar va ruxsatlar, RLS, jurnal, hisob funksiyalari + testlar |
 | 2 | Ko'chirish | Barcha ma'lumot Supabase'da, Moliya bilan solishtirish hisoboti |
 | 3 | Sayt v2 | Hozirgi sahifalar Supabase'da + rollar, oyni yopish, to'lovni bekor qilish, Excel eksport |
-| 4 | Bot v2 | Xodimlar xabarlari (hozirgilar) + ota-onalar bo'limi |
+| 4 | Bot va Mini App | Ro'yxatdan o'tish + tasdiq, uchala rol uchun Mini App, xabarlar navbati |
 | 5 | Parallel ishlatish | 1–2 hafta: Google jadvallar faqat o'qish uchun; farqlar tekshiriladi; keyin to'liq o'tish |
 | 6 | Kelajak edu | Yo'l aniqlangach (7-bo'lim) |
 | 7 | Keyinchalik | Filiallar, rus tili, ota-ona uchun veb-sahifa, push-bildirishnomalar |
@@ -241,10 +241,13 @@ Har bosqich oxirida siz sinab ko'rasiz; keyingisiga tasdiqdan keyin o'tiladi.
 5. **Rollar**: superadmin va o'qituvchi (+ ota-ona botda). Alohida admin rollari hozircha kerak emas.
 6. **Filiallar** rejada: superadmin barcha filiallarga kiradi, o'qituvchi faqat o'z guruhlariga.
 7. Til — **faqat o'zbekcha**.
+8. **Bot** — hozirgi bot qayta sozlanadi; ish **Mini App** orqali (GitHub Pages), alohida server yo'q.
+9. **Mini App'da rollar**: superadmin, o'qituvchi, ota-ona — ro'yxatdan o'tib, tasdiqlangandan keyin o'z bo'limi ochiladi.
 
 ## 11. Texnik qarorlar
 * Bir bola bir nechta fanda o'qishi mumkin: **shaxs** (`oquvchilar`) bitta, fan bo'yicha **yozilish** (`yozilishlar`, kod M-1001 / I-1034) alohida. Ko'chirishda bir xil ism + ota-ona telefoni bo'yicha birlashtiriladi, shubhali juftlar sizga tasdiq uchun ro'yxat qilib beriladi.
 * Saytdan bazaga yozish faqat **baza funksiyalari** (RPC) orqali: tekshiruv + jurnal bir joyda; jadvallarga to'g'ridan-to'g'ri yozish yopiq.
 * Sahifalar uchun baza funksiyalari hozirgi API bilan **bir xil shakldagi** javob qaytaradi — hozirgi sayt sahifalari deyarli o'zgarmay ishlaydi.
-* Xodim yaratish va parol tiklash — Edge Function orqali (maxfiy kalit faqat serverda).
+* Xodim yaratish va parol tiklash — bazadagi funksiya orqali (alohida server yo'q).
+* Mini App so'rovlari Telegram imzosi bilan; imzo bazada tekshiriladi (bot tokeni — Supabase Vault'da).
 * Summalar bazada so'mda (butun son).

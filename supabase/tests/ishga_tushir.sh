@@ -7,8 +7,12 @@ DB=da_test
 su postgres -c "psql -q -c 'drop database if exists $DB' -c 'create database $DB'" >/dev/null 2>&1
 su postgres -c "psql -q -v ON_ERROR_STOP=1 -d $DB -f tests/00_supabase_stub.sql" >/dev/null
 for f in migrations/*.sql; do case "$f" in *cron*) continue;; esac; su postgres -c "psql -q -v ON_ERROR_STOP=1 -d $DB -f $f" >/dev/null; done
-for f in tests/[0-9][0-9]_*.sql; do
+for f in tests/[0-9][0-9]_*; do
   [ "$f" = tests/00_supabase_stub.sql ] && continue
   echo "=== $f"
-  su postgres -c "psql -q -d $DB -f $f" 2>&1 | sed 's/^ *//' | grep -v '^$\|^-*$\|row)\|?column?'
+  case "$f" in
+    *.py) python3 "$f" > /tmp/da_sinov.sql; chmod 644 /tmp/da_sinov.sql; F=/tmp/da_sinov.sql ;;
+    *) F=$f ;;
+  esac
+  su postgres -c "psql -q -d $DB -f $F" 2>&1 | sed 's/^ *//' | grep -v '^$\|^-*$\|row)\|?column?\|_kun" already'
 done
