@@ -164,6 +164,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tg.off.d { background: var(--red-bg); border-color: transparent; color: var(--red); }
 .tg:disabled { opacity: .35; cursor: default; }
 .ball { width: 80px; text-align: center; }
+.jbosh { display: none; }
+.tg .tm { display: none; }
 .grid-j { border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
 .grid-j th, .grid-j td { border-bottom: 1px solid var(--line2); padding: 4px; text-align: center; min-width: 30px; }
 .grid-j th.nm, .grid-j td.nm { text-align: left; position: sticky; left: 0; background: var(--panel); min-width: 170px; padding-left: 12px; z-index: 1; }
@@ -247,7 +249,15 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .tbl.cards td.first { display: block; text-align: left; font-weight: 600; } .tbl.cards td.first::before { content: none; }
   .modal-bg { padding: 0; align-items: flex-end; }
   .modal { border-radius: 18px 18px 0 0; max-height: 92vh; overflow-y: auto; }
-  .tg { min-width: 70px; }
+  /* telefonda: faqat belgi — ism to'liq sig'sin */
+  .tg { min-width: 0; width: 44px; height: 44px; padding: 0; flex: none; }
+  .tg .tl { display: none; }
+  .tg.off .tm { display: inline-flex; }
+  .tg svg.i { width: 20px; height: 20px; stroke-width: 2.4; }
+  .jrow { padding: 8px 12px; gap: 8px; }
+  .jrow .nm b { white-space: normal; overflow: visible; line-height: 1.25; }
+  .jbosh { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 12px 4px; border-top: 1px solid var(--line2); }
+  .jbosh span { width: 44px; text-align: center; font-size: 10.5px; font-weight: 600; color: var(--muted); }
   .sifat select { max-width: 110px; }
 }
 @media print { .side, .top, .banner { display: none; } .app { display: block; } }

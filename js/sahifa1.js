@@ -199,12 +199,15 @@
     function holatD(qat, i, otdi) {
       const v = qat.D[i];
       if (v === null) return `<button class="tg" disabled title="Bu kuni guruhda emas">—</button>`;
-      return v === 1 ? `<button class="tg on d" data-t="D">${ic("check")} Keldi</button>` : `<button class="tg ${otdi ? "off" : ""} d" data-t="D">${otdi ? "Kelmadi" : "Keldi?"}</button>`;
+      // telefonda faqat belgi (✓ / ✕ / bo'sh), kompyuterda yozuv bilan
+      return v === 1 ? `<button class="tg on d" data-t="D" aria-label="Keldi">${ic("check")}<span class="tl"> Keldi</span></button>`
+        : `<button class="tg ${otdi ? "off" : ""} d" data-t="D" aria-label="${otdi ? "Kelmadi" : "Keldi?"}">${otdi ? `<span class="tm">${ic("x")}</span>` : ""}<span class="tl">${otdi ? "Kelmadi" : "Keldi?"}</span></button>`;
     }
     function holatV(qat, i) {
       const v = qat.V[i];
       if (v === null) return `<button class="tg" disabled>—</button>`;
-      return v === 1 ? `<button class="tg on v" data-t="V">${ic("check")} Vazifa</button>` : `<button class="tg v" data-t="V">Vazifa</button>`;
+      return v === 1 ? `<button class="tg on v" data-t="V" aria-label="Vazifa qildi">${ic("check")}<span class="tl"> Vazifa</span></button>`
+        : `<button class="tg v" data-t="V" aria-label="Vazifa"><span class="tl">Vazifa</span></button>`;
     }
 
     function chiz() {
@@ -224,7 +227,7 @@
           <div style="flex:1"><h3>${dt ? `${dt.getDate()}-${UI.OYLAR[dt.getMonth()].toLowerCase()}, ${KUN[dt.getDay()].toLowerCase()}` : "Dars"}</h3>
           <p>${x.ochiq ? (otdi ? `Keldi: ${d.qatorlar.filter(r => r.D[darsI] === 1).length} / ${d.qatorlar.filter(r => r.D[darsI] !== null).length}` : "Hali hech kim belgilanmagan") : "Bu dars hali ochilmagan — dars kuni soat 07:00 da ochiladi"}</p></div>
           ${x.ochiq ? `<button class="btn sm" id="hammaKeldi">${ic("check")} Hammasi keldi</button>` : ""}</div>
-          ${x.ochiq ? d.qatorlar.map((r, k) => `<div class="jrow ${r.faol ? "" : "soya"}" data-id="${esc(r.id)}"><span class="n">${r.faol ? k + 1 : ""}</span><div class="nm"><b>${esc(r.ism)}</b>${r.reestr ? '<span class="pill violet" style="font-size:11px;padding:1px 7px">reestr</span> ' : ""}${!r.faol ? `<span class="small faint izoh">${esc(r.belgi || "ketgan")}</span>` : ""}</div>
+          ${x.ochiq ? `<div class="jbosh"><span>Keldi</span><span>Vazifa</span></div>` : ""}${x.ochiq ? d.qatorlar.map((r, k) => `<div class="jrow ${r.faol ? "" : "soya"}" data-id="${esc(r.id)}"><span class="n">${r.faol ? k + 1 : ""}</span><div class="nm"><b>${esc(r.ism)}</b>${r.reestr ? '<span class="pill violet" style="font-size:11px;padding:1px 7px">reestr</span> ' : ""}${!r.faol ? `<span class="small faint izoh">${esc(r.belgi || "ketgan")}</span>` : ""}</div>
             ${holatD(r, darsI, otdi)} ${holatV(r, darsI)}</div>`).join("") : `<div class="empty">${ic("lock")}<p>Dars ochilgach shu yerda belgilaysiz.</p></div>`}
         </div><p class="small muted" style="margin-top:10px">Dars «o'tilgan» hisoblanadi, agar kamida bitta o'quvchi «Keldi» deb belgilansa. Boshqa guruhga o'tgan va ketganlar oy oxirigacha ro'yxat oxirida xira ko'rinadi, keyingi oydan chiqmaydi. «—» — o'quvchi o'sha kuni bu guruhda emas edi.</p>`;
       } else if (tab === "test") {
