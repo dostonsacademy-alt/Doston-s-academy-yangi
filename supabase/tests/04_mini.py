@@ -68,7 +68,8 @@ select pg_temp.s('farzand', $$ (select string_agg(format('%s %s: kel %s/%s, vazi
        from jsonb_array_elements(public.mini_farzand({ONA}, 801, null) -> 'fanlar') f) $$);
 select pg_temp.s('begona farzand', $$ public.mini_farzand({ONA}, 802, null)::text $$);
 select pg_temp.s('ro''yxatdan o''tmagan', $$ public.mini_farzand({BEGONA}, 801, null)::text $$);
-select pg_temp.s('avto ulanish (raqam mos)', $$ (public.mini_telefon({q(init(6005, "Ota"))}, {q(kontakt(6005, '+998 90 000 00 02'))}) -> 'farzandlar')::text $$);
+select pg_temp.s('raqam mos → nomzod', $$ (public.mini_telefon({q(init(6005, "Ota"))}, {q(kontakt(6005, '+998 90 000 00 02'))}) -> 'nomzodlar' -> 0 ->> 'fish') $$);
+select pg_temp.s('"Ha" → darhol ulandi', $$ (public.mini_farzand_tasdiq({q(init(6005, "Ota"))}, '[802]'::jsonb) -> 'farzandlar')::text $$);
 select pg_temp.s('kutilgan so''rovlar / bildirishnoma', $$ jsonb_array_length(public.sorovlar_royxati() -> 'ota_ona') || ' / ' || (select sarlavha from public.bildirishnomalar order by id desc limit 1) $$);
 select pg_temp.s('obuna', $$ public.mini_obuna({ONA}, 'qarz', false)::text $$);
 select pg_temp.s('mini_men', $$ (public.mini_men({ONA}) -> 'farzandlar')::text $$);

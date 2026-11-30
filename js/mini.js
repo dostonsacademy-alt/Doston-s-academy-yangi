@@ -25,6 +25,7 @@
   };
 
   // ---------------------------------------------------------------- Boshlash
+  // Tartib: raqam → (xodim bo'lsa) sayt paroli → (ota-ona bo'lsa) "Farzandingiz shumi?" → o'z bo'limi
   async function boshla() {
     if (TG) {
       try { TG.ready(); TG.expand(); } catch (e) { }
@@ -34,14 +35,25 @@
     yuklanmoqda();
     try { M.men = await API.mini("men"); }
     catch (e) { return xatoEkran(e.message, true); }
-    const saqlangan = LS.get("da_mini_rol");
-    if (M.men.xodim && tasdiqlangan().length) return rol(saqlangan === "ota" ? "ota" : "xodim");
-    if (M.men.xodim) return rol("xodim");
-    if (tasdiqlangan().length) return rol("ota");
-    return royxat();
+    keyingi();
   }
   App.miniBoshla = boshla;
   API.onMiniKirish = () => setTimeout(boshla, 50);   // xodim huquqi olib tashlangan bo'lsa
+
+  function keyingi() {
+    const m = M.men;
+    if (m.telefon_kerak && !m.xodim && !tasdiqlangan().length) return raqamSora();
+    if (m.xodimNomzod && !m.xodim && !keyingi.xodimOtkaz) return parolSora();
+    if ((m.nomzodlar || []).length) return farzandTasdiq();
+    const saqlangan = LS.get("da_mini_rol");
+    if (m.xodim && tasdiqlangan().length) return rol(saqlangan === "ota" ? "ota" : "xodim");
+    if (m.xodim) return rol("xodim");
+    if (tasdiqlangan().length) return rol("ota");
+    const kut = (m.farzandlar || []).filter(f => f.holat === "kutilmoqda");
+    const matn = (m.matnSorov || []).filter(s => s.holat === "kutilmoqda");
+    if (kut.length || matn.length) return kutish(kut, matn);
+    return farzandYoz(true);
+  }
 
   async function rol(r) {
     M.rol = r; LS.set("da_mini_rol", r);
@@ -51,7 +63,7 @@
       catch (e) { return xatoEkran(e.message, true); }
       orqa(null);
       App.qobiq();
-      if (!location.hash || location.hash.startsWith("#/f/")) location.hash = "#/";
+      if (!location.hash || !location.hash.startsWith("#/") || location.hash.startsWith("#/f/")) location.hash = "#/";
       App.route();
       return;
     }
@@ -63,68 +75,91 @@
   }
   App.miniRol = rol;
 
-  // ---------------------------------------------------------------- Ro'yxatdan o'tish
-  function royxat() {
+  // ---------------------------------------------------------------- 1) Raqam
+  function raqamSora() {
     const m = M.men;
-    const kut = (m.farzandlar || []).filter(f => f.holat === "kutilmoqda");
-    const matn = (m.matnSorov || []).filter(s => s.holat === "kutilmoqda");
-    if (!m.telefon_kerak && (kut.length || matn.length || m.xodimKutilmoqda)) return kutish(kut, matn);
-    if (!m.telefon_kerak) return farzandYoz(true);
     const el = ekran(`<div class="auth"><div class="box">
       ${logo()}<h2>${esc(markaz())}</h2>
-      <p class="s">Assalomu alaykum${m.tg && m.tg.ism ? ", " + esc(m.tg.ism) : ""}! Farzandingiz natijalarini ko'rish uchun telefon raqamingizni ulashing.
-        Raqam markazda yozilgan raqamga mos kelsa — bo'lim darhol ochiladi. Login va parol kerak emas.</p>
-      <button class="btn pri katta" id="tel">${ic("phone")} Telefon raqamni yuborish</button>
+      <p class="s">Assalomu alaykum${m.tg && m.tg.ism ? ", " + esc(m.tg.ism) : ""}! Kirish uchun telefon raqamingizni ulashing —
+        markazda yozilgan raqam bo'yicha sizni tanib olamiz.</p>
+      <button class="btn pri katta" id="tel">${ic("phone")} Raqamni ulashish</button>
       <div class="err-t" id="e"></div>
-      <p class="small muted" style="margin:18px 0 0">O'qituvchi yoki administratormisiz? <a href="#" id="xodim">Login va parol bilan kirish</a></p>
     </div></div>`);
-    el.querySelector("#xodim").onclick = e => { e.preventDefault(); xodimKirish(); };
     const sora = () => {
       const e = el.querySelector("#e"); e.textContent = "";
-      if (!TG || !TG.requestContact || !TG.isVersionAtLeast || !TG.isVersionAtLeast("6.9")) { e.textContent = "Telegram ilovangizni yangilang (raqam yuborish uchun)."; return; }
+      if (!TG || !TG.requestContact || !TG.isVersionAtLeast || !TG.isVersionAtLeast("6.9")) { e.textContent = "Telegram ilovangizni yangilang (raqam ulashish uchun)."; return; }
       TG.requestContact(async (ok, javob) => {
-        if (!ok) { e.textContent = "Raqam yuborilmadi. Ro'yxatdan o'tish uchun raqam kerak."; return; }
+        if (!ok) { e.textContent = "Raqam ulashilmadi. Kirish uchun «Raqamni ulashish» tugmasini bosing."; return; }
         const imzoli = javob && javob.response;
         if (!imzoli) { e.textContent = "Telegram ilovangizni yangilang va qayta urinib ko'ring."; return; }
         yuklanmoqda();
-        try {
-          M.men = await API.mini("telefon", { p_kontakt: imzoli });
-          haptic("success");
-          if (M.men.xodim) return rol("xodim");
-          if (tasdiqlangan().length) { toast("Xush kelibsiz! Farzandingiz ma'lumotlari ochildi", "ok"); return rol("ota"); }
-          if (!M.men.topildi) return farzandYoz(true);
-          royxat();
-        } catch (x) { xatoEkran(x.message, true); }
+        try { M.men = await API.mini("telefon", { p_kontakt: imzoli }); haptic("success"); keyingi(); }
+        catch (x) { xatoEkran(x.message, true); }
       });
     };
     el.querySelector("#tel").onclick = sora;
-    // birinchi ochilishda Telegram o'zi "raqamni ulashasizmi?" deb so'raydi — ota-ona faqat "Ulashish"ni bosadi
-    if (!royxat.soraldi) { royxat.soraldi = true; setTimeout(sora, 400); }
+    // Telegram o'zi "raqamni ulashasizmi?" deb so'raydi — faqat "Ulashish"ni bosish kifoya
+    if (!raqamSora.soraldi) { raqamSora.soraldi = true; setTimeout(sora, 400); }
   }
 
-  function xodimKirish() {
+  // ---------------------------------------------------------------- 2) Xodim: sayt paroli bilan tasdiq
+  function parolSora() {
+    const x = M.men.xodimNomzod;
     const el = ekran(`<div class="auth"><form class="box" autocomplete="on">
-      ${logo()}<h2>Xodim sifatida kirish</h2><p class="s">Saytdagi login va parolingiz. Bir marta kiritasiz — keyin Telegram o'zi tanib oladi.</p>
+      ${logo()}<h2>${esc(x.ism)}</h2>
+      <p class="s">Raqamingiz ${x.rol === "superadmin" ? "administrator" : "o'qituvchi"} sifatida topildi. Tasdiqlash uchun saytga kiradigan parolingizni yozing —
+        faqat bir marta, keyin Telegram o'zi taniydi.</p>
       <div class="stack">
-        <div class="fld"><label for="l">Login</label><input class="inp" id="l" name="username" autocomplete="username" required autocapitalize="none"></div>
-        <div class="fld"><label for="p">Parol</label><input class="inp" id="p" name="password" type="password" autocomplete="current-password" required></div>
+        <div class="fld"><label for="p">Sayt paroli</label><input class="inp" id="p" name="password" type="password" autocomplete="current-password" required></div>
         <div class="err-t" id="e"></div>
-        <button class="btn pri katta" type="submit">Kirish</button>
-      </div></form></div>`);
-    orqa(() => royxat());
+        <button class="btn pri katta" type="submit">Tasdiqlash</button>
+      </div>
+      ${(M.men.nomzodlar || []).length ? `<p class="small muted" style="margin:16px 0 0"><a href="#" id="otaB">Men bu yerga ota-ona sifatida kirdim</a></p>` : ""}
+    </form></div>`);
+    const ob = el.querySelector("#otaB"); if (ob) ob.onclick = e => { e.preventDefault(); keyingi.xodimOtkaz = true; keyingi(); };
     const f = el.querySelector("form");
+    setTimeout(() => f.p.focus(), 100);
     f.onsubmit = async ev => {
       ev.preventDefault();
       const b = f.querySelector("button"), e = f.querySelector("#e");
       b.disabled = true; b.innerHTML = '<span class="spin"></span>'; e.textContent = "";
       try {
-        const j = await API.mini("xodim_kirish", { p_login: f.l.value.trim().toLowerCase(), p_parol: f.p.value });
+        const j = await API.mini("xodim_tasdiq", { p_parol: f.p.value });
         if (j.xato) throw new Error(j.xato);
-        M.men = j; haptic("success"); rol("xodim");
-      } catch (x) { e.textContent = x.message; b.disabled = false; b.textContent = "Kirish"; haptic("error"); }
+        M.men = j; haptic("success"); toast("Tasdiqlandi", "ok"); keyingi();
+      } catch (x) { e.textContent = x.message; b.disabled = false; b.textContent = "Tasdiqlash"; haptic("error"); f.p.select(); }
     };
   }
 
+  // ---------------------------------------------------------------- 3) Ota-ona: "Farzandingiz shumi?"
+  function farzandTasdiq() {
+    const nz = M.men.nomzodlar;
+    const bitta = nz.length === 1;
+    const el = ekran(`<div class="auth"><div class="box">
+      ${logo()}<h2>${bitta ? "Farzandingiz shumi?" : "Farzandlaringiz shularmi?"}</h2>
+      <p class="s">Raqamingiz bo'yicha markazda ${bitta ? "quyidagi o'quvchi" : "quyidagi o'quvchilar"} topildi${bitta ? "" : " — o'zingiznikini belgilang"}.</p>
+      <div class="kut-list">${nz.map(n => `<label class="kut tanla">${bitta ? ic("grad") : `<input type="checkbox" data-o="${n.oquvchi_id}" checked>`}
+        <div><b>${esc(n.fish)}</b><span>${esc((n.fanlar || []).join(", ") || "o'quvchi")}</span></div></label>`).join("")}</div>
+      <div class="err-t" id="e"></div>
+      <button class="btn pri katta" id="ha">${ic("check")} ${bitta ? "Ha, mening farzandim" : "Tasdiqlash"}</button>
+      <button class="btn katta" id="yoq" style="margin-top:10px">${bitta ? "Yo'q, bu emas" : "Hech biri emas"}</button>
+    </div></div>`);
+    const yubor = async tanlangan => {
+      const e = el.querySelector("#e"); e.textContent = "";
+      el.querySelectorAll("button").forEach(b => b.disabled = true);
+      try {
+        M.men = await API.mini("farzand_tasdiq", { p_oquvchilar: tanlangan });
+        haptic("success");
+        if (!tanlangan.length && !M.men.xodim && !tasdiqlangan().length) return farzandYoz(true);
+        if (tasdiqlangan().length && tanlangan.length) toast("Xush kelibsiz! Farzandingiz ma'lumotlari ochildi", "ok");
+        keyingi();
+      } catch (x) { e.textContent = x.message; el.querySelectorAll("button").forEach(b => b.disabled = false); }
+    };
+    el.querySelector("#ha").onclick = () => yubor(bitta ? [nz[0].oquvchi_id] : Array.from(el.querySelectorAll("[data-o]:checked")).map(c => Number(c.dataset.o)));
+    el.querySelector("#yoq").onclick = () => yubor([]);
+  }
+
+  // ---------------------------------------------------------------- Raqam topilmadi — farzand ismini yozadi (admin tasdiqlaydi)
   function farzandYoz(topilmadi) {
     const el = ekran(`<div class="auth"><form class="box">
       ${logo()}<h2>${topilmadi ? "Raqamingiz topilmadi" : "Farzand qo'shish"}</h2>
@@ -135,10 +170,8 @@
         <div class="err-t" id="e"></div>
         <button class="btn pri katta" type="submit">Yuborish</button>
       </div>
-      ${topilmadi ? `<p class="small muted" style="margin:16px 0 0">O'qituvchimisiz? <a href="#" id="xodim">Login va parol bilan kirish</a></p>` : ""}
     </form></div>`);
-    if (!topilmadi || tasdiqlangan().length) orqa(() => tasdiqlangan().length ? rol("ota") : royxat());
-    const x = el.querySelector("#xodim"); if (x) x.onclick = e => { e.preventDefault(); xodimKirish(); };
+    if (!topilmadi || tasdiqlangan().length) orqa(() => tasdiqlangan().length ? rol("ota") : keyingi());
     const f = el.querySelector("form");
     f.onsubmit = async ev => {
       ev.preventDefault();
@@ -147,7 +180,7 @@
       try {
         M.men = await API.mini("farzand_yoz", { p_matn: f.m.value.trim() });
         haptic("success"); toast("So'rov yuborildi", "ok");
-        tasdiqlangan().length ? rol("ota") : royxat();
+        tasdiqlangan().length ? rol("ota") : keyingi();
       } catch (x) { e.textContent = x.message; b.disabled = false; b.textContent = "Yuborish"; }
     };
   }
@@ -155,18 +188,16 @@
   function kutish(kut, matn) {
     const el = ekran(`<div class="auth"><div class="box">
       ${logo()}<h2>Tasdiq kutilmoqda</h2>
-      <p class="s">So'rovingiz administratorga yuborildi. Tasdiqlangach botga xabar keladi va shu yerda o'z bo'limingiz ochiladi.</p>
+      <p class="s">So'rovingiz administratorga yuborildi. Tasdiqlangach botga xabar keladi va shu yerda bo'limingiz ochiladi.</p>
       <div class="kut-list">
-        ${M.men.xodimKutilmoqda ? `<div class="kut">${ic("teacher")}<div><b>Xodim sifatida ulanish</b><span>kutilmoqda</span></div></div>` : ""}
         ${kut.map(f => `<div class="kut">${ic("grad")}<div><b>${esc(f.fish)}</b><span>${esc((f.fanlar || []).join(", ") || "o'quvchi")} · kutilmoqda</span></div></div>`).join("")}
         ${matn.map(s => `<div class="kut">${ic("search")}<div><b>${esc(s.matn)}</b><span>qidirilmoqda · ${sana(s.vaqt)}</span></div></div>`).join("")}
       </div>
       <button class="btn pri katta" id="yan">${ic("refresh")} Yangilash</button>
-      <p class="small muted" style="margin:16px 0 0"><a href="#" id="yana">Boshqa farzandni qo'shish</a> · <a href="#" id="xodim">Xodimman</a></p>
+      <p class="small muted" style="margin:16px 0 0"><a href="#" id="yana">Boshqa farzandni qo'shish</a></p>
     </div></div>`);
     el.querySelector("#yan").onclick = () => boshla();
     el.querySelector("#yana").onclick = e => { e.preventDefault(); farzandYoz(false); };
-    el.querySelector("#xodim").onclick = e => { e.preventDefault(); xodimKirish(); };
   }
 
   // ---------------------------------------------------------------- Ota-ona: farzand sahifasi
