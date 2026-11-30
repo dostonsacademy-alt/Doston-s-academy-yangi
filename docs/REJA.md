@@ -170,11 +170,24 @@ Telegram bot ──(menyu tugmasi)──► Mini App (GitHub Pages) ──► Su
 | **Ota-ona** | Farzandim (fan, guruh, ustoz, dars vaqti), davomat, natijalar, to'lov va qarz, sozlamalar (qaysi xabarlar kelsin) |
 
 ### Xabarlar
-**Xodimlar uchun** (hozirgilar saqlanadi): test natijasi, oylik hisobot, oy yakuni, kunlik xulosa, ketma-ket 2 dars qoldirganlar,
-qarz eslatmasi kunlari, haftalik hisobot, o'qituvchiga "oylik berildi", yangi ro'yxatdan o'tish so'rovlari (superadminga).
+**Xodimlar uchun** (hozirgilar saqlanadi): kunlik xulosa, ketma-ket 2 dars qoldirganlar, qarz eslatmasi kunlari, haftalik hisobot,
+o'qituvchiga "oylik berildi", yangi ro'yxatdan o'tish so'rovlari (superadminga).
 
 **Ota-onalar uchun** (o'chirib qo'ysa bo'ladi): ❗ bugun kelmadi, 📝 test natijasi, 📈 oylik hisobot kartasi, ✅ to'lov qabul qilindi,
 ⏰ to'lov eslatmasi.
+
+### Rasmli hisobotlar (eski skriptdagi kabi — surat ko'rinishida botga)
+| Rasm | Qachon | Kimga |
+|---|---|---|
+| 📝 **Test natijasi** (guruh bo'yicha: o'rin, FISH, ball, foiz) | Ballar kiritilib **10 daqiqa** o'zgarmasa; keyin tuzatilsa — "(tuzatilgan)" bilan qayta | Superadmin + guruh o'qituvchisi |
+| 📊 **Oylik hisobot** (har guruh: davomat %, vazifa %, test %, umumiy %, o'sish) | Oyning oxirgi kuni kechqurun | Superadmin + o'qituvchi |
+| 💰 **Moliya yakuni** (o'qituvchilar bo'yicha kutilma / to'landi / ulush) | Yangi oyning 1-kuni ertalab | Superadmin |
+
+* Rasmlarni **GitHub Actions** chizadi (shu repoda, bepul): har 10 daqiqada navbatni tekshiradi → HTML'dan PNG chizadi →
+  Telegram'ga **surat** qilib yuboradi. Alohida server ham, Google Drive ham kerak emas.
+* Rasmda markaz **logotipi va shiori** ("Bilim sari ishonchli qadam!") — hozirgi "Logolar" varag'idagi kabi rasm turi va fan bo'yicha.
+* Bot tokeni va Supabase kaliti GitHub'ning yopiq **Secrets** bo'limida (siz o'zingiz qo'yasiz), kodda ham, loglarda ham ko'rinmaydi.
+* GitHub rejali ishlari ba'zan bir necha daqiqa kechikadi — eski "10 daqiqa jimlik" qoidasiga yaqin.
 
 ## 6. Ma'lumotlarni ko'chirish
 
@@ -223,7 +236,7 @@ qarz eslatmasi kunlari, haftalik hisobot, o'qituvchiga "oylik berildi", yangi ro
 | 1 | Baza | Jadvallar, rollar va ruxsatlar, RLS, jurnal, hisob funksiyalari + testlar |
 | 2 | Ko'chirish | Barcha ma'lumot Supabase'da, Moliya bilan solishtirish hisoboti |
 | 3 | Sayt v2 | Hozirgi sahifalar Supabase'da + rollar, oyni yopish, to'lovni bekor qilish, Excel eksport |
-| 4 | Bot va Mini App | Ro'yxatdan o'tish + tasdiq, uchala rol uchun Mini App, xabarlar navbati |
+| 4 | Bot va Mini App | Ro'yxatdan o'tish + tasdiq, uchala rol uchun Mini App, xabarlar navbati, rasmli hisobotlar (GitHub Actions) |
 | 5 | Parallel ishlatish | 1–2 hafta: Google jadvallar faqat o'qish uchun; farqlar tekshiriladi; keyin to'liq o'tish |
 | 6 | Kelajak edu | Yo'l aniqlangach (7-bo'lim) |
 | 7 | Keyinchalik | Filiallar, rus tili, ota-ona uchun veb-sahifa, push-bildirishnomalar |
@@ -243,6 +256,8 @@ Har bosqich oxirida siz sinab ko'rasiz; keyingisiga tasdiqdan keyin o'tiladi.
 7. Til — **faqat o'zbekcha**.
 8. **Bot** — hozirgi bot qayta sozlanadi; ish **Mini App** orqali (GitHub Pages), alohida server yo'q.
 9. **Mini App'da rollar**: superadmin, o'qituvchi, ota-ona — ro'yxatdan o'tib, tasdiqlangandan keyin o'z bo'limi ochiladi.
+10. **Doston** — superadmin va o'z guruhlarida o'qituvchi (ikkala bo'lim ham ochiq).
+11. **Rasmli hisobotlar** (test natijasi, oylik hisobot, moliya yakuni) saqlanadi — GitHub Actions chizib, botga surat qilib yuboradi.
 
 ## 11. Texnik qarorlar
 * Bir bola bir nechta fanda o'qishi mumkin: **shaxs** (`oquvchilar`) bitta, fan bo'yicha **yozilish** (`yozilishlar`, kod M-1001 / I-1034) alohida. Ko'chirishda bir xil ism + ota-ona telefoni bo'yicha birlashtiriladi, shubhali juftlar sizga tasdiq uchun ro'yxat qilib beriladi.
