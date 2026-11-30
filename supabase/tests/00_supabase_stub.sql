@@ -18,3 +18,10 @@ create table if not exists vault.decrypted_secrets (name text primary key, decry
 create schema if not exists net;
 create or replace function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
   returns bigint language sql as $$ select 1::bigint $$;
+-- Supabase auth.users / identities ustunlari (auth_foydalanuvchi() uchun)
+alter table auth.users add column if not exists instance_id uuid, add column if not exists aud text, add column if not exists role text,
+  add column if not exists email_confirmed_at timestamptz, add column if not exists raw_app_meta_data jsonb, add column if not exists raw_user_meta_data jsonb,
+  add column if not exists updated_at timestamptz, add column if not exists confirmation_token text, add column if not exists recovery_token text,
+  add column if not exists email_change_token_new text, add column if not exists email_change text, add column if not exists last_sign_in_at timestamptz;
+create table if not exists auth.identities (id uuid primary key, user_id uuid references auth.users(id) on delete cascade, provider_id text, identity_data jsonb,
+  provider text, last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz);
