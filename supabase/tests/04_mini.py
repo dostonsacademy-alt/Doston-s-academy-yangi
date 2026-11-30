@@ -21,6 +21,7 @@ def init(uid, ism):
 
 
 q = lambda s: "'" + s.replace("'", "''") + "'"
+KASSA = q(init(6007, "Kassir"))
 ADMIN, USTOZ, ONA, BEGONA = q(init(6001, "Admin")), q(init(6002, "Ustoz")), q(init(6003, "Ona")), q(init(6004, "Begona"))
 print(f"""\\set ON_ERROR_STOP 0
 \\pset tuples_only on
@@ -35,7 +36,8 @@ insert into public.filiallar (id, nom) values (1, 'Markaziy');
 insert into public.fanlar (id, nom, id_harf) values (1, 'Matematika', 'M');
 insert into public.xodimlar (id, login, ism, rol, telegram_id) values
   ('50000000-0000-0000-0000-000000000001', 'admin', 'Admin', 'superadmin', 6001),
-  ('50000000-0000-0000-0000-000000000002', 'ustoz', 'Ustoz Bir', 'oqituvchi', 6002);
+  ('50000000-0000-0000-0000-000000000002', 'ustoz', 'Ustoz Bir', 'oqituvchi', 6002),
+  ('50000000-0000-0000-0000-000000000003', 'kassa', 'Kassir', 'kassir', 6007);
 insert into public.guruhlar (id, filial_id, fan_id, nom, oqituvchi_id, dars_kunlari, dars_vaqti) values
   (1, 1, 1, 'G1', '50000000-0000-0000-0000-000000000002', '{{2,4,6}}', '09:00');
 select public.guruh_darslari(1, '2026-11-01', '2026-12-31') \\g /dev/null
@@ -61,6 +63,16 @@ select pg_temp.s('parol (yo''q)', $$ public.mini_soro({ADMIN}, 'parolOzgartir', 
 select pg_temp.s('ichki funksiya (yo''q)', $$ public.mini_soro({ADMIN}, 'ctx', '{{}}')::text $$);
 select pg_temp.s('ota-ona xodim sahifasi (yo''q)', $$ public.mini_soro({ONA}, 'bosh', '{{}}')::text $$);
 select pg_temp.s('admin to''lov qo''shdi', $$ (public.mini_soro({ADMIN}, 'tolovQosh', '{{"id": "M-801", "summa": 50000, "usul": "Naqd", "sana": "2026-11-30"}}') is not null)::text $$);
+select pg_temp.s('kassir: to''lovlar / usullar', $$ (public.mini_soro({KASSA}, 'tolovlar', '{{}}') -> 'usullar')::text $$);
+select pg_temp.s('kassir: o''quvchi qidirish', $$ (public.mini_soro({KASSA}, 'kassaOquvchilar', '{{}}') -> 'tal' -> 0 ->> 'ism') || ', qarz ' || (public.mini_soro({KASSA}, 'kassaOquvchilar', '{{}}') -> 'tal' -> 0 ->> 'qarz') $$);
+select pg_temp.s('kassir: to''lov (o''tgan sana so''rasa ham bugun)', $$ (public.mini_soro({KASSA}, 'tolovQosh', '{{"id": "M-802", "summa": 10000, "usul": "Naqd", "sana": "2026-11-01"}}') ->> 'summa')
+   || ' / sana ' || (select sana from public.tolovlar order by id desc limit 1) $$);
+select pg_temp.s('kassir: Zarar (yo''q)', $$ public.mini_soro({KASSA}, 'tolovQosh', '{{"id": "M-802", "usul": "Zarar"}}')::text $$);
+select pg_temp.s('kassir: bekor qilish (yo''q)', $$ public.mini_soro({KASSA}, 'tolovBekor', '{{"q": 1, "sabab": "sinov"}}')::text $$);
+select pg_temp.s('kassir: guruhlar (bo''sh)', $$ jsonb_array_length(public.mini_soro({KASSA}, 'guruhlar', '{{}}') -> 'guruhlar') $$);
+select pg_temp.s('kassir: o''quvchilar (bo''sh)', $$ jsonb_array_length(public.mini_soro({KASSA}, 'oquvchilar', '{{}}') -> 'tal') $$);
+select pg_temp.s('kassir: hisobot (yo''q)', $$ public.mini_soro({KASSA}, 'statistika', '{{}}')::text $$);
+select pg_temp.s('admin: menOqt / kassir men', $$ (public.mini_soro({ADMIN}, 'men', '{{}}') ->> 'menOqt') || ' / ' || (public.mini_soro({KASSA}, 'men', '{{}}') -> 'foy' ->> 'rol') $$);
 select pg_temp.s('jurnalda kim', $$ (select x.ism from public.amallar_jurnali j join public.xodimlar x on x.id = j.xodim_id where j.jadval = 'tolovlar' order by j.id desc limit 1) $$);
 select pg_temp.s('farzand', $$ (select string_agg(format('%s %s: kel %s/%s, vazifa %s, test %s%% (guruh %s%%, %s-o''rin), o''zl. %s, hisob %s, to''landi %s, qarz %s',
        f ->> 'fan', f ->> 'guruh', f ->> 'kel', f ->> 'otilgan', f ->> 'vazifa', f -> 'testlar' -> 0 ->> 'foiz', f -> 'testlar' -> 0 ->> 'guruhFoiz',

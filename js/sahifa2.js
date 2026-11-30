@@ -144,28 +144,31 @@
       Object.keys(d.kassa).filter(k => k.slice(0, 7) === oy).forEach(k => Object.keys(d.kassa[k]).forEach(u => { oyK[u] = (oyK[u] || 0) + d.kassa[k][u]; }));
       const norm = s => String(s || "").toLowerCase().replace(/[ʻʼ'`‘’]/g, "");
       const t = d.tolovlar.filter(x => (!f.oy || x.sana.slice(0, 7) === f.oy) && (!f.s || norm(x.oq + " " + x.izoh + " " + x.usul).includes(norm(f.s))));
+      const K = d.kassir;
       el.innerHTML = `<div class="head-row"><div><h1 class="page">To'lovlar</h1><p class="sub" style="margin:0">Avval eng eski qarz yopiladi, ortgani avans bo'ladi</p></div><div class="sp"></div><button class="btn ok" id="yTol">${ic("plus")} To'lov qabul qilish</button></div>
         <div class="grid g3 keep2" style="margin-bottom:16px">
           <div class="card kpi green"><div class="v num">${ming(jamiB)}<small>so'm</small></div><div class="l">Bugungi tushum</div><div class="d">${Object.keys(bk).map(u => `${esc(u)}: <b>${som(bk[u])}</b>`).join(" · ") || "Hali to'lov yo'q"}</div></div>
           <div class="card kpi"><div class="v num">${ming(Object.values(oyK).reduce((a, x) => a + x, 0))}<small>so'm</small></div><div class="l">${oyNomi(oy)} kassasi</div><div class="d">${Object.keys(oyK).map(u => `${esc(u)}: <b>${som(oyK[u])}</b>`).join("<br>") || "—"}</div></div>
-          <a class="card kpi red" href="#/qarzdorlar" style="color:inherit"><div class="v">${ic("alert")}</div><div class="l">Qarzdorlar ro'yxati</div><div class="d">Qarzdorni tanlab, bir bosishda to'lov yozing</div></a>
+          ${K ? `<a class="card kpi green" href="#" id="yTol2" style="color:inherit"><div class="v">${ic("plus")}</div><div class="l">To'lov qabul qilish</div><div class="d">O'quvchini ismi bo'yicha toping</div></a>`
+            : `<a class="card kpi red" href="#/qarzdorlar" style="color:inherit"><div class="v">${ic("alert")}</div><div class="l">Qarzdorlar ro'yxati</div><div class="d">Qarzdorni tanlab, bir bosishda to'lov yozing</div></a>`}
         </div>
         <div class="filters"><input class="inp grow" id="ts" placeholder="O'quvchi, izoh, usul…" value="${esc(f.s)}">
           <select class="inp" id="to"><option value="">Barcha oylar</option>${d.oylar.slice().reverse().map(o => `<option value="${o}" ${o === f.oy ? "selected" : ""}>${oyNomi(o)}</option>`).join("")}</select></div>
         <div class="card"><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>Sana</th><th>O'quvchi</th><th class="r">Summa</th><th>Usul</th><th>O'qituvchi</th><th>Taqsimot</th><th>Izoh</th><th></th></tr></thead><tbody>
         ${t.slice(0, 300).map(x => `<tr><td class="first">${sana(x.sana)}<span class="show-m"> · ${esc(x.oq)}</span></td><td data-l="O'quvchi" class="hide-m">${esc(x.oq)}${!x.id ? ' <span class="pill red">aniqlanmagan</span>' : ""}</td>
           <td class="r num bold" data-l="Summa" style="color:${x.usul === "Zarar" ? "var(--red)" : "inherit"}">${som(x.summa)}</td><td data-l="Usul">${esc(x.usul)}</td><td data-l="O'qituvchi">${esc(x.oqt)}</td><td data-l="Taqsimot" class="small">${esc(x.taq)}</td><td data-l="Izoh" class="small">${esc(x.izoh)}${x.qabul ? `<br><span class="faint">qabul: ${esc(x.qabul)}</span>` : ""}</td>
-          <td>${x.bekor ? '<span class="pill gray">bekor</span>' : `<button class="btn sm danger" data-bekor="${x.q}" title="Bekor qilish">✕</button>`}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">To'lov yo'q</td></tr>`}
-        </tbody></table></div></div><p class="small muted">To'lovlar o'chirilmaydi. Xato yozilgan bo'lsa — «Bekor qilish» (sababi bilan), keyin to'g'risini qayta yozing.</p>`;
+          <td>${x.bekor ? '<span class="pill gray">bekor</span>' : K ? "" : `<button class="btn sm danger" data-bekor="${x.q}" title="Bekor qilish">✕</button>`}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">To'lov yo'q</td></tr>`}
+        </tbody></table></div></div><p class="small muted">${K ? "Xato yozilgan to'lovni administrator bekor qiladi — unga ayting." : "To'lovlar o'chirilmaydi. Xato yozilgan bo'lsa — «Bekor qilish» (sababi bilan), keyin to'g'risini qayta yozing."}</p>`;
       const ts = el.querySelector("#ts");
       ts.oninput = () => { f.s = ts.value; const p = ts.selectionStart; chiz(d); const n = el.querySelector("#ts"); n.focus(); n.setSelectionRange(p, p); };
       el.querySelector("#to").onchange = e => { f.oy = e.target.value; chiz(d); };
       el.querySelector("#yTol").onclick = tanlaVaTol;
+      const y2 = el.querySelector("#yTol2"); if (y2) y2.onclick = e => { e.preventDefault(); tanlaVaTol(); };
       el.querySelectorAll("[data-bekor]").forEach(b => b.onclick = () => modal({ sarl: "To'lovni bekor qilish", html: `<p style="margin-top:0">To'lov o'chirilmaydi — «bekor» deb belgilanadi va hisobdan chiqadi.</p><div class="fld"><label>Sababi</label><input class="inp" id="bs" placeholder="Masalan: summa xato yozilgan"></div>`,
         tugmalar: [{ matn: "Yopish" }, { matn: "Bekor qilish", cls: "pri", f: async m => { await API.soro("tolovBekor", { q: Number(b.dataset.bekor), sabab: qiy(m, "#bs") }); API.keshTozala(); toast("Bekor qilindi", "ok"); App.route(); } }] }));
     }
     async function tanlaVaTol() {
-      const o = await API.soro("oquvchilar", {}, { kesh: "oquvchilar{}" + API.sifatida });
+      const o = App.men && App.men.kassir ? await API.soro("kassaOquvchilar", {}, { kesh: "kassaOquvchilar" }) : await API.soro("oquvchilar", {}, { kesh: "oquvchilar{}" + API.sifatida });
       const m = modal({ sarl: "Kimdan to'lov?", html: `<input class="inp" id="qs" placeholder="Ism yoki ID ning bir qismi…" autocomplete="off"><div id="qr" style="margin-top:10px;max-height:50vh;overflow-y:auto"></div>` });
       const inp = m.el.querySelector("#qs"), r = m.el.querySelector("#qr");
       const norm = s => String(s || "").toLowerCase().replace(/[ʻʼ'`‘’]/g, "");
@@ -298,7 +301,7 @@
     await App.yukla(el, "foydalanuvchilar", {}, d => {
       el.innerHTML = `<div class="head-row"><div><h1 class="page">Xodimlar</h1><p class="sub" style="margin:0">Saytga kirish: login, parol va PIN. O'qituvchi faqat o'z guruhlarini ko'radi.</p></div><div class="sp"></div><button class="btn pri" id="fy">${ic("plus")} Xodim qo'shish</button></div>
         <div class="card"><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>Login</th><th>Ism</th><th>Rol</th><th>O'qituvchi</th><th>Holat</th><th>PIN</th><th>Oxirgi kirish</th><th></th></tr></thead><tbody>
-        ${d.foy.map(u => `<tr class="${u.faol ? "" : "ketgan"}"><td class="first"><b>${esc(u.login)}</b></td><td data-l="Ism">${esc(u.ism)}</td><td data-l="Rol">${u.rol === "admin" ? '<span class="pill blue">Admin</span>' : '<span class="pill gray">O\'qituvchi</span>'}</td><td data-l="O'qituvchi">${esc(u.oqituvchi || "—")}</td>
+        ${d.foy.map(u => `<tr class="${u.faol ? "" : "ketgan"}"><td class="first"><b>${esc(u.login)}</b></td><td data-l="Ism">${esc(u.ism)}</td><td data-l="Rol">${u.rol === "admin" ? '<span class="pill blue">Admin</span>' : u.rol === "kassir" ? '<span class="pill amber">Kassir</span>' : '<span class="pill gray">O\'qituvchi</span>'}</td><td data-l="O'qituvchi">${esc(u.oqituvchi || "—")}</td>
           <td data-l="Holat">${u.faol ? '<span class="pill green">Faol</span>' : '<span class="pill gray">O\'chirilgan</span>'}${u.parol ? "" : ' <span class="pill red">parol yo\'q</span>'}</td><td data-l="PIN">${u.pin ? "✅" : "—"}</td><td data-l="Oxirgi kirish" class="small">${u.oxirgi ? new Date(u.oxirgi).toLocaleString("uz-UZ") : "—"}</td>
           <td><button class="btn sm" data-u="${esc(u.login)}">${ic("edit")}</button></td></tr>`).join("")}
         </tbody></table></div></div>
@@ -309,15 +312,16 @@
         const m = modal({ sarl: yangi ? "Yangi xodim" : u.login, html: `<div class="form">
           <div class="fld"><label>Login</label><input class="inp" id="ul" value="${esc(u.login)}" ${yangi ? "" : "disabled"} autocapitalize="none" placeholder="masalan: bobur"></div>
           <div class="fld"><label>Ism</label><input class="inp" id="ui" value="${esc(u.ism)}"></div>
-          <div class="fld"><label>Rol</label><select class="inp" id="ur"><option value="oqituvchi" ${u.rol !== "admin" ? "selected" : ""}>O'qituvchi</option><option value="admin" ${u.rol === "admin" ? "selected" : ""}>Admin</option></select></div>
+          <div class="fld"><label>Rol</label><select class="inp" id="ur"><option value="oqituvchi" ${u.rol === "oqituvchi" ? "selected" : ""}>O'qituvchi</option><option value="kassir" ${u.rol === "kassir" ? "selected" : ""}>Kassir (faqat to'lov qabul qiladi)</option><option value="admin" ${u.rol === "admin" ? "selected" : ""}>Admin</option></select></div>
+          <div class="fld"><label>Telefon (botga kirish uchun)</label><input class="inp" id="utel" inputmode="tel" placeholder="${yangi ? "901234567" : "o'zgarmasa bo'sh qoldiring"}"></div>
           <div class="fld" id="uoW"><label>O'qituvchi (guruhlardagi ism)</label><select class="inp" id="uo"><option value="">— tanlang —</option>${d.oqituvchilar.map(o => `<option ${o === u.oqituvchi ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>
           <div class="fld"><label>${yangi ? "Parol" : "Yangi parol (o'zgartirish uchun)"}</label><input class="inp" id="up" type="text" autocomplete="new-password" placeholder="kamida 6 belgi"></div>
           <div class="fld" style="justify-content:flex-end;gap:10px"><label class="check"><input type="checkbox" id="uf" ${u.faol ? "checked" : ""}> Faol</label>${yangi ? "" : `<label class="check"><input type="checkbox" id="upin"> PIN ni tozalash</label>`}</div></div>`,
           tugmalar: [{ matn: "Bekor" }, { matn: "Saqlash", cls: "pri", f: async el => {
-            await API.soro("foySaqla", { yangi, login: qiy(el, "#ul"), ism: qiy(el, "#ui"), rol: qiy(el, "#ur"), oqituvchi: qiy(el, "#uo"), parol: qiy(el, "#up"), faol: qiy(el, "#uf"), pinTozala: qiy(el, "#upin") || false });
+            await API.soro("foySaqla", { yangi, login: qiy(el, "#ul"), ism: qiy(el, "#ui"), rol: qiy(el, "#ur"), oqituvchi: qiy(el, "#ur") === "oqituvchi" ? qiy(el, "#uo") : "", tel: qiy(el, "#utel"), parol: qiy(el, "#up"), faol: qiy(el, "#uf"), pinTozala: qiy(el, "#upin") || false });
             API.keshTozala(); toast("Saqlandi", "ok"); App.route(); } }] });
         const r = m.el.querySelector("#ur"), w = m.el.querySelector("#uoW");
-        const k = () => { w.style.display = r.value === "admin" ? "none" : ""; };
+        const k = () => { w.style.display = r.value === "oqituvchi" ? "" : "none"; };
         r.onchange = k; k();
       };
       el.querySelector("#fy").onclick = () => ochModal();

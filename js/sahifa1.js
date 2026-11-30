@@ -166,6 +166,7 @@
   S.jurnal = async (el, arg, q) => {
     const fan = arg[0], guruh = arg[1];
     let tab = q.tab || "dav", darsI = -1, d = null;
+    const otdiF = i => d.qatorlar.some(r => r.D[i] === 1);   // dars o'tilganmi (kamida bittasi keldi)
     const navbat = new Map();   // "id|c" → { id, c, v }
     let taymer = null, saqlanmoqda = false;
     const stEl = () => el.querySelector("#saveSt");
@@ -211,7 +212,6 @@
     }
 
     function chiz() {
-      const otdiF = i => d.qatorlar.some(r => r.D[i] === 1);
       const tabs = [["dav", "Davomat va vazifa"], ["test", "Testlar"], ["nat", "Natijalar"], ["jad", "Jadval"]];
       let h = `<div class="head-row"><div><a href="#/davomat" class="small">${ic("left")} Davomat</a><h1 class="page" style="margin-top:6px">${esc(d.guruh)} · ${esc(d.fan)}</h1>
         <p class="sub" style="margin:0">${esc(d.oqt || "—")} · ${esc(d.kunlar)} ${esc(d.vaqt)}</p></div><div class="sp"></div>
@@ -225,7 +225,7 @@
           return `<button class="dchip ${i === darsI ? "on" : ""} ${s.ochiq ? "" : "yopiq"} ${otdiF(i) ? "otdi" : ""} ${s.sana === d.bugun ? "bugun" : ""}" data-dars="${i}"><b>${dd ? dd.getDate() : "?"}</b><small>${s.sana === d.bugun ? "bugun" : dd ? KUNQ[dd.getDay()] : ""}</small></button>`; }).join("")}</div>`;
         h += `<div class="card"><div class="card-h" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px">
           <div style="flex:1"><h3>${dt ? `${dt.getDate()}-${UI.OYLAR[dt.getMonth()].toLowerCase()}, ${KUN[dt.getDay()].toLowerCase()}` : "Dars"}</h3>
-          <p>${x.ochiq ? (otdi ? `Keldi: ${d.qatorlar.filter(r => r.D[darsI] === 1).length} / ${d.qatorlar.filter(r => r.D[darsI] !== null).length}` : "Hali hech kim belgilanmagan") : "Bu dars hali ochilmagan — dars kuni soat 07:00 da ochiladi"}</p></div>
+          <p id="kelSoni">${x.ochiq ? (otdi ? `Keldi: ${d.qatorlar.filter(r => r.D[darsI] === 1).length} / ${d.qatorlar.filter(r => r.D[darsI] !== null).length}` : "Hali hech kim belgilanmagan") : "Bu dars hali ochilmagan — dars kuni soat 07:00 da ochiladi"}</p></div>
           ${x.ochiq ? `<button class="btn sm" id="hammaKeldi">${ic("check")} Hammasi keldi</button>` : ""}</div>
           ${x.ochiq ? `<div class="jbosh"><span>Keldi</span><span>Vazifa</span></div>` : ""}${x.ochiq ? d.qatorlar.map((r, k) => `<div class="jrow ${r.faol ? "" : "soya"}" data-id="${esc(r.id)}"><span class="n">${r.faol ? k + 1 : ""}</span><div class="nm"><b>${esc(r.ism)}</b>${r.reestr ? '<span class="pill violet" style="font-size:11px;padding:1px 7px">reestr</span> ' : ""}${!r.faol ? `<span class="small faint izoh">${esc(r.belgi || "ketgan")}</span>` : ""}</div>
             ${holatD(r, darsI, otdi)} ${holatV(r, darsI)}</div>`).join("") : `<div class="empty">${ic("lock")}<p>Dars ochilgach shu yerda belgilaysiz.</p></div>`}
@@ -273,16 +273,24 @@
       const os = el.querySelector("#oySel");
       if (os) os.onchange = () => { darsI = -1; yukla(os.value); };
       el.querySelectorAll("[data-dars]").forEach(b => b.onclick = () => { darsI = Number(b.dataset.dars); chiz(); });
-      el.querySelectorAll(".jrow .tg:not([disabled])").forEach(b => b.onclick = () => {
-        const id = b.closest(".jrow").dataset.id, r = d.qatorlar.find(x => x.id === id), x = d.darslar[darsI], D = b.dataset.t === "D";
-        const arr = D ? r.D : r.V, v = arr[darsI] === 1 ? 0 : 1;
-        arr[darsI] = v; qoy(id, D ? x.d : x.v, v === 1); chiz(); st("O'zgarish bor…");
-      });
+      // Belgi: faqat bosilgan tugma almashtiriladi (sahifa qayta chizilmaydi — telefonda ekran sakramaydi)
+      const tgBos = b => {
+        const row = b.closest(".jrow"), id = row.dataset.id, r = d.qatorlar.find(x => x.id === id), x = d.darslar[darsI], D = b.dataset.t === "D";
+        const arr = D ? r.D : r.V, v = arr[darsI] === 1 ? 0 : 1, oldin = otdiF(darsI);
+        arr[darsI] = v; qoy(id, D ? x.d : x.v, v === 1); st("O'zgarish bor…");
+        if (D && otdiF(darsI) !== oldin) { chiz(); return; }   // dars "o'tilgan" bo'ldi/bo'lmadi — boshqa qatorlar ham o'zgaradi
+        const t = document.createElement("div"); t.innerHTML = D ? holatD(r, darsI, otdiF(darsI)) : holatV(r, darsI);
+        const nb = t.firstElementChild; b.replaceWith(nb); nb.onclick = () => tgBos(nb);
+        const ks = el.querySelector("#kelSoni"); if (ks && otdiF(darsI)) ks.textContent = `Keldi: ${d.qatorlar.filter(q => q.D[darsI] === 1).length} / ${d.qatorlar.filter(q => q.D[darsI] !== null).length}`;
+      };
+      el.querySelectorAll(".jrow .tg:not([disabled])").forEach(b => b.onclick = () => tgBos(b));
       const hk = el.querySelector("#hammaKeldi");
       if (hk) hk.onclick = () => { const x = d.darslar[darsI]; d.qatorlar.forEach(r => { if (r.D[darsI] === 0 && r.faol) { r.D[darsI] = 1; qoy(r.id, x.d, true); } }); chiz(); st("O'zgarish bor…"); };
       el.querySelectorAll("td.cl").forEach(c => c.onclick = () => {
         const id = c.closest("tr").dataset.id, r = d.qatorlar.find(x => x.id === id), i = Number(c.dataset.i), arr = c.dataset.k === "D" ? r.D : r.V;
-        arr[i] = arr[i] === 1 ? 0 : 1; qoy(id, Number(c.dataset.c), arr[i] === 1); chiz(); st("O'zgarish bor…");
+        const oldin = otdiF(i); arr[i] = arr[i] === 1 ? 0 : 1; qoy(id, Number(c.dataset.c), arr[i] === 1); st("O'zgarish bor…");
+        if (c.dataset.k === "D" && otdiF(i) !== oldin) { chiz(); return; }
+        const a = arr[i]; c.className = `cl ${c.dataset.k === "D" ? "t" + a : "v" + a}`; c.textContent = a ? "✓" : c.dataset.k === "D" && otdiF(i) ? "✗" : "○";
       });
       el.querySelectorAll("input.ball").forEach(inp => inp.onchange = () => {
         const id = inp.closest("tr").dataset.id, c = Number(inp.dataset.c), t = d.testlar.find(x => x.c === c), r = d.qatorlar.find(x => x.id === id);
@@ -466,15 +474,16 @@
 
   // ============================================================ TO'LOV MODALI (hamma joydan)
   App.tolovModal = (t, tayyor) => {
-    const USUL = ["Naqd", "Karta", "Click", "Payme", "O'tkazma", "Davlat", "Zarar"];
+    const K = App.men && App.men.kassir;   // kassir: faqat oddiy usullar va bugungi sana
+    const USUL = K ? ["Naqd", "Karta", "Click", "Payme", "O'tkazma"] : ["Naqd", "Karta", "Click", "Payme", "O'tkazma", "Davlat", "Zarar"];
     const m = modal({
       sarl: "To'lov qabul qilish",
       html: `<div class="note blue" style="margin-bottom:16px"><div><b>${esc(t.ism)}</b><p>${esc(t.fan)} · ${esc(t.guruh)} · ${t.qarz > 0 ? `qarz: <b style="color:var(--red)">${som(t.qarz)}</b>` : t.avans > 0 ? `avans: ${som(t.avans)}` : "qarzi yo'q"}${t.reestr ? " · reestr" : ""}</p></div></div>
         <div class="form"><div class="fld full"><label>Summa (so'm)</label><input class="inp num" id="ps" inputmode="numeric" style="font-size:20px;font-weight:700" placeholder="${t.qarz > 0 ? t.qarz : 200000}"><span class="small faint" id="psH"></span></div>
-        <div class="fld full"><label>Usul</label><div class="seg" id="pu" style="flex-wrap:wrap">${USUL.map((u, i) => `<button type="button" class="${(t.reestr ? u === "Davlat" : i === 0) ? "on" : ""}">${u}</button>`).join("")}</div></div>
-        <div class="fld"><label>Sana</label><input class="inp" type="date" id="pd" value="${UI.bugunK()}"></div>
+        <div class="fld full"><label>Usul</label><div class="seg" id="pu" style="flex-wrap:wrap">${USUL.map((u, i) => `<button type="button" class="${(t.reestr && !K ? u === "Davlat" : i === 0) ? "on" : ""}">${u}</button>`).join("")}</div></div>
+        <div class="fld"><label>Sana</label><input class="inp" type="date" id="pd" value="${UI.bugunK()}" ${K ? "disabled" : ""}></div>
         <div class="fld"><label>Izoh</label><input class="inp" id="pi" placeholder="ixtiyoriy"></div></div>
-        <p class="small muted" style="margin:14px 0 0">To'lov avval eng eski qarzni yopadi. «Zarar» — qarzni zararga chiqarish (summa bo'sh bo'lsa butun qarz).</p>`,
+        <p class="small muted" style="margin:14px 0 0">To'lov avval eng eski qarzni yopadi.${K ? "" : " «Zarar» — qarzni zararga chiqarish (summa bo'sh bo'lsa butun qarz)."}</p>`,
       tugmalar: [{ matn: "Bekor" }, { matn: "Qabul qilish", cls: "ok", f: async el => {
         const usul = el.querySelector("#pu .on").textContent, sv = qiy(el, "#ps").replace(/\s/g, "");
         const summa = sv === "" ? "" : Math.round(Number(sv));

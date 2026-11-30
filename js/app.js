@@ -112,6 +112,8 @@
   // ---------------------------------------------------------------- Menyu
   function menyu() {
     const m = App.men, A = m.admin;
+    if (m.kassir) return `<div class="nav-sec">Kassa</div><nav class="nav"><a href="#/tolovlar" data-h="#/tolovlar">${ic("wallet")}<span class="lbl">To'lovlar</span></a></nav>` +
+      (API.MINI ? "" : `<div class="nav-sec">Hisob</div><nav class="nav"><a href="#/profil" data-h="#/profil">${ic("user")}<span class="lbl">Profil</span></a></nav>`);
     const s = [["Asosiy", [["#/", "home", "Bosh sahifa"]]]];
     if (A) {
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlar"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilar"], ["#/reestr", "bank", "Reestr"],
@@ -133,19 +135,21 @@
     document.body.innerHTML = `<div class="app ${yig ? "yigilgan" : ""}">
       <aside class="side">
         <div class="brand">${logo()}<div><b>${esc(markaz())}</b><small>Boshqaruv paneli</small></div></div>
+        ${m.menOqt || (m.sifatida && m.sifatida === f.ism) ? `<div class="seg rolseg"><button data-rol="" class="${m.sifatida === f.ism ? "" : "on"}">${ic("shield")} Admin</button><button data-rol="${esc(f.ism)}" class="${m.sifatida === f.ism ? "on" : ""}">${ic("teacher")} O'qituvchi</button></div>` : ""}
         ${menyu()}
         <div class="side-foot">
-          <div class="me-card"><span class="av">${esc(UI.bosh(f.ism))}</span><div style="flex:1;min-width:0"><b>${esc(f.ism)}</b><small>${f.rol === "admin" ? "Administrator" : "O'qituvchi"}${m.sifatida ? " · " + esc(m.sifatida) + " sifatida" : ""}</small></div></div>
+          <div class="me-card"><span class="av">${esc(UI.bosh(f.ism))}</span><div style="flex:1;min-width:0"><b>${esc(f.ism)}</b><small>${f.rol === "admin" ? (m.sifatida === f.ism ? "O'qituvchi (o'z guruhlari)" : "Administrator") : f.rol === "kassir" ? "Kassir" : "O'qituvchi"}${m.sifatida && m.sifatida !== f.ism ? " · " + esc(m.sifatida) + " sifatida" : ""}</small></div></div>
           <nav class="nav" style="margin-top:8px">${API.MINI ? (App.miniRollar && App.miniRollar() > 1 ? `<a href="#" id="rolBtn">${ic("users")}<span class="lbl">Ota-ona bo'limi</span></a>` : "")
             : `<a href="#" id="yigBtn">${ic("collapse")}<span class="lbl">Yig'ish</span></a><a href="#" id="chiqBtn">${ic("out")}<span class="lbl">Chiqish</span></a>`}</nav>
         </div>
       </aside>
       <div class="scrim"></div>
       <div class="main">
-        ${m.sifatida ? `<div class="banner">${ic("eye")} Siz <b>${esc(m.sifatida)}</b> (o'qituvchi) ko'rinishidasiz. <a href="#" id="sifatChiq" style="margin-left:auto;font-weight:600">Admin ko'rinishiga qaytish</a></div>` : ""}
+        ${m.sifatida === f.ism ? `<div class="banner ok">${ic("teacher")} Siz <b>o'qituvchi</b> rolidasiz — faqat o'z guruhlaringiz. <a href="#" id="sifatChiq" style="margin-left:auto;font-weight:600">Admin roliga o'tish</a></div>`
+          : m.sifatida ? `<div class="banner">${ic("eye")} Siz <b>${esc(m.sifatida)}</b> (o'qituvchi) ko'rinishidasiz. <a href="#" id="sifatChiq" style="margin-left:auto;font-weight:600">Admin ko'rinishiga qaytish</a></div>` : ""}
         <header class="top">
           <button class="ibtn burger" id="burger" aria-label="Menyu">${ic("menu")}</button>
-          <div class="search" id="qidir" role="button" tabindex="0">${ic("search")}<span class="lbl">Qidirish: o'quvchi, guruh, sahifa…</span>${API.MINI ? "" : "<kbd>Ctrl K</kbd>"}</div>
+          <div class="search ${m.kassir ? "hidden" : ""}" id="qidir" role="button" tabindex="0">${ic("search")}<span class="lbl">Qidirish: o'quvchi, guruh, sahifa…</span>${API.MINI ? "" : "<kbd>Ctrl K</kbd>"}</div>
           <div class="sp"></div>
           <span class="chip" id="sinx" title="Ma'lumotlar Supabase bazasidan"><span class="dot"></span><span id="sinxT">Yangilandi</span></span>
           ${f.rol === "admin" ? `<label class="sifat ${m.sifatida ? "on" : ""}" title="O'qituvchi ko'rinishida tekshirish">${ic("eye")}<select id="sifat"><option value="">Admin</option>${m.oqituvchilar.map(o => `<option ${o === m.sifatida ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>` : ""}
@@ -166,6 +170,7 @@
     document.getElementById("qidir").onclick = palitra;
     const s = document.getElementById("sifat");
     if (s) s.onchange = () => sifatQoy(s.value);
+    document.querySelectorAll("[data-rol]").forEach(b => b.onclick = () => sifatQoy(b.dataset.rol));
     const sc = document.getElementById("sifatChiq");
     if (sc) sc.onclick = e => { e.preventDefault(); sifatQoy(""); };
     sinxYoz();
@@ -203,6 +208,7 @@
     App.joriyYol = location.hash;
     document.querySelectorAll(".nav a[data-h]").forEach(a => a.classList.toggle("on", a.dataset.h === (y.nom === "bosh" ? "#/" : y.h) || (y.nom === "jurnal" && a.dataset.h === "#/davomat") || (y.nom === "oquvchi" && a.dataset.h === "#/oquvchilar")));
     document.querySelector(".app").classList.remove("menu");
+    if (App.men.kassir && !["tolovlar", "profil"].includes(y.nom)) { location.replace("#/tolovlar"); return; }
     const f = App.sahifalar[y.nom];
     if (!f) { el.innerHTML = `<div class="empty">Sahifa topilmadi. <a href="#/">Bosh sahifa</a></div>`; return; }
     window.scrollTo(0, 0);
@@ -259,7 +265,7 @@
       tal = j.tal; gur = j.guruhlar; chiz();
     } catch (e) { }
   }
-  document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && App.men) { e.preventDefault(); palitra(); } });
+  document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && App.men && !App.men.kassir) { e.preventDefault(); palitra(); } });
 
   // ---------------------------------------------------------------- Boshlash
   let tayyor = false;

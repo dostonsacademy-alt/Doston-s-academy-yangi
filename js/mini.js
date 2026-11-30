@@ -107,7 +107,7 @@
     const x = M.men.xodimNomzod;
     const el = ekran(`<div class="auth"><form class="box" autocomplete="on">
       ${logo()}<h2>${esc(x.ism)}</h2>
-      <p class="s">Raqamingiz ${x.rol === "superadmin" ? "administrator" : "o'qituvchi"} sifatida topildi. Tasdiqlash uchun saytga kiradigan parolingizni yozing —
+      <p class="s">Raqamingiz ${x.rol === "superadmin" ? "administrator" : x.rol === "kassir" ? "kassir" : "o'qituvchi"} sifatida topildi. Tasdiqlash uchun saytga kiradigan parolingizni yozing —
         faqat bir marta, keyin Telegram o'zi taniydi.</p>
       <div class="stack">
         <div class="fld"><label for="p">Sayt paroli</label><input class="inp" id="p" name="password" type="password" autocomplete="current-password" required></div>

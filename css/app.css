@@ -275,3 +275,9 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .modal.keng { width: min(940px, 100%); max-width: 940px; }
 .modal .tbl td.num { white-space: nowrap; }
 @media (max-width: 600px) { .rj .grid-j th.nm, .rj .grid-j td.nm { min-width: 118px; max-width: 130px; font-size: 12px; padding-left: 6px; } .rj .grid-j td.cl { min-width: 30px; } }
+/* ---------- Rol almashtirgichi (admin o'zi ham o'qituvchi) ---------- */
+.rolseg { display: flex; margin: 0 4px 6px; }
+.rolseg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; }
+.rolseg button svg.i { width: 16px; height: 16px; }
+.app.yigilgan .rolseg { flex-direction: column; } .app.yigilgan .rolseg button { font-size: 0; gap: 0; }
+.banner.ok { background: var(--green-bg); border-bottom-color: color-mix(in srgb, var(--green) 30%, transparent); color: var(--green); }
