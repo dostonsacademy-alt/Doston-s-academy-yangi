@@ -44,7 +44,7 @@
   function xatoAyir(e) {
     if (!e) return xato("Noma'lum xato");
     if (/Failed to fetch|NetworkError|network/i.test(e.message || "")) return xato("Internet yoki server bilan aloqa yo'q. Qayta urinib ko'ring.", "TARMOQ");
-    if (e.code === "PGRST301" || /JWT|token/i.test(e.message || "")) return xato("Sessiya tugagan. Qayta kiring.", "KIRISH");
+    if (e.code === "PGRST301" || /JWT expired|invalid JWT|JWSError/i.test(e.message || "")) return xato("Sessiya tugagan. Qayta kiring.", "KIRISH");
     return xato(e.message || "Xato", e.hint || e.code || "");
   }
 
