@@ -257,10 +257,15 @@
               (b === null ? `<td class="na">·</td>` : `<td class="cl v${b}" data-c="${s.v}" data-k="V" data-i="${i}">${b ? "✓" : "○"}</td>`); }).join("")}</tr>`).join("")}
           </tbody></table></div></div><p class="small muted">D — davomat, V — uyga vazifa. Katakni bosing: belgi qo'yiladi / olinadi. Kulrang nuqta — o'sha kuni guruhda emas yoki dars hali ochilmagan.</p>`;
       }
+      // belgi qo'yilganda sahifa joyida qolsin (telefonda ro'yxat tepaga sakramasin)
+      const y = window.scrollY, gx = (el.querySelector(".tbl-wrap") || {}).scrollLeft || 0;
       el.innerHTML = h;
       bog();
+      window.scrollTo(0, y);
+      const tw = el.querySelector(".tbl-wrap"); if (tw && gx) tw.scrollLeft = gx;
+      // sana tugmachalari faqat yonga suriladi (scrollIntoView butun sahifani siljitardi)
       const on = el.querySelector(".dchip.on");
-      if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
+      if (on && on.parentElement) { const w = on.parentElement; w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }
     }
 
     function bog() {

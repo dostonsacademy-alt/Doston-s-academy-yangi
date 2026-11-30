@@ -261,3 +261,17 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .sifat select { max-width: 110px; }
 }
 @media print { .side, .top, .banner { display: none; } .app { display: block; } }
+/* ---------- Reestr davomat jadvali ---------- */
+.rj .grid-j td.cl { font-weight: 700; min-width: 34px; height: 34px; user-select: none; }
+.rj .grid-j td.cl.t2 { color: var(--faint); background: var(--line2); }
+.rj .grid-j td.cl.qulf { cursor: default; opacity: .55; }
+.rj .grid-j th.bugun { color: var(--blue); }
+.rj .grid-j tfoot td { border-top: 2px solid var(--line); }
+.rj .grid-j td.nm a { color: var(--text); }
+.rj { max-height: 75vh; overflow: auto; }
+.rj .grid-j thead th { position: sticky; top: 0; background: var(--panel); z-index: 2; }
+.rj .grid-j thead th.nm { z-index: 3; }
+.rj .grid-j td.jk, .rj .grid-j td.js, .rj .grid-j tfoot td { white-space: nowrap; padding: 4px 8px; }
+.modal.keng { width: min(940px, 100%); max-width: 940px; }
+.modal .tbl td.num { white-space: nowrap; }
+@media (max-width: 600px) { .rj .grid-j th.nm, .rj .grid-j td.nm { min-width: 118px; max-width: 130px; font-size: 12px; padding-left: 6px; } .rj .grid-j td.cl { min-width: 30px; } }
