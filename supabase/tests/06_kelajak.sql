@@ -34,7 +34,7 @@ select public.kelajak_yukla('sinov-kalit', '2026-11', jsonb_build_array(
                      'dayAttendanceDTOs', pg_temp.kun(array[2,2,2,2,2,1,1,1,1,1,1,1,1,4,4])))) \g /dev/null
 select case when pg_temp.oy('M-R', '2026-11-01') = :eski_noyabr then 'PASS' else 'FAIL' end || '  noyabr — faqat hisobot, pul o''zgarmadi: ' || pg_temp.oy('M-R', '2026-11-01');
 
--- Dekabr: 500 «Yosh matematiklar» → GM; 501 «Rus tili kursi» (aslida ingliz tili) → GI; 502 — begona JSHSHIR
+-- Dekabr: 500 «Yosh matematiklar» → Matematika; 501 «Rus tili kursi» (aslida ingliz tili) → Ingliz tili; 502 — begona JSHSHIR
 select public.kelajak_yukla('sinov-kalit', '2026-12', jsonb_build_array(
   jsonb_build_object('id', 1, 'fullName', 'RAHIMOV SARDOR', 'pinfl', '11111111111111', 'extraActivityId', 500, 'extraActivityName', 'Yosh matematiklar',
                      'dayAttendanceDTOs', pg_temp.kun(array[2,2,2,2,2,2,2,2,2,2,2,2,1,1,3,3,4,4])),   -- 16 dars: 12 keldi, 2 kelmadi, 2 hali
@@ -45,8 +45,8 @@ select public.kelajak_yukla('sinov-kalit', '2026-12', jsonb_build_array(
 -- R da ikkita reestr yozilish bor, to'garaklar hali biriktirilmagan → moslanmaydi (qaysi fan ekanini bilmaymiz)
 select case when count(*) filter (where yozilish_id is not null) = 0 then 'PASS' else 'FAIL' end || '  biriktirilmagan to''garak: ikki fanli bola moslanmadi'
   from public.kelajak_moslik('2026-12-01');
-update public.kelajak_togarak set guruh_id = 1 where id = 500;
-update public.kelajak_togarak set guruh_id = 2 where id = 501;
+update public.kelajak_togarak set fan_id = 1 where id = 500;   -- «Yosh matematiklar» → Matematika
+update public.kelajak_togarak set fan_id = 2 where id = 501;   -- «Rus tili kursi» → Ingliz tili
 select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
 -- matematika: 659200 × 12 / 16 = 494 400 → 494 000 (1000 ga yaxlitlanadi); ingliz tili: 13/13 → to'liq 659 200
 select case when pg_temp.oy('M-R', '2026-12-01') = 494000 then 'PASS' else 'FAIL' end || '  dekabr matematika (Kelajak 12/16): ' || pg_temp.oy('M-R', '2026-12-01');
@@ -56,4 +56,16 @@ select case when (select count(*) from public.kelajak_moslik('2026-12-01') where
 select public.oyni_yop('2026-11-01') \g /dev/null
 select case when public.kelajak_yukla('sinov-kalit', '2026-11', '[]') ? 'otkazildi' then 'PASS' else 'FAIL' end || '  yopilgan noyabrga yuklanmadi';
 select case when (select count(*) from public.kelajak_davomat where oy = '2026-11-01') = 1 then 'PASS' else 'FAIL' end || '  noyabr ma''lumoti saqlanib qoldi';
+-- Istisno: 502 «Fizika» qatori shu bolaga tegishli bo'lsa (JSHSHIR boshqa bo'lgani uchun moslanmaydi) — qo'lda biriktirish JSHSHIR bo'yicha ishlaydi:
+-- R ning «Rus tili kursi» qatorini qo'lda Matematikaga biriktiramiz → matematika: max(16,13)=16, kelgan 12+13 → 16 dan oshmaydi → to'liq
+insert into public.kelajak_biriktirish (pinfl, togarak_id, yozilish_id) values ('11111111111111', 501, 801);
+select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
+select case when pg_temp.oy('M-R', '2026-12-01') = 659200 and (select count(*) from public.kelajak_moslik('2026-12-01') where yozilish_id = 801) = 2 then 'PASS' else 'FAIL' end
+       || '  qo''lda biriktirish: ikki qator bitta fanga (kelgan yig''indisi, umumiy — eng kattasi): ' || pg_temp.oy('M-R', '2026-12-01');
+-- bir to'garakda ikki qator saqlanadi (kelajak_id har xil)
+select public.kelajak_yukla('sinov-kalit', '2026-12', jsonb_build_array(
+  jsonb_build_object('id', 11, 'pinfl', '11111111111111', 'extraActivityId', 500, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun(array[2,1,0])),
+  jsonb_build_object('id', 12, 'pinfl', '11111111111111', 'extraActivityId', 500, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun(array[0,0,2])))) \g /dev/null
+select case when count(*) = 2 then 'PASS' else 'FAIL' end || '  bir to''garakda ikki qator saqlandi: ' || count(*) from public.kelajak_davomat where oy = '2026-12-01';
+select case when (select umumiy from public.kelajak_son('[{"s":0},{"s":1},{"s":2},{"s":3},{"s":4}]')) = 4 then 'PASS' else 'FAIL' end || '  holat 0 umumiy darslarga kiradi';
 rollback;

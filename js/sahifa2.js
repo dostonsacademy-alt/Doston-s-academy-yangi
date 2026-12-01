@@ -562,10 +562,13 @@
       const qator = (r) => {
         const otilmagan = Math.max(r.umumiy - r.otilgan, 0);
         const ketma = "✓".repeat(r.keldi) + "✕".repeat(r.kelmadi) + "○".repeat(otilmagan);
-        const pill = r.holat === "ok" ? "" : r.holat === "jshshir" ? `<span class="pill red">JSHSHIR bizda yo'q</span>` : `<span class="pill amber">To'garakni guruhga biriktiring</span>`;
+        const pill = r.holat === "ok" ? "" : r.holat === "jshshir" ? `<span class="pill red">JSHSHIR bizda yo'q</span>` : `<span class="pill amber">Fanini tanlang</span>`;
+        // bolaning bir nechta reestr fani bo'lsa — shu to'garak qaysi fanga ekanini qo'lda tanlash
+        const tanlov = (r.variant || []).length > 1 ? `<select class="inp" data-bir="${esc(r.pinfl)}|${r.togarakId}" style="margin-top:4px;min-width:0;max-width:100%;height:32px;font-size:12px">
+            <option value="">avtomatik (to'garak fani)</option>${r.variant.map(v => `<option value="${esc(v.kod)}" ${r.qolda && v.kod === r.kod ? "selected" : ""}>${esc(v.fan)} · ${esc(v.kod)}</option>`).join("")}</select>` : "";
         return `<tr><td class="first"><b>${esc(r.fish)}</b><br><span class="small faint">${esc(r.togarak)}</span></td>
           <td data-l="Kelajak edu"><span class="num" style="letter-spacing:1px;font-size:12px;color:var(--muted);word-break:break-all;white-space:normal" title="✓ keldi · ✕ kelmadi · ○ hali o'tilmagan">${ketma || "—"}</span><br><b>${r.keldi}</b> / ${r.umumiy} <span class="small faint">(o'tilgan ${r.otilgan})</span></td>
-          <td data-l="Bizda">${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}">${esc(r.ism)}</a><br><span class="small faint">${esc(r.guruh || "")} · ${esc(r.kod)}</span>` : pill}</td>
+          <td data-l="Bizda">${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}">${esc(r.ism)}</a><br><span class="small faint">${esc(r.fan || "")} · ${esc(r.guruh || "")} · ${esc(r.kod)}${r.qolda ? " · qo'lda" : ""}</span>` : pill}${tanlov}</td>
           <td class="r" data-l="Sayt davomati">${r.saytJami ? `${r.saytKel} / ${r.saytJami}` : "—"}</td>
           <td class="r num" data-l="Bizdagi summa">${r.summa == null ? "—" : som(r.summa)}</td>
           <td class="r num bold" data-l="Kelajak bo'yicha" style="color:${r.kelajakSumma != null && r.summa != null && r.kelajakSumma !== r.summa ? "var(--amber)" : "inherit"}">${r.kelajakSumma == null ? "—" : som(r.kelajakSumma)}</td></tr>`;
@@ -578,7 +581,7 @@
           <div class="card kpi ${S0 ? "green" : "amber"}"><div class="v" style="font-size:18px">${S0 ? vaqt(S0.vaqt) : "Hali yo'q"}</div><div class="l">Oxirgi yangilanish</div>
             <div class="d">${S0 ? `${esc(S0.oy)}: ${S0.soni} ta qator${S0.tokenTugash ? `<br>Kelajak sessiyasi: ${vaqt(S0.tokenTugash)} gacha` : ""}` : "Kengaytmani o'rnating va Kelajak edu'ga kiring"}<br>${oyNomi(d.oy)} uchun: <b>${vaqt(d.oySinx)}</b></div></div>
           <div class="card kpi"><div class="v num">${d.qatorlar.filter(r => r.holat === "ok").length}<small>/ ${d.qatorlar.length}</small></div><div class="l">Moslandi</div>
-            <div class="d">JSHSHIR topilmadi: <b>${d.qatorlar.filter(r => r.holat === "jshshir").length}</b> · to'garak biriktirilmagan: <b>${d.qatorlar.filter(r => r.holat === "togarak").length}</b></div></div>
+            <div class="d">JSHSHIR topilmadi: <b>${d.qatorlar.filter(r => r.holat === "jshshir").length}</b> · fani aniqlanmagan: <b>${d.qatorlar.filter(r => r.holat === "fan").length}</b></div></div>
           <div class="card kpi ${d.yoqlar.length ? "red" : ""}"><div class="v num">${d.yoqlar.length}<small>ta</small></div><div class="l">Bizda reestr, Kelajak edu'da topilmadi</div><div class="d">JSHSHIR yozilmaganlar: <b>${d.yoqlar.filter(x => !x.jshshir).length}</b></div></div></div>
         <div class="grid g2" style="margin-bottom:16px">
           <div class="card" style="min-width:0"><div class="card-h"><h3>1. Kengaytmani o'rnatish (bir marta)</h3></div><div class="card-b small">
@@ -590,12 +593,12 @@
               <li>kelajak.uzedu.uz ga OneID bilan kiring — davomat o'zi yuboriladi. Sahifa ochiq tursa — har 10 daqiqada. 2–3 kunda bir kirish yetarli.</li></ol>
             <p class="muted" style="margin:10px 0 0">Kelajak edu kirish tokeni (12 soat amal qiladi) brauzerdan chiqmaydi — kengaytma uni faqat Kelajak edu'ning o'zida ishlatadi. Oy tugagach, oyni yopishdan oldin bir marta kiring.</p>
             <button class="btn pri" id="kKalit" style="margin-top:12px">${ic("shield")} Yangi kalit${d.kalit ? " (eskisi bekor bo'ladi)" : ""}</button></div></div>
-          <div class="card" style="min-width:0"><div class="card-h"><h3>2. To'garak → bizdagi guruh</h3><p>Kelajak edu'dagi fan nomi bizdagidan farq qilishi mumkin (ingliz tili — «Rus tili kursi», «Fizika»...). Bir marta biriktiring.</p></div>
-            ${d.togaraklar.length ? `<div class="card-b tbl-wrap"><table class="tbl"><thead><tr><th>Kelajak edu to'garagi</th><th class="r">O'quvchi</th><th>Bizdagi guruh</th></tr></thead><tbody>
+          <div class="card" style="min-width:0"><div class="card-h"><h3>2. To'garak → bizdagi fan</h3><p>Kelajak edu'da ingliz tili yo'q — u «Rus tili kursi», «Fizika» kabi to'garak sifatida yozilgan. Har to'garak qaysi fanimiz ekanini bir marta tanlang.</p></div>
+            ${d.togaraklar.length ? `<div class="card-b tbl-wrap"><table class="tbl"><thead><tr><th>Kelajak edu to'garagi</th><th class="r">O'quvchi</th><th>Bizdagi fan</th></tr></thead><tbody>
               ${d.togaraklar.map(t => `<tr><td>${esc(t.nom)}<br><span class="small faint">${esc(t.turi)} · #${t.id}</span></td><td class="r">${t.soni}</td>
-                <td><select class="inp" data-tg="${t.id}" style="min-width:0;max-width:100%"><option value="">— biriktirilmagan —</option>${d.guruhlar.map(g => `<option value="${g.id}" ${g.id === t.guruh ? "selected" : ""}>${esc(g.nom)}</option>`).join("")}</select></td></tr>`).join("")}
+                <td><select class="inp" data-tg="${t.id}" style="min-width:0;max-width:100%"><option value="">— tanlanmagan —</option>${d.fanlar.map(f => `<option value="${f.id}" ${f.id === t.fan ? "selected" : ""}>${esc(f.nom)}</option>`).join("")}</select></td></tr>`).join("")}
               </tbody></table></div>` : `<div class="empty">Kengaytma ma'lumot yuborgach chiqadi</div>`}
-            <p class="small muted" style="margin:0;padding:0 20px 16px">Biriktirilmagan bo'lsa ham: bolaning bitta reestr fani bo'lsa — JSHSHIR bo'yicha o'zi moslanadi.</p></div></div>
+            <p class="small muted" style="margin:0;padding:0 20px 16px">Moslash: bolaning bitta reestr fani bo'lsa — JSHSHIR bo'yicha o'zi; ikkita bo'lsa — to'garak fani bo'yicha; istisnolarni pastdagi jadvalda o'quvchi bo'yicha tanlang (keyingi oylarda ham saqlanadi).</p></div></div>
         <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Solishtirish · ${oyNomi(d.oy)}</h3><p>Kelajak edu'dagi kelgan / umumiy darslar (ketma-ket: ✓ keldi, ✕ kelmadi, ○ hali o'tilmagan) va bizdagi summa</p></div>
           <div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Kelajak edu</th><th>Davomat</th><th>Bizda</th><th class="r">Sayt davomati</th><th class="r">Bizdagi summa</th><th class="r">Kelajak bo'yicha</th></tr></thead><tbody>
             ${d.qatorlar.map(qator).join("") || `<tr><td colspan="6" class="empty">Bu oy uchun Kelajak edu ma'lumoti hali kelmagan</td></tr>`}</tbody></table></div></div>
@@ -610,7 +613,12 @@
         API.keshTozala();
       };
       el.querySelectorAll("[data-tg]").forEach(s => s.onchange = async () => {
-        try { await API.soro("kelajakMos", { togarak: Number(s.dataset.tg), guruh: s.value }); API.keshTozala(); toast("Biriktirildi — summalar qayta hisoblandi", "ok"); App.route(); }
+        try { await API.soro("kelajakMos", { togarak: Number(s.dataset.tg), fan: s.value }); API.keshTozala(); toast("Biriktirildi — summalar qayta hisoblandi", "ok"); App.route(); }
+        catch (e) { toast(e.message, "err"); }
+      });
+      el.querySelectorAll("[data-bir]").forEach(s => s.onchange = async () => {
+        const [pinfl, togarak] = s.dataset.bir.split("|");
+        try { await API.soro("kelajakBir", { pinfl, togarak: Number(togarak), kod: s.value }); API.keshTozala(); toast("Saqlandi — summalar qayta hisoblandi", "ok"); App.route(); }
         catch (e) { toast(e.message, "err"); }
       });
     });
