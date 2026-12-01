@@ -238,6 +238,8 @@
     await App.yukla(el, "statistika", { oy: q.oy }, d => {
       const J = d.jami, mx = Math.max(1, ...d.dinamika.map(x => Math.max(x.kutilma, x.tolandi)));
       el.innerHTML = `<div class="head-row"><div><h1 class="page">Hisobotlar</h1><p class="sub" style="margin:0">Oylar bo'yicha moliya va o'qituvchilar hisob-kitobi</p></div><div class="sp"></div>${oySel(d.oylar, d.oy)}<button class="btn" onclick="print()">Chop etish</button></div>
+        <div id="foyda" style="margin-bottom:16px"><div class="card"><div class="loading"><span class="spin"></span> Foyda va zarar…</div></div></div>
+        <h3 style="margin:22px 0 12px">Oddiy o'quvchilar to'lovi · ${oyNomi(d.oy)}</h3>
         <div class="grid g4 keep2" style="margin-bottom:16px">
           <div class="card kpi"><div class="v num">${ming(J.kutilma)}<small>so'm</small></div><div class="l">Kutilma</div><div class="d">Ketganlar zarari ayirilgan</div></div>
           <div class="card kpi green"><div class="v num">${ming(J.tolandi)}<small>so'm</small></div><div class="l">To'landi</div><div class="d">${J.foiz == null ? "—" : J.foiz + "%"}</div></div>
@@ -255,8 +257,54 @@
           ${d.ledger.map(r => `<tr class="click" data-taf="${d.oy}" data-ism="${esc(r.nm)}" title="Qaysi o'quvchilardan — bosing"><td class="first">${esc(r.nm)} <span class="small" style="color:var(--blue)">${ic("chev")}</span></td><td class="r num" data-l="Oldingi qoldiq">${som(r.oldingi)}</td><td class="r num" data-l="Ulush (oddiy)">${som(r.uO)}</td><td class="r num" data-l="Ulush (reestr, ${d.rUlush}%)">${som(r.uR)}</td><td class="r num" data-l="Eski qarzdan">${som(r.kO + r.kR)}</td><td class="r num" data-l="Berildi">${som(r.berildi)}</td><td class="r num bold" data-l="Berishi kerak" style="color:${r.qoldiq < 0 ? "var(--red)" : "var(--green)"}">${som(r.qoldiq)}</td></tr>`).join("")}
           </tbody></table></div></div>`;
       oyBog(el); tafBog(el);
+      foydaChiz(el.querySelector("#foyda"), d.oy);
     });
   };
+
+  // ============================================================ FOYDA VA ZARAR (Hisobotlar ichida)
+  async function foydaChiz(w, oy) {
+    if (!w) return;
+    let f;
+    try { f = await API.soro("foyda", { oy }); } catch (e) { w.innerHTML = `<div class="card empty">${esc(e.message)}</div>`; return; }
+    if (!document.body.contains(w)) return;
+    const O = f.oddiy, R = f.reestr, joriy = App.men && oy === App.men.joriy;
+    const qator = (nom, k, a, izoh, cls) => `<tr class="${cls || ""}"><td class="first">${nom}${izoh ? `<br><span class="small faint">${izoh}</span>` : ""}</td><td class="r num" data-l="Kutilma">${som(k)}</td><td class="r num" data-l="Amalda">${som(a)}</td><td class="r num" data-l="Farq" style="color:${k - a > 0 ? "var(--red)" : "inherit"}">${som(k - a)}</td></tr>`;
+    const tushK = O.kutilma + R.kutilma, tushA = O.tushgan + R.tushgan, ulK = O.ulushK + R.ulushK, ulA = O.ulushA + R.ulushA;
+    const turlar = {}; f.xarajatlar.filter(x => !x.bekor).forEach(x => { turlar[x.turi] = (turlar[x.turi] || 0) + x.summa; });
+    const K = f.kassa, mx = Math.max(1, ...f.dinamika.map(x => Math.max(x.foydaK, x.foydaA, 0)));
+    w.innerHTML = `<div class="grid g-main">
+      <div class="card"><div class="card-h"><h3>Foyda va zarar · ${oyNomi(f.oy)} ${f.yopiq ? `<span class="pill gray">${ic("lock")} yopilgan</span>` : ""}</h3>
+        <p><b>Kutilma</b> — shu oy uchun hisoblangan (narx, davomat). <b>Amalda</b> — shu oy uchun hozirgacha tushgan pul: oy tugagach kelgan to'lovlar va keyin tushadigan reestr puli ham shu oyga qo'shilib boradi.</p></div>
+        <div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th></th><th class="r">Kutilma</th><th class="r">Amalda</th><th class="r">Farq (kutilmoqda)</th></tr></thead><tbody>
+          ${qator("Tushum — oddiy o'quvchilar", O.kutilma, O.tushgan, O.zarar ? `ketganlar zarari ayirilgan: ${som(O.zarar)}` : "")}
+          ${qator("Tushum — reestr (davlat)", R.kutilma, R.tushgan, joriy ? `oy davomida o'sadi · prognoz: ${som(f.reestrProg)}` : "davlat puli odatda keyingi oy tushadi")}
+          ${qator("<b>Jami tushum</b>", tushK, tushA, "", "bold")}
+          ${qator("O'qituvchilar ulushi", ulK, ulA, "ulush faqat tushgan puldan beriladi")}
+          ${qator("Boshqa xarajatlar", f.xarajat, f.xarajat, Object.keys(turlar).map(t => `${esc(t)}: ${som(turlar[t])}`).join(" · "))}
+          <tr class="bold"><td class="first"><b>Foyda</b></td><td class="r num" data-l="Kutilma" style="color:${f.foydaK < 0 ? "var(--red)" : "var(--green)"}">${som(f.foydaK)}</td><td class="r num" data-l="Amalda" style="color:${f.foydaA < 0 ? "var(--red)" : "var(--green)"}">${som(f.foydaA)}</td><td class="r num" data-l="Farq">${som(f.foydaK - f.foydaA)}</td></tr>
+        </tbody></table>
+        <div class="small muted" style="margin:16px 0 8px">Oylar bo'yicha foyda: kutilma (kulrang) / amalda (yashil)</div>
+        ${f.dinamika.map(x => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:90px" class="small">${oyNomi(x.oy)}</span><div class="bar" style="flex:1"><i style="width:${Math.max(x.foydaK, 0) / mx * 100}%;background:var(--line)"></i><i style="width:${Math.max(x.foydaA, 0) / mx * 100}%;background:var(--green-2)"></i></div><span class="small num" style="width:110px;text-align:right">${som(x.foydaA)}</span></div>`).join("")}
+        </div></div>
+      <div class="stack">
+        <div class="card"><div class="card-h" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><h3>Xarajatlar · ${oyNomi(f.oy)}</h3><p>Ijara, kommunal va boshqalar</p></div>
+          ${f.yopiq ? "" : `<button class="btn ok sm" id="xQosh">${ic("plus")} Qo'shish</button>`}</div>
+          ${f.xarajatlar.map(x => `<div class="list-item ${x.bekor ? "soya" : ""}"><span class="ic ${x.bekor ? "" : "red"}">${ic("wallet")}</span><div class="tx"><b>${esc(x.turi)} · ${som(x.summa)}</b><span>${sana(x.sana)}${x.izoh ? " · " + esc(x.izoh) : ""}${x.kim ? " · " + esc(x.kim) : ""}${x.bekor ? " · bekor: " + esc(x.sabab) : ""}</span></div>
+            ${x.bekor || f.yopiq ? "" : `<button class="btn sm danger" data-xb="${x.id}" title="Bekor qilish">✕</button>`}</div>`).join("") || `<div class="list-item"><div class="tx"><span>Hali xarajat yozilmagan</span></div></div>`}</div>
+        <div class="card kpi"><div class="v num">${ming(K.kirim - K.oyliklar - K.xarajat)}<small>so'm</small></div><div class="l">Kassa: ${oyNomi(f.oy)} ichida sof pul oqimi</div>
+          <div class="d">Kirdi (to'lovlar): <b>${som(K.kirim)}</b><br>O'qituvchilarga berildi: <b>${som(K.oyliklar)}</b><br>Xarajatlar: <b>${som(K.xarajat)}</b></div></div>
+      </div></div>`;
+    const xq = w.querySelector("#xQosh");
+    if (xq) xq.onclick = () => modal({ sarl: `Xarajat · ${oyNomi(f.oy)}`, html: `<div class="form">
+        <div class="fld"><label>Turi</label><select class="inp" id="xt">${f.turlar.map(t => `<option>${t}</option>`).join("")}</select></div>
+        <div class="fld"><label>Summa (so'm)</label><input class="inp num" id="xs" inputmode="numeric" placeholder="3000000"></div>
+        <div class="fld full"><label>Izoh</label><input class="inp" id="xi" placeholder="Masalan: noyabr ijarasi"></div></div>`,
+      tugmalar: [{ matn: "Bekor" }, { matn: "Yozish", cls: "ok", f: async m => {
+        await API.soro("xarajatQosh", { oy: f.oy, turi: qiy(m, "#xt"), summa: qiy(m, "#xs"), izoh: qiy(m, "#xi") });
+        API.keshTozala(); toast("Xarajat yozildi", "ok"); foydaChiz(w, oy); } }] });
+    w.querySelectorAll("[data-xb]").forEach(b => b.onclick = () => modal({ sarl: "Xarajatni bekor qilish", html: `<p style="margin-top:0">Xarajat o'chirilmaydi — «bekor» deb belgilanadi.</p><div class="fld"><label>Sababi</label><input class="inp" id="xbs"></div>`,
+      tugmalar: [{ matn: "Yopish" }, { matn: "Bekor qilish", cls: "pri", f: async m => { await API.soro("xarajatBekor", { id: Number(b.dataset.xb), sabab: qiy(m, "#xbs") }); API.keshTozala(); toast("Bekor qilindi", "ok"); foydaChiz(w, oy); } }] }));
+  }
 
   // ============================================================ O'QITUVCHILAR
   S.oqituvchilar = async el => {

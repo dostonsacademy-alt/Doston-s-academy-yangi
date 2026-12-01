@@ -79,4 +79,12 @@ select public.hammasini_hisobla() \g /dev/null
 select public.hammasini_hisobla() \g /dev/null
 select case when h.zarar = 200000 then 'PASS' else 'FAIL' end || '  yopilgan oyda zarar o''zgarmadi: ' || h.zarar
   from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'I-Z' and h.oy = '2026-11-01';
+-- 6) Xarajatlar va foyda: dekabr — oddiy 400 000 (ulush 50%), reestr 659 200 + 355 000 (ulush 30%), xarajat 100 000
+insert into public.xarajatlar (oy, turi, summa) values ('2026-12-01', 'Ijara', 100000);
+select case when (f ->> 'foydaK')::bigint = 809940 and (f ->> 'foydaA')::bigint = -100000 and (f -> 'reestr' ->> 'ulushK')::bigint = 304260
+            then 'PASS' else 'FAIL' end || '  foyda dekabr: kutilma ' || (f ->> 'foydaK') || ', amalda ' || (f ->> 'foydaA') || ', reestr ulushi ' || (f -> 'reestr' ->> 'ulushK')
+  from (select public.foyda_oy('2026-12-01') f) z;
+do $$ begin insert into public.xarajatlar (oy, turi, summa) values ('2026-11-01', 'Ijara', 1);
+  raise notice 'FAIL  yopilgan oyga xarajat yozildi';
+exception when others then raise notice 'PASS  yopilgan oyga xarajat yozilmaydi'; end $$;
 rollback;

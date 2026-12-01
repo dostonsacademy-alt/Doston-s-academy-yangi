@@ -21,7 +21,7 @@
     const s = document.getElementById("oyTanl"); if (s) { s.value = App.oy; s.closest(".oytanl").classList.toggle("on", App.oy !== App.men.joriy); }
     if (App.yol().q.oy) { const y = App.yol(); location.hash = y.h + (y.arg.length ? "/" + y.arg.map(encodeURIComponent).join("/") : ""); } else route();
   };
-  const oyTanlov = m => m.kassir || !m.oylar ? "" : `<label class="sifat oytanl ${App.oy !== m.joriy ? "on" : ""}" title="Qaysi oy ma'lumotlari ko'rsatilsin">${ic("cal")}<select id="oyTanl">${m.oylar.slice().reverse().map(o => `<option value="${o}" ${o === App.oy ? "selected" : ""}>${UI.oyNomi(o)}${(m.yopiq || []).includes(o) ? " 🔒" : o === m.joriy ? " (joriy)" : ""}</option>`).join("")}</select></label>`;
+  const oyTanlov = m => m.kassir || !m.oylar ? "" : `<label class="sifat oytanl ${App.oy !== m.joriy ? "on" : ""}" title="Qaysi oy ma'lumotlari ko'rsatilsin">${ic("cal")}<select id="oyTanl">${m.oylar.slice().reverse().map(o => `<option value="${o}" ${o === App.oy ? "selected" : ""}>${UI.oyNomi(o)}${(m.yopiq || []).includes(o) ? " 🔒" : ""}</option>`).join("")}</select></label>`;
 
   const markaz = () => (App.men && App.men.markaz) || (window.DA_CONFIG || {}).MARKAZ || "Doston's Academy";
   const logo = () => `<div class="logo">DA</div>`;
