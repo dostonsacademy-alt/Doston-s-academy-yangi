@@ -1,5 +1,5 @@
 /* Telegram Mini App: ro'yxatdan o'tish, rollar (xodim / ota-ona), ota-ona ko'rinishi.
-   Xodim bo'limi — saytning o'zi (App.qobiq + sahifalar), so'rovlar mini_soro orqali. */
+   Xodim botda faqat ro'yxatdan o'tadi — bildirishnomalar keladi; ish saytda (Mini App ichida sayt ochilmaydi). */
 (function () {
   const { esc, ic, som, oyNomi, sana, toast } = UI;
   const TG = API.TG;
@@ -57,16 +57,7 @@
 
   async function rol(r) {
     M.rol = r; LS.set("da_mini_rol", r);
-    if (r === "xodim") {
-      yuklanmoqda();
-      try { App.men = await API.soro("men"); }
-      catch (e) { return xatoEkran(e.message, true); }
-      orqa(null);
-      App.qobiq();
-      if (!location.hash || !location.hash.startsWith("#/") || location.hash.startsWith("#/f/")) location.hash = "#/";
-      App.route();
-      return;
-    }
+    if (r === "xodim") return xodimEkran();
     App.men = null;
     if (/^#\/(?!f\/)/.test(location.hash)) history.replaceState(null, "", location.pathname);
     const f = tasdiqlangan();
@@ -74,6 +65,26 @@
     farzand(tanl.oquvchi_id, "");
   }
   App.miniRol = rol;
+
+  // Xodim: bot — faqat bildirishnomalar uchun; ish saytda
+  function xodimEkran() {
+    const x = M.men.xodim, sayt = location.origin + location.pathname.replace(/mini\/?(index\.html)?$/, "");
+    const admin = x.rol === "superadmin";
+    const el = ekran(`
+      <header class="m-top"><div class="brand">${logo()}<div><b>${esc(markaz())}</b><small>${admin ? "Administrator" : x.rol === "kassir" ? "Kassir" : "O'qituvchi"}</small></div></div></header>
+      <section class="card hero m-hero"><div class="av katta">${esc(UI.bosh(x.ism))}</div>
+        <div style="min-width:0;flex:1"><div class="t">${esc(x.ism)}</div><div class="s">Bot ulangan — bildirishnomalar shu yerga keladi</div></div></section>
+      <section class="card"><div class="card-b">
+        <p style="margin-top:0"><b>Ish — saytda.</b> Davomat, to'lovlar, hisobotlar saytda yuritiladi; bot faqat xabar beradi.</p>
+        <button class="btn pri" id="saytB" style="width:100%;height:46px">${ic("home")} Saytni ochish</button></div></section>
+      <section class="card"><div class="card-h"><h3>Qaysi xabarlar keladi</h3></div><div class="card-b small">
+        <ul style="margin:0;padding-left:18px;line-height:1.8">${(admin ? ["Har kuni kechqurun — kun xulosasi: tushum, darslar, belgilanmaganlar, kelmaganlar",
+          "Ota-ona botga ulanmoqchi bo'lsa — darhol", "Oy yopilmagan, Kelajak edu yangilanmagan bo'lsa — eslatma", "Haftalik zaxira nusxa (fayl)"]
+          : ["Har kuni kechqurun — guruhlaringiz: dars belgilandimi, kim kelmadi, ketma-ket 2 dars qoldirganlar", "Oylik berilganda — hisob-kitob bilan"]).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></section>
+      ${tasdiqlangan().length ? `<button class="btn" id="otaB" style="width:100%">${ic("users")} Ota-ona bo'limi</button>` : ""}`);
+    el.querySelector("#saytB").onclick = () => { try { TG.openLink(sayt); } catch (e) { location.href = sayt; } };
+    const ob = el.querySelector("#otaB"); if (ob) ob.onclick = () => rol("ota");
+  }
 
   // ---------------------------------------------------------------- 1) Raqam
   function raqamSora() {
