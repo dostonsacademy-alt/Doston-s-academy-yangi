@@ -1,4 +1,20 @@
-# Kamchiliklar va tavsiyalar (navbat bilan tuzatiladi)
+# Kamchiliklar va tavsiyalar
+
+## Qolgan ishlar (01.12 kechqurun holati)
+1. 🔴 **Telegram bot**: botdan xodim qismini olib tashlash (xodimlar faqat saytda); botda ro'yxatdan o'tgan xodimga barcha bildirishnomalar;
+   ota-onaga avtomatik xabarlar — bugun kelmadi, test natijasi, oylik hisobot kartasi, qarz eslatmasi (to'lov cheki — bor); rasmli hisobotlar.
+2. 🔴 **Saytni ilova qilib o'rnatish** (PWA, «O'rnatish» tugmasi, internet uzilsa ham ochiladi); keyin o'z domeni.
+3. 🔴 **Haftalik zaxira** → fayl adminning Telegram botiga.
+4. 🟡 **Ma'lumotlar**: 2 ta reestr bolada JSHSHIR yo'q (13/15 yozilgan); 2 ta o'quvchida narx yo'q; 30 ta o'quvchida ota-ona telefoni yo'q
+   (ota-ona botga raqam bilan ulana olmaydi); M-1038 / I-1110 (Abdullayev Shohruz / Shohruzbek) — bitta bola bo'lsa birlashtirish (formada JSHSHIR orqali).
+5. 🟡 **Noyabrni yopish**: Kelajak edu'da bolalarni fanlarga biriktirish → davlat to'lovini yozish → «Oyni yopish».
+6. 🟡 **Asosiy kompyuter**: Kelajak edu kengaytmasini o'rnatish + yangi kalit.
+7. 🟡 **O'tish kuni**: eski Google jadvallar va Apps Script triggerlarini o'chirish (sayt allaqachon Supabase'da ishlayapti) — tasdiqlash kerak.
+8. ⚪ README eskirgan; eski repo (`Tillabolaijarabook/doston-academy`) — arxivlash.
+9. ⚪ Keyinroq: filiallar tanlovi, Kelajak edu'ni kompyutersiz (server) olish — token 12 soat, hozircha mumkin emas; Supabase maslahatchisi kichik eslatmalari.
+10. ⚪ Hal bo'ldi / kerak emas: «oy yopishda reestr dars sonini so'rash» va «12/13» savollari — Kelajak edu umumiy darslarni o'zi beradi;
+    reestr jadvalidagi «Davomat %» — dekabrdan Kelajak edu sonlari.
+
 
 ## 01.12 da bajarildi
 * ✅ Bot tokeni (Vault nomi).
