@@ -3,7 +3,7 @@
   const { esc, ic, som, ming, oyNomi, sana, foiz, tolovPill, toast, modal, tasdiq, qiy } = UI;
   const S = App.sahifalar;
   const oySel = (oylar, oy, id) => `<select class="inp" id="${id || "oySel"}" style="width:auto">${oylar.slice().reverse().map(o => `<option value="${o}" ${o === oy ? "selected" : ""}>${oyNomi(o)}</option>`).join("")}</select>`;
-  const oyBog = (el, yol) => { const s = el.querySelector("#oySel"); if (s) s.onchange = () => { location.hash = yol + "?oy=" + s.value; }; };
+  const oyBog = el => { const s = el.querySelector("#oySel"); if (s) s.onchange = () => App.oyQoy(s.value); };   // sahifadagi oy = yuqoridagi tanlov
 
   // ============================================================ REESTR
   S.reestr = async (el, arg, q) => {
@@ -42,7 +42,7 @@
           <p><b>Ishlangan</b> — hozirgacha kelgan darslar uchun. <b>Prognoz</b> — qolgan darslarga hozirgi davomat foizi bilan kelsa. <b>Maksimal</b> — barcha darslarga kelsa.</p>
           <p>Davlat puli keyingi oy «Davlat» usulida yoziladi. Kelajak edu (Face ID) bilan ulanganda davomat o'sha yerdan olinadi — hozircha jurnaldagi belgilar ishlatiladi.</p></div></details>`;
       el.innerHTML = h;
-      oyBog(el, "#/reestr");
+      oyBog(el);
     });
   };
 
@@ -51,7 +51,7 @@
   S.reestrjadval = async (el, arg, q) => {
     let d = null, guruhF = q.g || "", tanl = q.id || "";
     const KQ = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
-    const yukla = async () => { d = await API.soro("reestrJadval", { oy: q.oy }); chiz(); if (tanl) { const r = d.qatorlar.find(x => x.id === tanl); if (r) setTimeout(() => batafsil(r), 50); tanl = ""; } };
+    const yukla = async () => { d = await API.soro("reestrJadval", { oy: q.oy || App.oy }); chiz(); if (tanl) { const r = d.qatorlar.find(x => x.id === tanl); if (r) setTimeout(() => batafsil(r), 50); tanl = ""; } };
     const holat = (r, k) => { const c = r.k[k]; if (!c) return null; return c[0] === true ? 1 : c[1] ? 0 : 2; };   // 1 keldi, 0 kelmadi (dars o'tilgan), 2 hali belgilanmagan
     const katak = (r, k) => { const h = holat(r, k); if (h === null) return `<td class="na"></td>`;
       const kel = `${d.oy}-${String(k).padStart(2, "0")}` > d.bugun;
@@ -76,7 +76,7 @@
         <p class="small muted">✓ keldi · ✕ kelmadi · ○ dars bor, hali belgilanmagan · bo'sh — o'sha kuni guruhda dars yo'q yoki o'quvchi guruhda emas. Kelgusi kunlar o'zgarmaydi.
           ${d.admin ? `Summa = o'quvchi tarifi × keldi ÷ oydagi barcha darslar (1000 ga yaxlitlanadi). Tarif ism ostida: ${Math.round((d.narx || 0) / 1000)} ming — eski, <span style="color:var(--violet)">${Math.round((d.yangiTarif || 0) / 1000)} ming</span> — yangi qo'shilganlar.` : ""} Ismni bosing — batafsil va tarifni o'zgartirish.</p>`;
       el.querySelector("#gSel").onchange = e => { guruhF = e.target.value; chiz(); };
-      oyBog(el, "#/reestrjadval");
+      oyBog(el);
       el.querySelectorAll("td.cl:not(.qulf)").forEach(c => c.onclick = () => bos(c));
       el.querySelectorAll("[data-b]").forEach(a => a.onclick = e => { e.preventDefault(); batafsil(d.qatorlar.find(x => x.id === a.dataset.b)); });
     }
@@ -152,7 +152,7 @@
 
   // ============================================================ TO'LOVLAR
   S.tolovlar = async (el, arg, q) => {
-    const f = { s: "", oy: q.oy || "" };
+    const f = { s: "", oy: q.oy || App.oy };
     await App.yukla(el, "tolovlar", {}, d => chiz(d));
     if (q.yangi) tanlaVaTol();
     function chiz(d) {
@@ -202,7 +202,8 @@
   // ============================================================ QARZDORLAR / TO'LOV HOLATI
   S.qarzdorlar = async (el, arg, q) => {
     await App.yukla(el, "qarzdorlar", {}, d => {
-      const tal = d.tal.filter(t => !q.g || t.fan + "|" + t.guruh === q.g);
+      const oyF = App.oy !== d.joriy ? App.oy : "";   // o'tgan oy tanlangan — faqat shu oy uchun qarzi borlar
+      const tal = d.tal.filter(t => (!q.g || t.fan + "|" + t.guruh === q.g) && (!oyF || (t.qOylar || []).includes(oyF)));
       const gur = {};
       tal.forEach(t => { (gur[t.fan + "|" + t.guruh] = gur[t.fan + "|" + t.guruh] || []).push(t); });
       const oyl = t => (t.qOylar || []).map(o => o === "ESKI" ? "oldingi qarz" : UI.OYLAR[Number(o.slice(5)) - 1]).join(", ");
@@ -210,7 +211,7 @@
       if (d.admin) {
         const oddiy = tal.filter(t => !t.reestr && !t.ketgan), rs = tal.filter(t => t.reestr && !t.ketgan), ket = tal.filter(t => t.ketgan);
         const jOld = oddiy.reduce((a, t) => a + t.qOld, 0), jShu = oddiy.reduce((a, t) => a + t.qJor, 0);
-        h = `<div class="head-row"><div><h1 class="page">Qarzdorlar</h1><p class="sub" style="margin:0">${q.g ? esc(q.g.replace("|", " · ")) + " · <a href='#/qarzdorlar'>hammasi</a>" : "Faqat qarzi borlar"}</p></div></div>
+        h = `<div class="head-row"><div><h1 class="page">Qarzdorlar</h1><p class="sub" style="margin:0">${oyF ? `<b>${oyNomi(oyF)}</b> uchun to'lamaganlar · ` : ""}${q.g ? esc(q.g.replace("|", " · ")) + " · <a href='#/qarzdorlar'>hammasi</a>" : "Faqat qarzi borlar"}</p></div></div>
         <div class="grid g3 keep2" style="margin-bottom:16px"><div class="card kpi red"><div class="v num">${oddiy.length}<small>ta</small></div><div class="l">Qarzdor o'quvchi</div><div class="d">Jami: <b>${som(jOld + jShu)}</b></div></div>
           <div class="card kpi"><div class="v num">${ming(jShu)}<small>so'm</small></div><div class="l">${oyNomi(d.joriy)} uchun</div><div class="d">Oldingi oylardan: <b>${som(jOld)}</b></div></div>
           <div class="card kpi"><div class="v num">${rs.length}<small>ta</small></div><div class="l">Reestr (davlatdan kutilmoqda)</div><div class="d">${som(rs.reduce((a, t) => a + t.qarz, 0))}</div></div></div>`;
@@ -223,7 +224,7 @@
         }).join("") || `<div class="card empty">${ic("check")} Qarzdor yo'q!</div>`;
         if (ket.length) h += `<p class="small muted">Qarz bilan ketganlar avtomatik «Zarar» ga yoziladi va bu yerda chiqmaydi.</p>`;
       } else {
-        h = `<h1 class="page">To'lov holati</h1><p class="sub">Guruhlaringizdagi to'lamagan o'quvchilar (summalar ko'rsatilmaydi)</p>` +
+        h = `<h1 class="page">To'lov holati</h1><p class="sub">${oyF ? `<b>${oyNomi(oyF)}</b> uchun to'lamaganlar` : "Guruhlaringizdagi to'lamagan o'quvchilar"} (summalar ko'rsatilmaydi)</p>` +
           (Object.keys(gur).map(k => `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>${esc(k.replace("|", " · "))}</h3><p>${gur[k].length} ta</p></div>
             ${gur[k].map(t => `<div class="list-item"><div class="tx"><b>${esc(t.ism)}</b><span>${oyl(t) || "—"}${t.tel ? ` · <a href="tel:${esc(t.tel)}">${esc(t.tel)}</a>` : ""}</span></div>${tolovPill(t.tolov)}</div>`).join("")}</div>`).join("") || `<div class="card empty">${ic("check")} Hamma to'lagan!</div>`);
       }
@@ -253,7 +254,7 @@
         <div class="card"><div class="card-h"><h3>O'qituvchilar bilan hisob-kitob · ${oyNomi(d.oy)}</h3><p>Markaz berishi kerak = oldingi qoldiq + ulushlar − berildi. Minus — ortiqcha berilgan.</p></div><div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>O'qituvchi</th><th class="r">Oldingi qoldiq</th><th class="r">Ulush (oddiy)</th><th class="r">Ulush (reestr)</th><th class="r">shundan eski qarzdan</th><th class="r">Berildi</th><th class="r">Berishi kerak</th></tr></thead><tbody>
           ${d.ledger.map(r => `<tr class="click" data-taf="${d.oy}" data-ism="${esc(r.nm)}" title="Qaysi o'quvchilardan — bosing"><td class="first">${esc(r.nm)} <span class="small" style="color:var(--blue)">${ic("chev")}</span></td><td class="r num" data-l="Oldingi qoldiq">${som(r.oldingi)}</td><td class="r num" data-l="Ulush (oddiy)">${som(r.uO)}</td><td class="r num" data-l="Ulush (reestr, ${d.rUlush}%)">${som(r.uR)}</td><td class="r num" data-l="Eski qarzdan">${som(r.kO + r.kR)}</td><td class="r num" data-l="Berildi">${som(r.berildi)}</td><td class="r num bold" data-l="Berishi kerak" style="color:${r.qoldiq < 0 ? "var(--red)" : "var(--green)"}">${som(r.qoldiq)}</td></tr>`).join("")}
           </tbody></table></div></div>`;
-      oyBog(el, "#/hisobotlar"); tafBog(el);
+      oyBog(el); tafBog(el);
     });
   };
 
@@ -273,7 +274,7 @@
       el.querySelectorAll("[data-oy]").forEach(b => b.onclick = () => { const o = top(b.dataset.oy);
         modal({ sarl: `Oylik berish: ${o.ism}`, html: `<div class="note blue" style="margin-bottom:14px"><div><b>${o.qoldiq < 0 ? "Ortiqcha berilgan" : "Markaz berishi kerak"}: ${som(Math.abs(o.qoldiq))}</b><p>Yozilgach o'qituvchiga Telegram orqali xabar boradi</p></div></div>
           <div class="form"><div class="fld"><label>Summa (so'm)</label><input class="inp" id="os" inputmode="numeric" value="${o.qoldiq > 0 ? o.qoldiq : ""}"></div>
-          <div class="fld"><label>Qaysi oy uchun</label>${oySel(d.oylar, d.joriy, "oo")}</div><div class="fld full"><label>Izoh</label><input class="inp" id="oi"></div></div>`,
+          <div class="fld"><label>Qaysi oy uchun</label>${oySel(d.oylar, App.oy, "oo")}</div><div class="fld full"><label>Izoh</label><input class="inp" id="oi"></div></div>`,
           tugmalar: [{ matn: "Bekor" }, { matn: "Berildi", cls: "ok", f: async m => {
             const s = Math.round(Number(qiy(m, "#os").replace(/\s/g, "")));
             if (!(await tasdiq(`${esc(o.ism)} ga <b>${som(s)}</b> oylik berildi — yozilsinmi?`))) return false;
@@ -287,7 +288,7 @@
         const mm = modal({ sarl: `Hisob tarixi: ${o.ism}`, html: ledgerJadval(o.ledger, o.ism) + `<p class="small muted" style="margin:10px 0 0">Oyni bosing — ulush qaysi o'quvchilardan kelgani chiqadi.</p>` });
         tafBog(mm.el); });
       el.querySelectorAll("[data-sif]").forEach(b => b.onclick = async () => { API.setSifatida(b.dataset.sif); App.men = await API.soro("men"); App.boshla(); });
-      el.querySelectorAll("[data-uls]").forEach(b => b.onclick = () => App.ulushTafsil(b.dataset.uls, d.joriy));
+      el.querySelectorAll("[data-uls]").forEach(b => b.onclick = () => App.ulushTafsil(b.dataset.uls, App.oy));
     });
   };
   function ledgerJadval(l, ism) {
@@ -301,15 +302,15 @@
   // ============================================================ MENING OYLIGIM (o'qituvchi)
   S.oyligim = async el => {
     await App.yukla(el, "oyligim", {}, d => {
-      const ox = d.ledger[d.ledger.length - 1] || { qoldiq: 0, ulush: 0 };
+      const ox = d.ledger.find(x => x.oy === App.oy) || d.ledger[d.ledger.length - 1] || { qoldiq: 0, ulush: 0 };
       el.innerHTML = `<h1 class="page">Mening oyligim</h1><p class="sub">Ulush: ${d.ulush}% (oddiy) · ${d.rUlush}% (reestr). Ulush faqat tushgan puldan hisoblanadi.</p>
         <div class="grid g3 keep2" style="margin-bottom:16px"><div class="card kpi ${ox.qoldiq < 0 ? "red" : "green"}"><div class="v num">${ming(Math.abs(ox.qoldiq))}<small>so'm</small></div><div class="l">${ox.qoldiq < 0 ? "Ortiqcha berilgan (keyingi oydan ushlanadi)" : "Markaz berishi kerak"}</div></div>
-          <div class="card kpi"><div class="v num">${ming(ox.ulush)}<small>so'm</small></div><div class="l">Bu oy ulushingiz</div><div class="d">shundan eski qarzdan: <b>${som((ox.kO || 0) + (ox.kR || 0))}</b></div></div>
-          <div class="card kpi"><div class="v num">${ming((ox.berildi || 0))}<small>so'm</small></div><div class="l">Bu oy berildi</div></div></div>
-        <div style="margin-bottom:16px"><button class="btn pri" id="ulT">${ic("log")} Bu oy ulushim qaysi o'quvchilardan?</button></div>
+          <div class="card kpi"><div class="v num">${ming(ox.ulush)}<small>so'm</small></div><div class="l">${oyNomi(ox.oy)} ulushingiz</div><div class="d">shundan eski qarzdan: <b>${som((ox.kO || 0) + (ox.kR || 0))}</b></div></div>
+          <div class="card kpi"><div class="v num">${ming((ox.berildi || 0))}<small>so'm</small></div><div class="l">${oyNomi(ox.oy)} uchun berildi</div></div></div>
+        <div style="margin-bottom:16px"><button class="btn pri" id="ulT">${ic("log")} ${oyNomi(ox.oy)} ulushim qaysi o'quvchilardan?</button></div>
         <div class="grid g2"><div class="card"><div class="card-h"><h3>Oylar bo'yicha</h3><p>Oyni bosing — qaysi o'quvchining qaysi to'lovidan qancha ulush tushgani chiqadi</p></div><div class="card-b">${ledgerJadval(d.ledger)}</div></div>
         <div class="card"><div class="card-h"><h3>Berilgan oyliklar</h3></div>${d.oyliklar.map(x => `<div class="list-item"><span class="ic green">${ic("wallet")}</span><div class="tx"><b>${som(x.summa)}</b><span>${sana(x.sana)} · ${oyNomi(x.oy)} uchun${x.izoh ? " · " + esc(x.izoh) : ""}</span></div></div>`).join("") || `<div class="empty">Hali yo'q</div>`}</div></div>`;
-      tafBog(el); el.querySelector("#ulT").onclick = () => App.ulushTafsil("", (d.ledger[d.ledger.length - 1] || {}).oy);
+      tafBog(el); el.querySelector("#ulT").onclick = () => App.ulushTafsil("", ox.oy);
     });
   };
 
@@ -440,5 +441,61 @@
     el.querySelector("#pB").onclick = async () => { try { await API.soro("parolOzgartir", { eski: el.querySelector("#pe").value, yangi: el.querySelector("#py").value }); toast("Parol o'zgardi. Boshqa qurilmalardan chiqarildingiz", "ok"); el.querySelector("#pe").value = el.querySelector("#py").value = ""; } catch (e) { toast(e.message, "err"); } };
     el.querySelector("#nB").onclick = async () => { try { await API.pinOrnat(el.querySelector("#ny").value, el.querySelector("#ne").value); toast("PIN o'zgardi", "ok"); el.querySelector("#ny").value = el.querySelector("#ne").value = ""; } catch (e) { toast(e.message, "err"); } };
     el.querySelector("#chq").onclick = () => API.chiqish();
+  };
+  // ============================================================ OYNI YOPISH (admin)
+  S.oyyopish = async (el, arg, q) => {
+    await App.yukla(el, "oyyopish", { oy: "-" }, d => {
+      const qoldi = o => Math.max(o.hisob - o.zarar - o.tushgan, 0);
+      const karta = o => {
+        const bel = o.belgilanmagan.reduce((a, x) => a + x.soni, 0), tayyor = !bel && !o.narxsiz;
+        return `<div class="card" id="oy-${o.oy}" style="margin-bottom:14px;${q.oy === o.oy ? "outline:2px solid var(--blue)" : ""}">
+          <div class="card-h" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:0"><h3>${esc(o.nom)}</h3>
+            <p>${o.joriy ? "Joriy oy — tugagach yopiladi" : o.yopiq ? `Yopdi: ${esc(o.yopdi || "—")}${o.vaqt ? " · " + new Date(o.vaqt).toLocaleString("uz-UZ", { dateStyle: "short", timeStyle: "short" }) : ""}` : "Tugagan, hali yopilmagan"}</p></div>
+            ${o.joriy ? `<span class="pill blue">${ic("clock")} Joriy</span>` : o.yopiq ? `<span class="pill gray">${ic("lock")} Yopilgan</span>` : `<span class="pill amber">${ic("alert")} Ochiq</span>`}</div>
+          <div class="card-b">
+            <div class="grid g4 keep2" style="gap:10px;margin-bottom:12px">
+              <div><div class="small muted">Hisoblangan</div><b class="num">${som(o.hisob)}</b></div>
+              <div><div class="small muted">Shu oy uchun tushgan</div><b class="num" style="color:var(--green)">${som(o.tushgan)}</b></div>
+              <div><div class="small muted">Hali to'lanmagan</div><b class="num" style="color:var(--red)">${som(qoldi(o))}</b></div>
+              <div><div class="small muted">Zarar (ketganlar)</div><b class="num">${som(o.zarar)}</b></div></div>
+            ${o.yopiq || o.joriy ? "" : `<div class="small muted" style="margin-bottom:6px">Yopishdan oldin tekshiring:</div>
+              ${o.belgilanmagan.length ? o.belgilanmagan.map(x => `<a class="list-item" href="#/jurnal/${encodeURIComponent(x.fan)}/${encodeURIComponent(x.guruh)}?oy=${o.oy}"><span class="ic amber">${ic("cal")}</span><div class="tx"><b>${esc(x.guruh)} · ${esc(x.fan)}</b><span>${x.soni} ta dars belgilanmagan</span></div><span class="chev">${ic("chev")}</span></a>`).join("")
+                : `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>Hamma darslar belgilangan</b></div></div>`}
+              ${o.narxsiz ? `<a class="list-item" href="#/oquvchilar?f=narxsiz"><span class="ic red">${ic("wallet")}</span><div class="tx"><b>${o.narxsiz} ta o'quvchining narxi yo'q</b><span>Ularning shu oy puli 0 bo'lib qoladi</span></div><span class="chev">${ic("chev")}</span></a>`
+                : `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>Hamma o'quvchida narx bor</b></div></div>`}`}
+          </div>
+          <div style="display:flex;gap:8px;padding:0 20px 18px;flex-wrap:wrap">
+            ${o.joriy ? "" : o.yopiq ? `<button class="btn sm" data-och="${o.oy}">${ic("lock")} Qayta ochish</button>`
+              : `<button class="btn ${tayyor ? "pri" : ""}" data-yop="${o.oy}">${ic("lock")} ${esc(o.nom)} ni yopish</button>`}
+            <a class="btn sm" href="#/hisobotlar?oy=${o.oy}">${ic("chart")} Hisobot</a></div></div>`;
+      };
+      el.innerHTML = `<div class="head-row"><div><h1 class="page">Oyni yopish</h1><p class="sub" style="margin:0">Tugagan oyni tekshirib, muzlatish</p></div></div>
+        <details class="card" style="margin-bottom:16px" ${d.oylar.some(o => !o.yopiq && !o.joriy) ? "open" : ""}><summary class="card-h" style="padding-bottom:16px;cursor:pointer;font-weight:600;color:var(--blue)">${ic("eye")} Oy yopish nima?</summary>
+          <div class="card-b small" style="padding-top:0">
+            <p><b>Oy yopilsa — o'sha oy muzlatiladi:</b> davomat, vazifa, test ballari, narxlar, kelgan / ketgan / guruh almashgan sanalar va o'sha oy sanasi bilan to'lov yozish <b>o'zgartirilmaydi</b>. Har bir o'quvchining shu oy summasi (hisob) va o'qituvchisi qotib qoladi — keyin kimdir eski ma'lumotni tasodifan o'zgartirsa ham hisobotlar buzilmaydi.</p>
+            <p><b>Nima o'zgarishda davom etadi:</b> kech kelgan to'lovlar (bugungi sana bilan yoziladi) — ular avval eng eski qarzni, ya'ni yopilgan oy qarzini ham yopadi; reestr puli davlatdan keyin tushsa ham shunday. O'qituvchi ulushi pul tushgan oyda yoziladi.</p>
+            <p><b>Qachon yopish kerak:</b> oy tugagach, barcha darslar belgilangani va narxlar yozilganini tekshirib. Oy o'zi yopilmaydi — yopilmaguncha bosh sahifada eslatma turadi.</p>
+            <p><b>Xato topilsa:</b> «Qayta ochish» — sababi yozilib, amallar jurnaliga tushadi. Tuzatib, yana yopasiz.</p></div></details>
+        ${d.oylar.map(karta).join("")}`;
+      el.querySelectorAll("[data-yop]").forEach(b => b.onclick = () => {
+        const o = d.oylar.find(x => x.oy === b.dataset.yop), bel = o.belgilanmagan.reduce((a, x) => a + x.soni, 0);
+        modal({ sarl: `${o.nom} ni yopish`, html: `${bel || o.narxsiz ? `<div class="note" style="margin-bottom:12px">${ic("alert")}<div><b>Diqqat: hali tugallanmagan narsalar bor</b><p>${bel ? `${bel} ta dars belgilanmagan. ` : ""}${o.narxsiz ? `${o.narxsiz} ta o'quvchining narxi yo'q.` : ""} Yopilgandan keyin ularni bu oy uchun tuzatib bo'lmaydi.</p></div></div>` : ""}
+          <p style="margin-top:0">Yopilgandan keyin <b>${esc(o.nom)}</b> davomati, testlari, narxlari va guruh o'zgarishlari <b>o'zgartirilmaydi</b>, summalar muzlatiladi. Kech to'lovlar baribir shu oy qarziga tushadi.</p>
+          <label class="check"><input type="checkbox" id="tush"> Tushundim, ${esc(o.nom)} tekshirildi</label>`,
+          tugmalar: [{ matn: "Bekor" }, { matn: "Oyni yopish", cls: "pri", f: async m => {
+            if (!m.querySelector("#tush").checked) throw new Error("«Tushundim» ni belgilang");
+            const r = await API.soro("oyYop", { oy: o.oy });
+            API.keshTozala(); App.men = await API.soro("men"); toast(`${r.nom} yopildi`, "ok"); App.qobiq(); App.route(); } }] });
+      });
+      el.querySelectorAll("[data-och]").forEach(b => b.onclick = () => {
+        const o = d.oylar.find(x => x.oy === b.dataset.och);
+        modal({ sarl: `${o.nom} ni qayta ochish`, html: `<p style="margin-top:0">Oy ochilsa — uning ma'lumotlarini yana o'zgartirish mumkin bo'ladi va summalar <b>qayta hisoblanadi</b> (hisobotlardagi raqamlar o'zgarishi mumkin). Tuzatib bo'lgach, oyni yana yoping.</p>
+          <div class="fld"><label>Nima uchun ochilmoqda?</label><input class="inp" id="sab" placeholder="Masalan: 7-guruh davomati xato belgilangan"></div>`,
+          tugmalar: [{ matn: "Bekor" }, { matn: "Qayta ochish", cls: "pri", f: async m => {
+            const r = await API.soro("oyOch", { oy: o.oy, sabab: qiy(m, "#sab") });
+            API.keshTozala(); App.men = await API.soro("men"); toast(`${r.nom} qayta ochildi`, "ok"); App.qobiq(); App.route(); } }] });
+      });
+      const t = q.oy && el.querySelector("#oy-" + q.oy); if (t) t.scrollIntoView({ block: "start" });
+    });
   };
 })();

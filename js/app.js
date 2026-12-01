@@ -9,6 +9,20 @@
   temaQoy(API.LS.get("da_tema"));
   App.temaAlmashtir = () => { temaQoy(tema() === "dark" ? "light" : "dark"); const b = document.getElementById("temaBtn"); if (b) b.innerHTML = ic(tema() === "dark" ? "sun" : "moon"); };
 
+  // ---------------------------------------------------------------- Tanlangan oy (yuqorida)
+  Object.defineProperty(App, "oy", { get() {
+    const m = App.men, v = API.LS.get("da_oy");
+    if (!m || !m.oylar) return v || "";
+    return m.oylar.includes(v) ? v : m.joriy;
+  } });
+  App.yopiqmi = oy => !!(App.men && (App.men.yopiq || []).includes(oy));
+  App.oyQoy = v => {
+    API.LS.set("da_oy", v && App.men && v !== App.men.joriy ? v : null);
+    const s = document.getElementById("oyTanl"); if (s) { s.value = App.oy; s.closest(".oytanl").classList.toggle("on", App.oy !== App.men.joriy); }
+    if (App.yol().q.oy) { const y = App.yol(); location.hash = y.h + (y.arg.length ? "/" + y.arg.map(encodeURIComponent).join("/") : ""); } else route();
+  };
+  const oyTanlov = m => m.kassir || !m.oylar ? "" : `<label class="sifat oytanl ${App.oy !== m.joriy ? "on" : ""}" title="Qaysi oy ma'lumotlari ko'rsatilsin">${ic("cal")}<select id="oyTanl">${m.oylar.slice().reverse().map(o => `<option value="${o}" ${o === App.oy ? "selected" : ""}>${UI.oyNomi(o)}${(m.yopiq || []).includes(o) ? " 🔒" : o === m.joriy ? " (joriy)" : ""}</option>`).join("")}</select></label>`;
+
   const markaz = () => (App.men && App.men.markaz) || (window.DA_CONFIG || {}).MARKAZ || "Doston's Academy";
   const logo = () => `<div class="logo">DA</div>`;
 
@@ -119,13 +133,13 @@
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlar"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilar"], ["#/reestr", "bank", "Reestr"],
         ["#/tolovlar", "wallet", "To'lovlar"], ["#/qarzdorlar", "alert", "Qarzdorlar"], ["#/hisobotlar", "chart", "Hisobotlar"]]]);
       s.push(["Boshqaruv", API.MINI ? [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/sorovlar", "bell", "So'rovlar"], ["#/amallar", "log", "Amallar jurnali"]]
-        : [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sorovlar", "bell", "So'rovlar"], ["#/sozlamalar", "gear", "Sozlamalar"], ["#/amallar", "log", "Amallar jurnali"]]]);
+        : [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/oyyopish", "lock", "Oyni yopish"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sorovlar", "bell", "So'rovlar"], ["#/sozlamalar", "gear", "Sozlamalar"], ["#/amallar", "log", "Amallar jurnali"]]]);
       if (!API.MINI) s.push(["Hisob", [["#/profil", "user", "Profil"]]]);
     } else {
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlarim"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilarim"], ["#/reestr", "bank", "Reestr"], ["#/qarzdorlar", "alert", "To'lov holati"]]]);
       s.push(["Hisob", API.MINI ? [["#/oyligim", "wallet", "Mening oyligim"]] : [["#/oyligim", "wallet", "Mening oyligim"], ["#/profil", "user", "Profil"]]]);
     }
-    const son = { "#/sorovlar": m.bildirishnoma || 0 };
+    const son = { "#/sorovlar": m.bildirishnoma || 0, "#/oyyopish": (m.oylar || []).filter(o => o !== m.joriy && !(m.yopiq || []).includes(o)).length };
     return s.map(([t, a]) => `<div class="nav-sec">${t}</div><nav class="nav">${a.map(([h, i, l]) => `<a href="${h}" data-h="${h}">${ic(i)}<span class="lbl">${l}</span>${son[h] ? `<span class="cnt">${son[h]}</span>` : ""}</a>`).join("")}</nav>`).join("");
   }
 
@@ -151,6 +165,7 @@
           <button class="ibtn burger" id="burger" aria-label="Menyu">${ic("menu")}</button>
           <div class="search ${m.kassir ? "hidden" : ""}" id="qidir" role="button" tabindex="0">${ic("search")}<span class="lbl">Qidirish: o'quvchi, guruh, sahifa…</span>${API.MINI ? "" : "<kbd>Ctrl K</kbd>"}</div>
           <div class="sp"></div>
+          ${oyTanlov(m)}
           <span class="chip" id="sinx" title="Ma'lumotlar Supabase bazasidan"><span class="dot"></span><span id="sinxT">Yangilandi</span></span>
           ${f.rol === "admin" ? `<label class="sifat ${m.sifatida ? "on" : ""}" title="O'qituvchi ko'rinishida tekshirish">${ic("eye")}<select id="sifat"><option value="">Admin</option>${m.oqituvchilar.map(o => `<option ${o === m.sifatida ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>` : ""}
           <button class="ibtn" id="yanBtn" title="Yangilash" aria-label="Yangilash">${ic("refresh")}</button>
@@ -170,6 +185,8 @@
     document.getElementById("qidir").onclick = palitra;
     const s = document.getElementById("sifat");
     if (s) s.onchange = () => sifatQoy(s.value);
+    const ot = document.getElementById("oyTanl");
+    if (ot) ot.onchange = () => App.oyQoy(ot.value);
     document.querySelectorAll("[data-rol]").forEach(b => b.onclick = () => sifatQoy(b.dataset.rol));
     const sc = document.getElementById("sifatChiq");
     if (sc) sc.onclick = e => { e.preventDefault(); sifatQoy(""); };
@@ -209,6 +226,11 @@
     document.querySelectorAll(".nav a[data-h]").forEach(a => a.classList.toggle("on", a.dataset.h === (y.nom === "bosh" ? "#/" : y.h) || (y.nom === "jurnal" && a.dataset.h === "#/davomat") || (y.nom === "oquvchi" && a.dataset.h === "#/oquvchilar")));
     document.querySelector(".app").classList.remove("menu");
     if (App.men.kassir && !["tolovlar", "profil"].includes(y.nom)) { location.replace("#/tolovlar"); return; }
+    // havolada ?oy=... bo'lsa — yuqoridagi tanlov ham shu oyga o'tadi
+    if (y.q.oy && (App.men.oylar || []).includes(y.q.oy) && y.q.oy !== App.oy) {
+      API.LS.set("da_oy", y.q.oy !== App.men.joriy ? y.q.oy : null);
+      const s = document.getElementById("oyTanl"); if (s) { s.value = App.oy; s.closest(".oytanl").classList.toggle("on", App.oy !== App.men.joriy); }
+    }
     const f = App.sahifalar[y.nom];
     if (!f) { el.innerHTML = `<div class="empty">Sahifa topilmadi. <a href="#/">Bosh sahifa</a></div>`; return; }
     window.scrollTo(0, 0);
@@ -226,6 +248,8 @@
 
   // Sahifa yuklash: keshda bo'lsa darhol ko'rsatadi, keyin yangisini oladi
   App.yukla = async (el, amal, p, chiz) => {
+    p = Object.assign({}, p || {});
+    if (p.oy === undefined || p.oy === "") p.oy = App.oy;
     const kalit = amal + JSON.stringify(p || {}) + API.sifatida, joy = location.hash;
     const k = API.kesh(kalit);
     if (k) chiz(k); else el.innerHTML = `<div class="loading"><span class="spin"></span> Yuklanmoqda…</div>`;

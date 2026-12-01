@@ -6,7 +6,7 @@
   const jurnalH = (fan, guruh) => `#/jurnal/${encodeURIComponent(fan)}/${encodeURIComponent(guruh)}`;
   const salom = () => { const s = new Date().getHours(); return s < 5 ? "Xayrli tun" : s < 12 ? "Xayrli tong" : s < 18 ? "Xayrli kun" : "Xayrli kech"; };
   const bugunMatn = () => { const d = new Date(); return `${d.getDate()}-${UI.OYLAR[d.getMonth()].toLowerCase()}, ${KUN[d.getDay()].toLowerCase()}`; };
-  const DIQ = { davomat: ["cal", "amber"], xato: ["alert", "red"], guruh: ["teacher", "amber"], narx: ["wallet", "red"], tarix: ["log", "amber"], tolov: ["wallet", "red"], oqt: ["teacher", "amber"], takror: ["users", "blue"] };
+  const DIQ = { davomat: ["cal", "amber"], xato: ["alert", "red"], guruh: ["teacher", "amber"], narx: ["wallet", "red"], tarix: ["log", "amber"], tolov: ["wallet", "red"], oqt: ["teacher", "amber"], takror: ["users", "blue"], oy: ["lock", "red"] };
 
   function diqqatHTML(d) {
     if (!d.length) return `<div class="list-item">${`<span class="ic green">${ic("check")}</span>`}<div class="tx"><b>Hammasi joyida</b><span>Hozircha e'tibor talab qiladigan narsa yo'q</span></div></div>`;
@@ -45,6 +45,7 @@
         <h1 class="page" style="font-size:24px">${salom()}, ${esc((m.foy.ism || "").split(" ")[0])}!</h1>
         <p class="sub" style="margin-bottom:14px">${bugunMatn()}${m.sifatida ? ` · <b>${esc(m.sifatida)}</b> ko'rinishi` : ""}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${tez.map(([hh, i, t]) => `<a class="btn" href="${hh}">${ic(i)}${t}</a>`).join("")}</div></div>`;
+      if (d.oy !== m.joriy) h += `<div class="note ${d.yopiq ? "" : "blue"}" style="margin-bottom:16px">${ic(d.yopiq ? "lock" : "cal")}<div style="flex:1"><b>${oyNomi(d.oy)} ko'rsatilmoqda${d.yopiq ? " — oy yopilgan" : ""}</b><p>Summalar, reestr va «Diqqat talab qiladi» shu oy bo'yicha. Bugungi darslar va qarzdorlar — bugungi holat.</p></div><a href="#" class="btn sm" onclick="App.oyQoy(App.men.joriy);return false">Joriy oyga qaytish</a></div>`;
       if (A) {
         const M = d.moliya, k = Math.max(M.kutilma, 1), qol = Math.max(M.kutilma - M.tolandi, 0);
         h += `<div class="grid g-main" style="margin-bottom:16px">
@@ -217,7 +218,8 @@
         <p class="sub" style="margin:0">${esc(d.oqt || "—")} · ${esc(d.kunlar)} ${esc(d.vaqt)}</p></div><div class="sp"></div>
         <span class="save-st" id="saveSt"></span>
         ${d.oylar.length > 1 ? `<select class="inp" id="oySel" style="width:auto">${d.oylar.map(o => `<option value="${o}" ${o === d.oy ? "selected" : ""}>${oyNomi(o)}</option>`).join("")}</select>` : ""}</div>
-        <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+        <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${t}</button>`).join("")}</div>
+        ${d.yopiq ? `<div class="note" style="margin-bottom:14px">${ic("lock")}<div><b>${oyNomi(d.oy)} yopilgan — faqat ko'rish</b><p>Davomat, vazifa va test ballarini o'zgartirib bo'lmaydi. Zarur bo'lsa admin «Oyni yopish» sahifasida oyni qayta ochadi.</p></div></div>` : ""}`;
       if (!d.darslar.length && !d.testlar.length) { el.innerHTML = h + `<div class="card empty">Bu oyda dars yo'q. Guruhning dars kunlari yozilganini tekshiring.</div>`; bog(); return; }
       if (tab === "dav") {
         const x = d.darslar[darsI] || {}, otdi = otdiF(darsI), dt = x.sana ? new Date(x.sana + "T00:00") : null;
@@ -271,8 +273,9 @@
     function bog() {
       el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; chiz(); if (tab === "test") testRoy(); });
       const os = el.querySelector("#oySel");
-      if (os) os.onchange = () => { darsI = -1; yukla(os.value); };
+      if (os) os.onchange = () => App.oyQoy(os.value);
       el.querySelectorAll("[data-dars]").forEach(b => b.onclick = () => { darsI = Number(b.dataset.dars); chiz(); });
+      if (d.yopiq) { el.querySelectorAll(".jrow .tg, input.ball, #hammaKeldi, #tQosh, #tSana, #tSavol").forEach(x => { x.disabled = true; }); return; }   // yopilgan oy — faqat ko'rish
       // Belgi: faqat bosilgan tugma almashtiriladi (sahifa qayta chizilmaydi — telefonda ekran sakramaydi)
       const tgBos = b => {
         const row = b.closest(".jrow"), id = row.dataset.id, r = d.qatorlar.find(x => x.id === id), x = d.darslar[darsI], D = b.dataset.t === "D";
@@ -313,7 +316,7 @@
         w.innerHTML = r.testlar.length ? `<div class="small muted" style="margin-bottom:6px">Yozilgan testlar</div>` + r.testlar.slice(0, 12).map(t => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line2)"><span>${sana(t.sana)} · ${t.savol} savol</span><span class="small ${/^⚠️/.test(t.holat) ? "" : "muted"}">${esc(t.holat || "kutilmoqda")}</span></div>`).join("") : "";
       } catch (e) { w.textContent = e.message; }
     }
-    await yukla(q.oy);
+    await yukla(q.oy || App.oy);
     if (tab === "test") testRoy();
   };
 
@@ -384,7 +387,7 @@
         return true;
       }).sort((a, b) => (a.ketgan - b.ketgan) || a.fan.localeCompare(b.fan) || a.ism.localeCompare(b.ism));
       const faolS = d.tal.filter(t => !t.ketgan).length;
-      const davK = t => { const v = (t.dav || {})[d.joriy]; return typeof v === "number" ? Math.round(v * 100) + "%" : "—"; };
+      const davK = t => { const v = (t.dav || {})[App.oy]; return typeof v === "number" ? Math.round(v * 100) + "%" : "—"; };
       el.innerHTML = `<div class="head-row"><div><h1 class="page">${d.admin ? "O'quvchilar" : "O'quvchilarim"}</h1><p class="sub" style="margin:0">Faol: ${faolS} · Ketgan: ${d.tal.length - faolS}</p></div><div class="sp"></div>
         ${d.admin ? `<button class="btn pri" id="oYangi">${ic("plus")} O'quvchi qo'shish</button>` : ""}</div>
         ${f.maxsus ? `<div class="note blue" style="margin-bottom:14px"><div style="flex:1"><b>${f.maxsus === "narxsiz" ? "Oylik narxi yozilmagan o'quvchilar" : "Guruh tarixida bo'sh guruh bor"}</b><p>${f.maxsus === "narxsiz" ? "O'quvchini oching → «Moliya» tugmasi orqali narx yozing" : "O'quvchini oching → «Tahrirlash» → «Saqlash» — tarix tuzatiladi"}</p></div><a href="#/oquvchilar" class="btn sm">Filtrni olib tashlash</a></div>` : ""}
@@ -394,7 +397,7 @@
           <select class="inp" id="fh">${["Faol", "Ketgan", "Hammasi"].map(x => `<option ${x === f.holat ? "selected" : ""}>${x}</option>`).join("")}</select>
           <select class="inp" id="ft"><option value="">To'lov: hammasi</option><option value="toladi" ${f.tolov === "toladi" ? "selected" : ""}>To'lagan</option><option value="qarz" ${f.tolov === "qarz" ? "selected" : ""}>Qarzdor</option><option value="reestr" ${f.tolov === "reestr" ? "selected" : ""}>Reestr</option></select>
         </div>
-        <div class="card"><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>FISH</th><th>Fan · guruh</th><th>Holat</th><th>Telefon</th><th>To'lov</th>${d.admin ? `<th class="r">Qarz / avans</th>` : ""}<th class="r">Davomat (${UI.OYLAR[Number(d.joriy.slice(5)) - 1].slice(0, 3)})</th></tr></thead><tbody>
+        <div class="card"><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>FISH</th><th>Fan · guruh</th><th>Holat</th><th>Telefon</th><th>To'lov</th>${d.admin ? `<th class="r">Qarz / avans</th>` : ""}<th class="r">Davomat (${UI.OYLAR[Number(App.oy.slice(5)) - 1].slice(0, 3)})</th></tr></thead><tbody>
         ${tal.map(t => `<tr class="click ${t.ketgan ? "ketgan" : ""}" data-id="${esc(t.id)}"><td class="first"><b>${esc(t.ism)}</b> <span class="faint small">${esc(t.id)}</span></td>
           <td data-l="Guruh">${esc(t.guruh)} · ${esc(t.fan)}</td><td data-l="Holat">${holatPill(t)}</td>
           <td data-l="Telefon">${t.tel ? `<a href="tel:${esc(t.tel)}" onclick="event.stopPropagation()">${esc(t.tel)}</a>` : "—"}</td>
