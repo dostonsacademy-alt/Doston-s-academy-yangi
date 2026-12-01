@@ -10,7 +10,7 @@
     await App.yukla(el, "reestr", { oy: q.oy }, d => {
       const tl = d.talaba;
       let h = `<div class="head-row"><div><h1 class="page">Reestr (davlat) o'quvchilar</h1><p class="sub" style="margin:0">Alohida yuritiladi · davomat jurnaldan olinadi</p></div><div class="sp"></div>
-        <a class="btn pri" href="#/reestrjadval?oy=${d.oy}">${ic("cal")} Davomat jadvali</a>${oySel(d.oylar, d.oy)}</div>`;
+        ${d.admin ? `<button class="btn ok" id="davlatB">${ic("bank")} Davlat to'lovini yozish</button>` : ""}<a class="btn pri" href="#/reestrjadval?oy=${d.oy}">${ic("cal")} Davomat jadvali</a>${oySel(d.oylar, d.oy)}</div>`;
       App.kelajakVaqt(d.kelajakSinx);
       if (d.admin && d.kelajakSinx !== undefined) h += `<p class="small muted" style="margin:-6px 0 12px">${ic("bank")} Kelajak edu oxirgi yangilanishi: <b>${d.kelajakSinx ? UI.vaqtN(d.kelajakSinx) : "hali yo'q"}</b> · <a href="#/kelajak">Kelajak edu</a></p>`;
       if (d.admin) h += `<div class="note blue" style="margin-bottom:16px">${ic("bank")}<div style="flex:1"><b>${oyNomi(d.oy)}: davlat ${d.darsSoni} ta dars uchun to'laydi</b>
@@ -48,6 +48,7 @@
           <p>Davlat puli keyingi oy «Davlat» usulida yoziladi. ${d.kelajak ? "Bu oydan davomat <b>Kelajak edu'dan</b> olinadi: tarif × kelgan ÷ Kelajak edu'dagi umumiy darslar." : "Bu oyda davomat jurnaldagi belgilar bo'yicha."}</p></div></details>`;
       el.innerHTML = h;
       oyBog(el);
+      const db = el.querySelector("#davlatB"); if (db) db.onclick = () => App.davlatTolov();
       const rd = el.querySelector("#rDars");
       if (rd) rd.onclick = () => modal({ sarl: `${oyNomi(d.oy)}: davlat necha dars uchun to'laydi?`, html: `<div class="fld"><label>Darslar soni</label><input class="inp num" id="rdS" inputmode="numeric" value="${d.darsSoni}"></div>
           <p class="small muted" style="margin:12px 0 0">Shu oydagi barcha reestr o'quvchilar puli qayta hisoblanadi: tarif × keldi ÷ shu son.</p>`,
@@ -55,6 +56,50 @@
           const j = await API.soro("reestrDars", { oy: d.oy, soni: qiy(m, "#rdS") });
           API.keshTozala(); toast(`${oyNomi(j.oy)}: ${j.soni} dars · reestr jami ${som(j.summa)}`, "ok"); App.route(); } }] });
     });
+  };
+
+  // ============================================================ DAVLAT TO'LOVI: bitta umumiy summa → har reestr bolaga (tasdiqlashdan oldin o'zgartiriladi)
+  App.davlatTolov = async oy0 => {
+    const oldingi = () => { const [y, m] = App.men.joriy.split("-").map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`; };
+    const m = modal({ cls: "keng", sarl: "Davlat to'lovi (reestr)", html: `<div class="loading"><span class="spin"></span> Yuklanmoqda…</div>`,
+      tugmalar: [{ matn: "Bekor" }, { matn: "Tasdiqlash", cls: "ok", f: async el => {
+        const qat = [...el.querySelectorAll("[data-dk]")].map(i => ({ kod: i.dataset.dk, summa: i.value.replace(/\D/g, "") })).filter(x => Number(x.summa) > 0);
+        const jami = qat.reduce((s, x) => s + Number(x.summa), 0), bank = Number((el.querySelector("#dBank").value || "").replace(/\D/g, "")) || 0;
+        if (!qat.length) throw new Error("Hech kimga summa yozilmagan");
+        if (!(await tasdiq(`<b>${oyNomi(d.oy)}</b> uchun ${qat.length} ta bolaga jami <b>${som(jami)}</b> «Davlat» to'lovi yoziladi.${bank ? `<br>Bankka tushgan: <b>${som(bank)}</b> · farq: <b style="color:${bank - jami ? "var(--red)" : "var(--green)"}">${som(bank - jami)}</b>` : ""}`, "Ha, yozilsin"))) return false;
+        const j = await API.soro("davlatTolov", { oy: d.oy, sana: el.querySelector("#dSana").value, bank: bank || "", izoh: el.querySelector("#dIzoh").value, qatorlar: qat });
+        API.keshTozala(); toast(`Yozildi: ${j.soni} ta bola · ${som(j.jami)}`, "ok"); App.route(); } }] });
+    let d;
+    const yukla = async oy => {
+      d = await API.soro("davlat", { oy });
+      const b = m.el.querySelector(".modal-b");
+      b.innerHTML = `<div class="form" style="margin-bottom:12px">
+          <div class="fld"><label>Qaysi oy uchun</label><select class="inp" id="dOy">${d.oylar.slice().reverse().map(o => `<option value="${o}" ${o === d.oy ? "selected" : ""}>${oyNomi(o)}</option>`).join("")}</select></div>
+          <div class="fld"><label>Bankka tushgan kun</label><input class="inp" type="date" id="dSana" value="${d.bugun}"></div>
+          <div class="fld"><label>Bankka tushgan summa (solishtirish uchun)</label><input class="inp num" id="dBank" inputmode="numeric" placeholder="masalan 9 500 000"></div>
+          <div class="fld"><label>Izoh</label><input class="inp" id="dIzoh" placeholder="ixtiyoriy"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" id="dTold">Qolganini to'ldirish</button><button class="btn sm" id="dToz">Hammasini tozalash</button>
+          <span class="sp" style="flex:1"></span><span class="small muted">Summa — bolaning shu oy uchun qolgan puli (Kelajak edu / davomat bo'yicha). O'zgartirsa bo'ladi.</span></div>
+        <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>Bola</th><th>Guruh</th><th class="r">Asos</th><th class="r">Hisob</th><th class="r">To'langan</th><th class="r">Summa</th></tr></thead><tbody>
+          ${d.qatorlar.map(x => `<tr><td class="first"><b>${esc(x.ism)}</b><br><span class="small faint">${esc(x.fan)} · ${esc(x.kod)}</span></td><td data-l="Guruh">${esc(x.guruh)}</td>
+            <td class="r" data-l="Asos">${x.jami ? `${x.kel} / ${x.jami}` : "—"}</td><td class="r num" data-l="Hisob">${som(x.hisob)}</td><td class="r num" data-l="To'langan">${som(x.tolangan)}</td>
+            <td class="r" data-l="Summa"><input class="inp num" data-dk="${esc(x.kod)}" data-q="${x.qoldi}" value="${x.qoldi || ""}" inputmode="numeric" style="width:130px;text-align:right"></td></tr>`).join("") || `<tr><td colspan="6" class="empty">Bu oyda reestr bola yo'q</td></tr>`}
+        </tbody></table></div>
+        <div id="dJami" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--blue-bg)"></div>
+        ${d.tarix.length ? `<details style="margin-top:12px"><summary class="small" style="cursor:pointer;color:var(--blue)">Oldingi davlat to'lovlari (${d.tarix.length})</summary>
+          ${d.tarix.map(t => `<div class="list-item ${t.bekor ? "soya" : ""}"><div class="tx"><b>${oyNomi(t.oy)} uchun · ${som(t.jami)}</b><span>${sana(t.sana)} · ${t.soni} ta bola${t.bank ? ` · bank: ${som(t.bank)} (farq ${som(t.bank - t.jami)})` : ""}${t.izoh ? " · " + esc(t.izoh) : ""}${t.bekor ? " · bekor qilingan" : ""}</span></div>
+            ${t.bekor ? "" : `<button class="btn sm danger" data-dbek="${t.id}" title="Bekor qilish">✕</button>`}</div>`).join("")}</details>` : ""}`;
+      const jamiYoz = () => { const j = [...b.querySelectorAll("[data-dk]")].reduce((s, i) => s + (Number(i.value.replace(/\D/g, "")) || 0), 0), bank = Number((b.querySelector("#dBank").value || "").replace(/\D/g, "")) || 0;
+        b.querySelector("#dJami").innerHTML = `<div><b>Jami: ${som(j)}</b> · ${[...b.querySelectorAll("[data-dk]")].filter(i => Number(i.value.replace(/\D/g, "")) > 0).length} ta bola${bank ? ` · bankka tushgan: <b>${som(bank)}</b> · farq: <b style="color:${bank - j ? "var(--red)" : "var(--green)"}">${som(bank - j)}</b>` : " · bank summasini yozsangiz farqi ko'rinadi"}</div>`; };
+      b.querySelectorAll("[data-dk], #dBank").forEach(i => i.oninput = jamiYoz); jamiYoz();
+      b.querySelector("#dTold").onclick = () => { b.querySelectorAll("[data-dk]").forEach(i => { i.value = i.dataset.q > 0 ? i.dataset.q : ""; }); jamiYoz(); };
+      b.querySelector("#dToz").onclick = () => { b.querySelectorAll("[data-dk]").forEach(i => { i.value = ""; }); jamiYoz(); };
+      b.querySelector("#dOy").onchange = e => yukla(e.target.value);
+      b.querySelectorAll("[data-dbek]").forEach(x => x.onclick = async () => {
+        const sabab = prompt("Nega bekor qilinadi? (shu partiyaning hamma to'lovlari bekor bo'ladi)"); if (!sabab) return;
+        try { await API.soro("davlatBekor", { id: Number(x.dataset.dbek), sabab }); API.keshTozala(); toast("Bekor qilindi", "ok"); yukla(d.oy); } catch (e) { toast(e.message, "err"); } });
+    };
+    try { await yukla(oy0 || oldingi()); } catch (e) { m.el.querySelector(".modal-b").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
   };
 
   // ============================================================ REESTR DAVOMAT JADVALI (Excel kabi)
@@ -412,7 +457,7 @@
     await App.yukla(el, "sozlamalar", {}, d => {
       const s = d.soz;
       const f = (k, l, iz, tur) => `<div class="fld"><label>${l}</label><input class="inp" data-k="${k}" value="${esc(s[k])}" ${tur ? `inputmode="${tur}"` : ""}><span class="small faint">${iz}</span></div>`;
-      el.innerHTML = `<h1 class="page">Sozlamalar</h1><p class="sub">Supabase bazasidagi sozlamalar</p>
+      el.innerHTML = `<h1 class="page">Sozlamalar</h1><p class="sub">Supabase bazasidagi sozlamalar · <a href="#/amallar">Amallar jurnali</a> (kim nimani o'zgartirgani — hisobot uchun)</p>
         <div class="grid g2"><div class="card"><div class="card-h"><h3>Xavfsizlik va darslar</h3></div><div class="card-b"><div class="form">
           ${f("SAYT_PIN_DAQIQA", "PIN so'rash muddati (daqiqa)", "Har shuncha daqiqada PIN so'raladi (5–1440)", "numeric")}
           ${f("DARS_OCHILISH_SOATI", "Dars ochilish vaqti", "Dars kuni shu soatdan belgilash mumkin (07:00)")}</div></div></div>
