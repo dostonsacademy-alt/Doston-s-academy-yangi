@@ -6,7 +6,7 @@
   const jurnalH = (fan, guruh) => `#/jurnal/${encodeURIComponent(fan)}/${encodeURIComponent(guruh)}`;
   const salom = () => { const s = new Date().getHours(); return s < 5 ? "Xayrli tun" : s < 12 ? "Xayrli tong" : s < 18 ? "Xayrli kun" : "Xayrli kech"; };
   const bugunMatn = () => { const d = new Date(); return `${d.getDate()}-${UI.OYLAR[d.getMonth()].toLowerCase()}, ${KUN[d.getDay()].toLowerCase()}`; };
-  const DIQ = { davomat: ["cal", "amber"], xato: ["alert", "red"], guruh: ["teacher", "amber"], narx: ["wallet", "red"], tarix: ["log", "amber"], tolov: ["wallet", "red"], oqt: ["teacher", "amber"], takror: ["users", "blue"], oy: ["lock", "red"] };
+  const DIQ = { davomat: ["cal", "amber"], xato: ["alert", "red"], guruh: ["teacher", "amber"], narx: ["wallet", "red"], tarix: ["log", "amber"], tolov: ["wallet", "red"], oqt: ["teacher", "amber"], takror: ["users", "blue"], oy: ["lock", "red"], jshshir: ["bank", "amber"] };
 
   function diqqatHTML(d) {
     if (!d.length) return `<div class="list-item">${`<span class="ic green">${ic("check")}</span>`}<div class="tx"><b>Hammasi joyida</b><span>Hozircha e'tibor talab qiladigan narsa yo'q</span></div></div>`;
@@ -338,6 +338,7 @@
         <div class="fld"><label>Oylik narx (so'm)</label><input class="inp" id="on" value="${t.narx0 ? t.narx0 : ""}" inputmode="numeric" placeholder="200000" ${t.reestr ? "disabled" : ""}><span class="small faint">${yangi ? "Bir marta yoziladi, keyingi o'zgarishlar «Moliya» bo'limida" : "Faqat boshlang'ich narx. Oy bo'yicha narx — «Moliya» tugmasi"}</span></div>
         <div class="fld"><label>Qo'shilgan sana</label><input class="inp" type="date" id="oq" value="${esc(t.qosh || UI.bugunK())}"></div>
         <div class="fld" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="or" ${t.reestr ? "checked" : ""}> Reestr (davlat o'qitadi)</label></div>
+        <div class="fld" id="ojW"><label>JSHSHIR (14 ta raqam)</label><input class="inp num" id="oj" inputmode="numeric" maxlength="20" value="${esc(t.jshshir || "")}" placeholder="12345678901234"><span class="small faint">Kelajak edu davomati shu orqali topiladi (ism mos kelmasa ham)</span></div>
         ${yangi ? "" : `<div class="fld"><label>Holat</label><select class="inp" id="oh"><option ${!t.ketgan ? "selected" : ""}>Faol</option><option ${t.ketgan ? "selected" : ""}>Ketgan</option></select></div>
         <div class="fld" id="okW"><label>Ketgan sana (oxirgi kuni)</label><input class="inp" type="date" id="ok" value="${esc(t.ketganSana || UI.bugunK())}"></div>
         <div class="fld" id="osW"><label>Guruhga o'tgan sana</label><input class="inp" type="date" id="os" value="${UI.bugunK()}"><span class="small faint">Faqat guruh o'zgarsa kerak</span></div>`}
@@ -345,7 +346,7 @@
       ${yangi ? "" : `<p class="small muted" style="margin:14px 0 0">O'quvchi o'chirilmaydi: «Ketgan» qilinsa ro'yxat oxiriga tushadi, ketgan oyi uchun pul 0, qolgan qarzi zararga yoziladi.</p>`}`,
       tugmalar: [{ matn: "Bekor" }, { matn: yangi ? "Qo'shish" : "Saqlash", cls: "pri", f: async el => {
         const p = { fan: yangi ? qiy(el, "#of") : t.fan, id: yangi ? undefined : t.id, fish: qiy(el, "#oi"), guruh: qiy(el, "#og"), tel: qiy(el, "#ot"),
-          narx: qiy(el, "#on") === "" ? "" : Math.round(Number(qiy(el, "#on").replace(/\s/g, ""))), reestr: qiy(el, "#or"), qosh: qiy(el, "#oq") };
+          narx: qiy(el, "#on") === "" ? "" : Math.round(Number(qiy(el, "#on").replace(/\s/g, ""))), reestr: qiy(el, "#or"), qosh: qiy(el, "#oq"), jshshir: qiy(el, "#oj") };
         if (!yangi) { p.holat = qiy(el, "#oh"); p.ketgan = qiy(el, "#ok"); if (p.guruh !== t.guruh) p.otishSana = qiy(el, "#os"); }
         let r;
         try { r = await API.soro("oquvchiSaqla", p); }
@@ -361,7 +362,8 @@
     });
     const el = m.el, fs = el.querySelector("#of"), rr = el.querySelector("#or"), oh = el.querySelector("#oh"), og = el.querySelector("#og");
     fs.onchange = () => { t.guruh = ""; og.innerHTML = `<option value="">— tanlang —</option>` + gOpt(fs.value); };
-    rr.onchange = () => { el.querySelector("#on").disabled = rr.checked; };
+    const jw = () => { el.querySelector("#ojW").style.display = rr.checked ? "" : "none"; };
+    rr.onchange = () => { el.querySelector("#on").disabled = rr.checked; jw(); }; jw();
     const kor = () => { if (!oh) return; el.querySelector("#okW").style.display = oh.value === "Ketgan" ? "" : "none"; el.querySelector("#osW").style.display = og.value !== t.guruh && og.value ? "" : "none"; };
     if (oh) { oh.onchange = kor; og.addEventListener("change", kor); kor(); }
   }
@@ -376,6 +378,7 @@
       const norm = s => String(s || "").toLowerCase().replace(/[ʻʼ'`‘’]/g, "");
       const tal = d.tal.filter(t => {
         if (f.maxsus === "narxsiz") return !t.ketgan && !t.reestr && !(Number((t.narx || {})[d.joriy]) > 0) && !(t.narx0 > 0);
+        if (f.maxsus === "jshshirsiz") return !t.ketgan && t.reestr && !t.jshshir;
         if (f.maxsus === "tarix") return !t.ketgan && (t.tarix || []).some(e => !e[1]);
         if (f.s && !norm(t.ism + " " + t.id + " " + t.tel).includes(norm(f.s))) return false;
         if (f.fan && t.fan !== f.fan) return false;
@@ -390,7 +393,7 @@
       const davK = t => { const v = (t.dav || {})[App.oy]; return typeof v === "number" ? Math.round(v * 100) + "%" : "—"; };
       el.innerHTML = `<div class="head-row"><div><h1 class="page">${d.admin ? "O'quvchilar" : "O'quvchilarim"}</h1><p class="sub" style="margin:0">Faol: ${faolS} · Ketgan: ${d.tal.length - faolS}</p></div><div class="sp"></div>
         ${d.admin ? `<button class="btn pri" id="oYangi">${ic("plus")} O'quvchi qo'shish</button>` : ""}</div>
-        ${f.maxsus ? `<div class="note blue" style="margin-bottom:14px"><div style="flex:1"><b>${f.maxsus === "narxsiz" ? "Oylik narxi yozilmagan o'quvchilar" : "Guruh tarixida bo'sh guruh bor"}</b><p>${f.maxsus === "narxsiz" ? "O'quvchini oching → «Moliya» tugmasi orqali narx yozing" : "O'quvchini oching → «Tahrirlash» → «Saqlash» — tarix tuzatiladi"}</p></div><a href="#/oquvchilar" class="btn sm">Filtrni olib tashlash</a></div>` : ""}
+        ${f.maxsus ? `<div class="note blue" style="margin-bottom:14px"><div style="flex:1"><b>${f.maxsus === "narxsiz" ? "Oylik narxi yozilmagan o'quvchilar" : f.maxsus === "jshshirsiz" ? "JSHSHIR yozilmagan reestr o'quvchilar" : "Guruh tarixida bo'sh guruh bor"}</b><p>${f.maxsus === "narxsiz" ? "O'quvchini oching → «Moliya» tugmasi orqali narx yozing" : f.maxsus === "jshshirsiz" ? "O'quvchini oching → «Tahrirlash» → JSHSHIR (14 raqam) → «Saqlash». Kelajak edu davomati shu orqali topiladi" : "O'quvchini oching → «Tahrirlash» → «Saqlash» — tarix tuzatiladi"}</p></div><a href="#/oquvchilar" class="btn sm">Filtrni olib tashlash</a></div>` : ""}
         <div class="filters"><input class="inp grow" id="fs" placeholder="Ism, ID yoki telefon…" value="${esc(f.s)}">
           <select class="inp" id="ff"><option value="">Barcha fanlar</option>${d.fanlar.map(x => `<option ${x.fan === f.fan ? "selected" : ""}>${esc(x.fan)}</option>`).join("")}</select>
           <select class="inp" id="fg"><option value="">Barcha guruhlar</option>${d.guruhlar.filter(g => !f.fan || g.fan === f.fan).map(g => `<option value="${esc(g.fan + "|" + g.guruh)}" ${g.fan + "|" + g.guruh === f.g ? "selected" : ""}>${esc(g.guruh)} · ${esc(g.fan)}</option>`).join("")}</select>
@@ -429,7 +432,7 @@
         <div class="grid g2"><div class="card"><div class="card-h"><h3>Ma'lumot</h3></div><div class="card-b">
           <table class="tbl"><tbody>
           <tr><td class="muted">ID</td><td>${esc(t.id)}</td></tr><tr><td class="muted">Ota-ona telefoni</td><td>${t.tel ? `<a href="tel:${esc(t.tel)}">${ic("phone")} ${esc(t.tel)}</a>` : "—"}</td></tr>
-          <tr><td class="muted">Qo'shilgan</td><td>${sana(t.qosh)}</td></tr>${t.ketgan ? `<tr><td class="muted">Ketgan</td><td>${sana(t.ketganSana)}</td></tr>` : ""}
+          <tr><td class="muted">Qo'shilgan</td><td>${sana(t.qosh)}</td></tr>${A && t.reestr ? `<tr><td class="muted">JSHSHIR</td><td>${t.jshshir ? esc(t.jshshir) : '<span style="color:var(--red)">yozilmagan</span>'}</td></tr>` : ""}${t.ketgan ? `<tr><td class="muted">Ketgan</td><td>${sana(t.ketganSana)}</td></tr>` : ""}
           ${A ? `<tr><td class="muted">Boshlang'ich narx</td><td>${t.reestr ? "Reestr — davomatga qarab" : som(t.narx0)}</td></tr><tr><td class="muted">Chegirma</td><td>${t.cheg === "" ? "—" : t.cheg + "%"}</td></tr>` : ""}
           </tbody></table>
           ${(t.tarix || []).length ? `<div class="small muted" style="margin:14px 0 6px">Guruh tarixi</div>${t.tarix.map(e => `<div style="display:flex;gap:10px;padding:5px 0"><span class="pill ${e[2] === "Faol" ? "green" : "gray"}">${sana(e[0])}</span><span>${esc(e[1] || "(guruhsiz)")} — ${esc(e[2])}</span></div>`).join("")}` : ""}

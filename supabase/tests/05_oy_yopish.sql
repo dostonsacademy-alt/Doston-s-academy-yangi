@@ -95,4 +95,13 @@ select case when pg_temp.oy('I-S', '2026-12-01') = 330000 and pg_temp.oy('I-R', 
 -- 8) Kech to'lov ulushi qaysi oy uchun bo'lsa o'sha oyga: Kamron 31.12 da noyabr uchun to'ladi → ulush noyabrda
 select case when t.ulush_oyi = '2026-11-01' and t.ulush = 65000 then 'PASS' else 'FAIL' end || '  kech to''lov ulushi noyabrga: ' || t.ulush_oyi || ' / ' || t.ulush
   from public.tolov_taqsimot t join public.yozilishlar y on y.id = t.yozilish_id where y.kod = 'I-K' and t.oy = '2026-11-01';
+-- 9) JSHSHIR: reestr o'quvchida majburiy, 14 raqam, boshqa o'quvchida takrorlanmaydi
+do $$ declare o int := (select oquvchi_id from public.yozilishlar where kod = 'I-R'); o2 int := (select oquvchi_id from public.yozilishlar where kod = 'I-S'); begin
+  begin perform public.jshshir_yoz(o, null, true); raise notice 'FAIL  JSHSHIRsiz reestr o''tdi'; exception when others then raise notice 'PASS  JSHSHIRsiz reestr: %', left(sqlerrm, 45); end;
+  begin perform public.jshshir_yoz(o, '123', true); raise notice 'FAIL  qisqa JSHSHIR o''tdi'; exception when others then raise notice 'PASS  qisqa JSHSHIR rad etildi'; end;
+  perform public.jshshir_yoz(o, '1234 5678 9012 34', true);
+  begin perform public.jshshir_yoz(o2, '12345678901234', true); raise notice 'FAIL  takror JSHSHIR o''tdi'; exception when others then raise notice 'PASS  takror JSHSHIR rad etildi'; end;
+  perform public.jshshir_yoz(o, null, true);   -- bor bo'lsa — qayta so'ralmaydi
+  raise notice '%', case when (select jshshir from public.reestr_malumot where oquvchi_id = o) = '12345678901234' then 'PASS  JSHSHIR saqlandi' else 'FAIL  JSHSHIR saqlanmadi' end;
+end $$;
 rollback;
