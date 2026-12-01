@@ -7,6 +7,16 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
 * Tuzatildi (01.12): to'g'ri nom bilan qayta qo'yildi. Tekshirildi: getMe ok, menyu tugmasi → sayt → `mini/`, imzo tekshiruvi ishlaydi.
 * ⚪ Hozirgi bot vaqtinchalik (`@asasdassddasd_bot`). Doimiy bot ochilsa — faqat Vault'dagi tokenni almashtirish kifoya.
 
+## 🔴 0. Ketib, qaytib kelgan o'quvchilar — noyabr hisobi 0 (Afruza va yana 5 kishi)
+* Sabab: guruh tarixida «ketdi» yozuvi bor, keyin o'sha/boshqa guruhga qaytgan. `hisobla()` «ketgan oyi — 0» qoidasini
+  oxirgi «ketdi» bo'yicha qo'llaydi — qaytib kelganini hisobga olmaydi.
+* Ta'sir (noyabr hozir 0): I-1058 Karimboyeva Afruza (7-guruh, 01–03.11 ketdi → 03.11 qaytdi, to'lagan 200 000 dekabrga o'tib ketgan,
+  o'qituvchi noyabr ulushida yo'q); I-1076 Bekchonova Ziyoda; M-1016 Saidov Rejabboy; I-1051 Mamatsopyev Kamron;
+  I-1035, I-1116 (narxi yo'q).
+* Tuzatish: «ketgan oyi — 0» faqat **qaytib kelmagan** bo'lsa; qaytgan bo'lsa — darslar soniga mutanosib.
+  Kutilgan noyabr: Afruza 200 000 (to'langan), Ziyoda ~230 000, Kamron ~130 000, Rejabboy ~130 000.
+* Noyabr yopilgan — qayta ochish kerak (4-band bilan birga).
+
 ## 🔴 2. Bot — faqat ota-onalar uchun (yangi qaror, 01.12)
 * Qaror: admin, o'qituvchi, kassir **hamma ishni saytda** qiladi. Botda xodim bo'limi kerak emas.
 * Qilish kerak:
@@ -14,11 +24,13 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
     `mini_sorovlar` / `mini_sorov_hal` (botdan tasdiqlash), ota-ona/xodim almashtirgichi.
   * Botda xodim raqami yuborilsa — «Xodimlar saytdan foydalanadi: <havola>» degan xabar.
   * Ota-ona so'rovlarini tasdiqlash — faqat saytda (Bildirishnomalar / So'rovlar).
-  * Xodimlarga keladigan **xabarlar** (kunlik xulosa, oylik berildi va h.k.) qolsinmi — alohida hal qilinadi
-    (xabar olish uchun bot faqat telegram_id ni bilishi yetarli, Mini App shart emas).
+  * **Qaror (01.12)**: xodim botda ro'yxatdan o'tsa (raqam bilan) — unga **barcha bildirishnomalar** keladi
+    (kunlik xulosa, kelmaganlar, oylik berildi, to'lovlar...). Keyin — hisobotlar va boshqalar.
   * Baza: tegishli `mini_*` funksiyalarini yopish, sinovlarni (`tests/04_mini.py`) yangilash.
 
 ## 🔴 3. Saytni ilova qilib o'rnatish (kompyuter va telefon) — PWA
+* **Qaror (01.12)**: rentbooks kabi — brauzerdan «O'rnatish», alohida oynada ochiladi. Keyin o'z domeni olinadi —
+  hamma narsa (sayt, Mini App, bot havolalari) domenga ko'chiriladi.
 * Hozir: `manifest.webmanifest` bor, lekin **service worker yo'q**, ikonka faqat SVG → Chrome/Edge «O'rnatish» tugmasini
   ishonchli ko'rsatmaydi, internet uzilsa oq sahifa.
 * Qilish kerak:
@@ -33,12 +45,13 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
 * `kunlik_ish()` (har kuni 00:05 Toshkent) o'tgan oyni **1-sana kechasi** yopadi. Noyabr 01.12 00:05 da yopildi,
   o'qituvchilar 00:35 gacha davomat belgilagan. Yopilgan oyda reestr davomati o'zgarsa ham puli qayta hisoblanmaydi.
 * Murodbek guruhida noyabrning 12 darsidan **8 tasida birorta belgi yo'q** — noyabr yopilib bo'lgan.
-* Tavsiya: avtomatik yopishni oyning N-sanasiga surish (sozlama, masalan 5) yoki faqat qo'lda yopish;
-  yopilgan oyga kech kiritilgan reestr davomati haqida ogohlantirish. Noyabrni (superadmin) qayta ochish kerakmi — hal qilish.
+* **Qaror (01.12)**: avtomatik yopish yo'q — **admin tasdiqlaydi**. Yangi oy boshlanganda «Diqqat talab qiladi»ga bildirish:
+  «Noyabr hali yopilmagan» + oy yopish nima ekanligi tushuntirishi; yopishdan oldin ogohlantirish
+  («yopilgandan keyin summa, davomat va to'lov taqsimoti o'zgarmaydi»). Yopilgan oy — ogohlantirish belgisi bilan.
 
 ## 🔴 5. Zaxira (backup) yo'q
 * Ma'lumot allaqachon jonli kiritilmoqda (davomat, to'lovlar), bepul rejada Supabase zaxira bermaydi.
-* Tavsiya: har kecha avtomatik eksport (GitHub Actions → yopiq repo yoki Google Drive), 30 kun saqlash.
+* **Qaror (01.12)**: **haftasiga bir marta** to'liq zaxira → fayl adminning Telegram botiga yuboriladi.
 
 ## 🟡 6. Ma'lumotlar
 * 4 ta faol o'quvchida narx yo'q: M-1040, I-1122, I-1116, I-1035 (oldin 7 ta edi).
