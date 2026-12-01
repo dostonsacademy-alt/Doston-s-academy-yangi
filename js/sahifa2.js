@@ -581,13 +581,19 @@
       const tanlov = r => { const v = r.variant || []; if (!v.length || (v.length === 1 && r.kod)) return "";
         return `<select class="inp" data-bir="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:4px;min-width:0;max-width:100%;height:32px;font-size:12px">
           <option value="">${r.kod && !r.qolda ? "avtomatik (dars kunlari bo'yicha)" : "— fanni tanlang —"}</option>${v.map(x => `<option value="${esc(x.kod)}" ${r.qolda && x.kod === r.kod ? "selected" : ""}>${esc(x.fan)} · ${esc(x.guruh || "")} · ${esc(x.kod)}</option>`).join("")}</select>`; };
+      const ketma = (k, km, u) => "✓".repeat(k) + "✕".repeat(km) + "○".repeat(Math.max(u - k - km, 0));
       const qator = r => {
-        const ketma = "✓".repeat(r.keldi) + "✕".repeat(r.kelmadi) + "○".repeat(Math.max(r.umumiy - r.keldi - r.kelmadi, 0));
+        // Kelajak edu'dagi har fan (to'garak) alohida — o'z kelgan / umumiy soni bilan; pastida — hisobga olinadigani (bir kun bir marta)
+        const tg = {};
+        r.asl.forEach(a => { const t = tg[a.togarak] || (tg[a.togarak] = { keldi: 0, kelmadi: 0, umumiy: 0 }); t.keldi += a.keldi; t.kelmadi += a.kelmadi; t.umumiy = Math.max(t.umumiy, a.umumiy); });
+        const tgQ = Object.keys(tg).map(n => { const t = tg[n], k = Math.min(t.keldi, t.umumiy), km = Math.min(t.kelmadi, t.umumiy - k);
+          return `<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:3px"><span class="small" style="min-width:0;flex:0 1 auto">${esc(n)}</span>
+            <span class="num" style="letter-spacing:1px;font-size:11px;color:var(--muted);word-break:break-all">${ketma(k, km, t.umumiy)}</span><b class="small">${k} / ${t.umumiy}</b></div>`; }).join("");
         const pill = r.holat === "ok" ? "" : r.holat === "jshshir" ? `<span class="pill red">Bizda topilmadi</span><br>
           <button class="btn sm pri" data-ulash="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:6px">${ic("users")} Biriktirish</button>`
           : `<span class="pill amber">Bizda ${esc(kunM(r.kunlar))} kunlari fan yo'q</span><br><span class="small faint">Fanni tanlang yoki o'quvchini shu kunlardagi guruhga qo'shing</span>`;
-        return `<tr><td class="first"><b>${esc(r.fish)}</b><br><span class="pill blue" style="font-size:11px;padding:1px 7px">${esc(kunM(r.kunlar))}</span> <span class="small faint">${[...new Set(r.asl.map(a => a.togarak))].map(esc).join(" + ")}</span></td>
-          <td data-l="Kelajak edu"><span class="num" style="letter-spacing:1px;font-size:12px;color:var(--muted);word-break:break-all;white-space:normal" title="✓ keldi · ✕ kelmadi · ○ hali o'tilmagan">${ketma || "—"}</span><br><b>${r.keldi}</b> / ${r.umumiy}${r.asl.length > 1 ? ` <span class="small faint">(${r.asl.map(a => a.keldi + "/" + a.umumiy).join(" + ")})</span>` : ""}</td>
+        return `<tr><td class="first"><b>${esc(r.fish)}</b><br><span class="pill blue" style="font-size:11px;padding:1px 7px">${esc(kunM(r.kunlar))}</span></td>
+          <td data-l="Kelajak edu">${tgQ}${Object.keys(tg).length > 1 ? `<div class="small" style="border-top:1px solid var(--line2);padding-top:3px;margin-top:2px">Hisobga (bir kun bir marta): <b>${r.keldi} / ${r.umumiy}</b></div>` : ""}</td>
           <td data-l="Bizda">${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}">${esc(r.ism)}</a><br><span class="small faint">${esc(r.fan || "")} · ${esc(r.guruh || "")} · ${esc(r.kod)}${r.qolda ? " · qo'lda" : ""}</span>` : pill}${tanlov(r)}</td>
           <td class="r" data-l="Sayt davomati">${r.saytJami ? `${r.saytKel} / ${r.saytJami}` : "—"}</td>
           <td class="r num" data-l="Bizdagi summa">${r.summa == null ? "—" : som(r.summa)}</td>
@@ -604,7 +610,7 @@
             <div class="d">JSHSHIR topilmadi: <b>${qat.filter(r => r.holat === "jshshir").length}</b> · fanini tanlash kerak: <b>${qat.filter(r => r.holat === "fan").length}</b></div></div>
           <div class="card kpi ${d.yoqlar.length ? "red" : ""}"><div class="v num">${d.yoqlar.length}<small>ta</small></div><div class="l">Bizda reestr, Kelajak edu'da topilmadi</div><div class="d">JSHSHIR yozilmaganlar: <b>${d.yoqlar.filter(x => !x.jshshir).length}</b></div></div></div>
         <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Solishtirish · ${oyNomi(d.oy)}</h3><p>Bir bola + bir xil dars kunlari = bitta fan, bitta qator (to'garaklari birlashgan, bir kun bir marta sanaladi). Ikki xil kunlarda davomat bo'lsa — bola ikki fanda: har biri uchun fanni tanlang. Ketma-ket: ✓ keldi, ✕ kelmadi, ○ hali o'tilmagan. Tanlov keyingi oylarda ham saqlanadi.</p></div>
-          <div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Kelajak edu</th><th>Davomat</th><th>Bizda</th><th class="r">Sayt davomati</th><th class="r">Bizdagi summa</th><th class="r">Kelajak bo'yicha</th></tr></thead><tbody>
+          <div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Kelajak edu</th><th>Davomat (Kelajak edu'dagi har fan alohida)</th><th>Bizda</th><th class="r">Sayt davomati</th><th class="r">Bizdagi summa</th><th class="r">Kelajak bo'yicha</th></tr></thead><tbody>
             ${qat.map(qator).join("") || `<tr><td colspan="6" class="empty">Bu oy uchun Kelajak edu ma'lumoti hali kelmagan</td></tr>`}</tbody></table></div></div>
         ${d.yoqlar.length ? `<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Bizda reestr, Kelajak edu'da topilmadi</h3><p>JSHSHIR yozilmagan yoki noto'g'ri bo'lishi mumkin</p></div>
           ${d.yoqlar.map(x => `<a class="list-item" href="#/oquvchi/${encodeURIComponent(x.kod)}"><span class="ic ${x.jshshir ? "amber" : "red"}">${ic("grad")}</span><div class="tx"><b>${esc(x.ism)}</b><span>${esc(x.guruh)} · ${esc(x.fan)} · ${x.jshshir ? "JSHSHIR bor, Kelajak edu'da yo'q" : "JSHSHIR yozilmagan"}</span></div><span class="chev">${ic("chev")}</span></a>`).join("")}</div>` : ""}
