@@ -120,3 +120,16 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
 * **Aniqlandi:** Kelajak edu'da «Ingliz tili» yo'q — ingliz tili o'quvchilari boshqa fan/to'garak nomi bilan yozilgan
   (masalan «Rus tili kursi»). To'garak ↔ bizdagi fan/guruh moslash jadvali kerak — keyin hal qilinadi.
 * Kelajak edu ichki so'rovi: **GetAllStudentAttendances** (XHR) — davomat ro'yxati shundan keladi. URL, parametrlar va javob tuzilmasi kutilmoqda.
+
+### Kelajak edu API (01.12, DevTools orqali ko'rildi)
+* `POST https://kelajak.uzedu.uz/api/Attendance/GetAllStudentAttendances`
+  so'rov: `{"pageIndex":0,"pageSize":10,"filter":[{"key":"month","value":"12"},{"key":"year","value":"2026"}]}`
+  javob: `{pageIndex, pageSize, total, filteredTotal, pageTotal, items:[...]}`
+* `items[]` maydonlari: `id`, `fullName`, **`pinfl`** (JSHSHIR), `metricSN` (hujjat), `age`, `birthDate`, `institutionId`, `institutionName`, `inn`,
+  `regionId/Name`, `districtId/Name`, `studentGroupId`, **`extraActivityId`** / **`extraActivityName`** (to'garak), `spStudyFieldId/Name`,
+  `spExtraActivityTypeId/Name`, **`dayAttendanceDTOs`**: `[{attendanceStatus, markedAt}]` — oyning har kuni.
+* `attendanceStatus` (taxmin, tasdiqlash kerak): 2 — keldi, 3 — dars bor (hali o'tilmagan), 4 — dars yo'q, 1 — kelmadi (?).
+  Tekshiruv: Se/Pay/Sha guruhida dekabr — 14 dars = Kelajak edu'dagi «umumiy darslar 14».
+* Kirish: Request headers'da Authorization ko'rinmadi, javobda `Access-Control-Allow-Credentials: true` — sessiya **cookie** orqali bo'lishi mumkin.
+* Reja (tavsiya): **kengaytma brauzerning o'zida sinxronlaydi** — kelajak sahifasi ochiq bo'lsa, shu sessiya bilan davomatni olib,
+  bizning Supabase'ga yuboradi. Token / cookie brauzerdan chiqmaydi; chet el serveri Kelajak edu'ga ulanishi shart emas.
