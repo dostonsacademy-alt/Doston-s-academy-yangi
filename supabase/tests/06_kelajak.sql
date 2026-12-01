@@ -76,4 +76,13 @@ select case when (select umumiy from public.kelajak_son('[{"s":0},{"s":1},{"s":2
 -- shaxs bo'yicha turli kunlar: 1-qator kun1 keldi, kun2 kelmadi; 2-qator kun3 keldi → keldi 2, kelmadi 1
 select case when keldi = 2 and kelmadi = 1 then 'PASS' else 'FAIL' end || '  shaxs (JSHSHIR) bo''yicha turli kunlar: keldi ' || keldi || ', kelmadi ' || kelmadi
   from public.kelajak_pinfl('2026-12-01') where pinfl = '11111111111111';
+-- Birlashtirish: bitta bola ikki marta (Qodirova Malika M-S + yangi yozuv I-Q ingliz tilida) → bitta shaxs, ikkala fan saqlanadi
+insert into public.oquvchilar (id, fish, ota_ona_tel) values (703, 'Qodirova Malikabonu', '998901112233');
+insert into public.yozilishlar (id, oquvchi_id, fan_id, kod, qoshilgan, reestr) values (804, 703, 2, 'I-Q', '2026-12-01', true);
+insert into public.reestr_malumot (oquvchi_id, jshshir) values (703, '22222222222222');
+select public.oquvchi_birlashtir(703, 702) \g /dev/null
+select case when (select count(*) from public.yozilishlar where oquvchi_id = 703) = 2 and (select ochirilgan_vaqt is not null from public.oquvchilar where id = 702)
+            then 'PASS' else 'FAIL' end || '  birlashtirish: ikkala fan bitta bolada, ikkinchi yozuv o''chirilgan deb belgilandi';
+do $$ begin perform public.oquvchi_birlashtir(703, 701); raise notice 'FAIL  bir fanda ikkalasi faol — birlashdi';
+exception when others then raise notice 'PASS  bir fanda ikkalasi faol bo''lsa birlashtirilmaydi'; end $$;
 rollback;

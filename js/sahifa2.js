@@ -638,9 +638,17 @@
         box.onclick = async e => { const a = e.target.closest("[data-kod]"); if (!a) return; e.preventDefault();
           const n = ro.find(x => x.kod === a.dataset.kod);
           if (!(await tasdiq(`<b>${esc(r.fish)}</b> (Kelajak edu) → <b>${esc(n.ism)}</b>, ${esc(n.fan)} (${esc(n.kod)}). Biriktirilsinmi?`, "Ha, biriktirish"))) return;
-          const yubor = majbur => API.soro("kelajakUlash", { pinfl: r.pinfl, kod: n.kod, majbur });
-          try { await yubor(false); }
-          catch (x) { if (x.kod !== "JSHSHIR_BOR") return toast(x.message, "err"); if (!(await tasdiq(esc(x.message), "Ha, almashtirish"))) return; try { await yubor(true); } catch (y) { return toast(y.message, "err"); } }
+          const qo = { pinfl: r.pinfl, kod: n.kod };
+          for (let i = 0; i < 3; i++) {   // kerak bo'lsa so'raydi: JSHSHIR almashtirish / bitta bolani birlashtirish
+            try { await API.soro("kelajakUlash", qo); break; }
+            catch (x) {
+              if (x.kod === "JSHSHIR_BOR" && !qo.majbur) { if (!(await tasdiq(esc(x.message), "Ha, almashtirish"))) return; qo.majbur = true; continue; }
+              if (x.kod === "BIRLASHTIR" && !qo.birlashtir) {
+                if (!(await tasdiq(`${esc(x.message)}<p class="small muted" style="margin:10px 0 0">Bitta bola bazada ikki marta yozilgan bo'lsa (masalan matematikada bir ism, ingliz tilida boshqacha ism bilan) — bitta yozuvga birlashtiriladi. Ikkala fan, to'lovlar, davomat va guruhlar saqlanadi; hech narsa o'chirilmaydi.</p>`, "Ha, bitta bola — birlashtirish"))) return;
+                qo.birlashtir = true; continue; }
+              return toast(x.message, "err");
+            }
+          }
           m.yop(); API.keshTozala(); toast("Biriktirildi — summalar qayta hisoblandi", "ok"); App.route(); };
       });
       el.querySelectorAll("[data-bir]").forEach(s => s.onchange = async () => {
