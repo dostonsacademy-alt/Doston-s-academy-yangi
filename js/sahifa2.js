@@ -561,58 +561,54 @@
       const t = q.oy && el.querySelector("#oy-" + q.oy); if (t) t.scrollIntoView({ block: "start" });
     });
   };
-  // ============================================================ KELAJAK EDU (admin): kalit, solishtirish (bir o'quvchi + bir fan — bitta qator)
+  // ============================================================ KELAJAK EDU (admin): bola bo'yicha — Kelajak'dagi har fan (to'garak) → bizdagi fan
   S.kelajak = async (el, arg, q) => {
     await App.yukla(el, "kelajak", {}, d => {
       const vN = v => v ? UI.vaqtN(v) : "—";
       App.kelajakVaqt(d.sinx ? d.sinx.vaqt : null);
-      // bir o'quvchi + bizdagi bir fan (kod) — bitta qator: kelganlar qo'shiladi, umumiy — eng kattasi (undan oshmaydi)
-      const qat = [], bor = {};
-      d.qatorlar.forEach(r => {
-        const k = r.pinfl + "|" + (r.kunlar || "");   // bitta bola + bitta dars kunlari to'plami = bitta fan (to'garaklari birlashadi)
-        if (bor[k]) { const b = bor[k]; b.asl.push(r); b.keldi += r.keldi; b.kelmadi += r.kelmadi; b.umumiy = Math.max(b.umumiy, r.umumiy); return; }
-        bor[k] = Object.assign({}, r, { asl: [r] }); qat.push(bor[k]);
-      });
-      // birlashgan qator: bazadan — kelgan kunlar bir martadan sanalgan (Kelajak edu bir kunni ikki to'garakda yozadi)
-      qat.forEach(b => { if (b.kg) { b.keldi = b.kg.keldi; b.kelmadi = b.kg.kelmadi; b.umumiy = b.kg.umumiy; } else if (b.yoz) { b.keldi = b.yoz.keldi; b.kelmadi = b.yoz.kelmadi; b.umumiy = b.yoz.umumiy; } else { b.keldi = Math.min(b.keldi, b.umumiy); b.kelmadi = Math.min(b.kelmadi, b.umumiy - b.keldi); } });
       const KUN = { 1: "Du", 2: "Se", 3: "Chor", 4: "Pay", 5: "Ju", 6: "Sha", 7: "Ya" };
       const kunM = k => String(k || "").split("").map(x => KUN[x] || x).join("·");
-      // bola bizda ma'lum (JSHSHIR) — shu dars kunlaridagi fanni tanlash (bitta tanlov)
-      const tanlov = r => { const v = r.variant || []; if (!v.length || (v.length === 1 && r.kod)) return "";
-        return `<select class="inp" data-bir="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:4px;min-width:0;max-width:100%;height:32px;font-size:12px">
-          <option value="">${r.kod && !r.qolda ? "avtomatik (dars kunlari bo'yicha)" : "— fanni tanlang —"}</option>${v.map(x => `<option value="${esc(x.kod)}" ${r.qolda && x.kod === r.kod ? "selected" : ""}>${esc(x.fan)} · ${esc(x.guruh || "")} · ${esc(x.kod)}</option>`).join("")}</select>`; };
       const ketma = (k, km, u) => "✓".repeat(k) + "✕".repeat(km) + "○".repeat(Math.max(u - k - km, 0));
-      const qator = r => {
-        // Kelajak edu'dagi har fan (to'garak) alohida — o'z kelgan / umumiy soni bilan; pastida — hisobga olinadigani (bir kun bir marta)
-        const tg = {};
-        r.asl.forEach(a => { const t = tg[a.togarak] || (tg[a.togarak] = { keldi: 0, kelmadi: 0, umumiy: 0 }); t.keldi += a.keldi; t.kelmadi += a.kelmadi; t.umumiy = Math.max(t.umumiy, a.umumiy); });
-        const tgQ = Object.keys(tg).map(n => { const t = tg[n], k = Math.min(t.keldi, t.umumiy), km = Math.min(t.kelmadi, t.umumiy - k);
-          return `<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:3px"><span class="small" style="min-width:0;flex:0 1 auto">${esc(n)}</span>
-            <span class="num" style="letter-spacing:1px;font-size:11px;color:var(--muted);word-break:break-all">${ketma(k, km, t.umumiy)}</span><b class="small">${k} / ${t.umumiy}</b></div>`; }).join("");
-        const qoshB = `<button class="btn sm ok" data-qosh="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:6px">${ic("plus")} Fanga qo'shish</button>`;
-        const pill = r.holat === "ok" ? "" : r.holat === "jshshir" ? `<span class="pill red">Bizda topilmadi</span><br>
-          <button class="btn sm pri" data-ulash="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:6px">${ic("users")} Biriktirish</button> ${qoshB}`
-          : `<span class="pill amber">Bizda ${esc(kunM(r.kunlar))} kunlari fan yo'q</span><br><span class="small faint">Fanni tanlang yoki shu kunlardagi guruhga qo'shing</span><br>${qoshB}`;
-        return `<tr><td class="first"><b>${esc(r.fish)}</b><br><span class="pill blue" style="font-size:11px;padding:1px 7px">${esc(kunM(r.kunlar))}</span></td>
-          <td data-l="Kelajak edu">${tgQ}${Object.keys(tg).length > 1 ? `<div class="small" style="border-top:1px solid var(--line2);padding-top:3px;margin-top:2px">Hisobga (bir kun bir marta): <b>${r.keldi} / ${r.umumiy}</b></div>` : ""}</td>
-          <td data-l="Bizda">${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}">${esc(r.ism)}</a><br><span class="small faint">${esc(r.fan || "")} · ${esc(r.guruh || "")} · ${esc(r.kod)}${r.qolda ? " · qo'lda" : ""}</span>` : pill}${tanlov(r)}</td>
-          <td class="r" data-l="Sayt davomati">${r.saytJami ? `${r.saytKel} / ${r.saytJami}` : "—"}</td>
-          <td class="r num" data-l="Bizdagi summa">${r.summa == null ? "—" : som(r.summa)}</td>
-          <td class="r num bold" data-l="Kelajak bo'yicha" style="color:${r.kelajakSumma != null && r.summa != null && r.kelajakSumma !== r.summa ? "var(--amber)" : "inherit"}">${r.kelajakSumma == null ? "—" : som(r.kelajakSumma)}</td></tr>`;
+      // bolalar: har bola — Kelajak'dagi to'garaklari (fanlari) va bizdagi fanlari
+      const bolalar = [], bor = {};
+      d.qatorlar.forEach(r => {
+        const b = bor[r.pinfl] || (bor[r.pinfl] = (bolalar.push({ pinfl: r.pinfl, fish: r.fish, variant: r.variant || [], tg: {}, biz: {}, holat: r.holat }), bolalar[bolalar.length - 1]));
+        if (r.holat !== "jshshir" && b.holat === "jshshir") b.holat = r.holat;
+        const t = b.tg[r.togarakId] || (b.tg[r.togarakId] = { id: r.togarakId, nom: r.togarak, kunlar: new Set(), kodlar: new Set(), son: r.tg || { keldi: r.keldi, kelmadi: r.kelmadi, umumiy: r.umumiy }, qolda: !!r.tgQolda });
+        t.kunlar.add(r.kunlar || "");
+        if (r.kod) { t.kodlar.add(r.kod); b.biz[r.kod] = b.biz[r.kod] || { kod: r.kod, ism: r.ism, fan: r.fan, guruh: r.guruh, summa: r.summa, kelajakSumma: r.kelajakSumma, yoz: r.yoz, saytKel: r.saytKel, saytJami: r.saytJami }; }
+      });
+      const qator = b => {
+        const tgl = Object.values(b.tg).map(t => { const k = t.son;
+          const nishon = t.kodlar.size ? [...t.kodlar].map(kd => { const z = b.biz[kd]; return `<span class="pill green" style="font-size:11px;padding:1px 7px">→ ${esc(z.fan || "")} · ${esc(kd)}</span>`; }).join(" ") : `<span class="pill amber" style="font-size:11px;padding:1px 7px">→ biriktirilmagan</span>`;
+          return `<div style="margin-bottom:6px"><div style="display:flex;gap:6px;align-items:baseline;flex-wrap:wrap"><b class="small">${esc(t.nom)}</b><span class="faint small">${[...t.kunlar].filter(Boolean).map(kunM).join(", ")}</span>${nishon}</div>
+            <div><span class="num" style="letter-spacing:1px;font-size:11px;color:var(--muted);word-break:break-all">${ketma(k.keldi, k.kelmadi, k.umumiy)}</span> <b class="small">${k.keldi} / ${k.umumiy}</b></div></div>`; }).join("");
+        const biz = Object.values(b.biz);
+        const bizQ = biz.map(z => `<div style="margin-bottom:6px"><a href="#/oquvchi/${encodeURIComponent(z.kod)}">${esc(z.fan || "")} · ${esc(z.kod)}</a><span class="small faint"> · ${esc(z.guruh || "")}</span><br>
+            <span class="small">Hisobga: <b>${z.yoz ? `${z.yoz.keldi} / ${z.yoz.umumiy}` : "—"}</b> · saytda ${z.saytJami ? `${z.saytKel} / ${z.saytJami}` : "—"}</span></div>`).join("");
+        const sumQ = (f, cls) => biz.map(z => `<div class="num ${cls || ""}" style="margin-bottom:6px;line-height:2.6">${z[f] == null ? "—" : som(z[f])}</div>`).join("");
+        const kerak = b.holat === "jshshir" || Object.values(b.tg).some(t => !t.kodlar.size);
+        return `<tr><td class="first"><a href="#" data-bola="${esc(b.pinfl)}" style="font-weight:700">${esc(b.fish)}</a><br>
+            ${b.holat === "jshshir" ? '<span class="pill red" style="font-size:11px">bizda topilmadi</span>' : `<span class="small faint">${esc((b.variant[0] && (biz[0] || {}).ism) || "")}</span>`}
+            ${kerak ? `<br><button class="btn sm ${b.holat === "jshshir" ? "pri" : "ok"}" data-bola="${esc(b.pinfl)}" style="margin-top:6px">${ic("users")} ${b.holat === "jshshir" ? "Biriktirish" : "Fanlarni biriktirish"}</button>` : ""}</td>
+          <td data-l="Kelajak edu fanlari">${tgl}</td>
+          <td data-l="Bizda">${bizQ || "—"}</td>
+          <td class="r" data-l="Bizdagi summa">${sumQ("summa") || "—"}</td>
+          <td class="r bold" data-l="Kelajak bo'yicha">${sumQ("kelajakSumma") || "—"}</td></tr>`;
       };
-      const S0 = d.sinx;
+      const S0 = d.sinx, kerakSoni = bolalar.filter(b => b.holat === "jshshir" || Object.values(b.tg).some(t => !t.kodlar.size)).length;
       el.innerHTML = `<div class="head-row"><div><h1 class="page">Kelajak edu</h1><p class="sub" style="margin:0">Reestr davomati kelajak.uzedu.uz dan — Chrome kengaytmasi orqali · moslash JSHSHIR bo'yicha</p></div></div>
         <div class="note ${d.pul ? "blue" : ""}" style="margin-bottom:16px">${ic("bank")}<div><b>${oyNomi(d.oy)}: ${d.pul ? "reestr puli Kelajak edu davomati bo'yicha" : "faqat hisobot (solishtirish) — pul saytdagi davomat bo'yicha"}</b>
-          <p>Pul hisobi ${oyNomi(d.pulOyi)} dan boshlab: tarif × kelgan ÷ Kelajak edu'dagi umumiy darslar. Sanalarga qaralmaydi — faqat sonlar. Bir fanda bir nechta to'garak bo'lsa — kelgan kunlar bir martadan sanaladi (Kelajak edu bir kunni ikki to'garakda yozadi), umumiy — eng kattasi.${d.yopiq ? " Bu oy yopilgan — yangi ma'lumot qabul qilinmaydi." : ""}</p></div></div>
+          <p>Pul: tarif × kelgan ÷ Kelajak edu'dagi umumiy darslar. Kelajak'dagi har fan (to'garak) bizdagi qaysi fanga borishini — bolaning ismini bosib tanlaysiz; bir nechta Kelajak fani bizda bitta fan bo'lsa — kelgan kunlar bir martadan, umumiydan oshmaydi.${d.yopiq ? " Bu oy yopilgan — yangi ma'lumot qabul qilinmaydi." : ""}</p></div></div>
         <div class="grid g3 keep2" style="margin-bottom:16px">
           <div class="card kpi ${S0 ? "green" : "amber"}"><div class="v" style="font-size:20px">${S0 ? vN(S0.vaqt) : "Hali yo'q"}</div><div class="l">Oxirgi yangilanish</div>
             <div class="d">${S0 ? `${oyNomi(S0.oy)}: ${S0.soni} ta qator${S0.tokenTugash ? `<br>Kelajak sessiyasi: ${vN(S0.tokenTugash)} gacha` : ""}` : "Kengaytmani o'rnating va Kelajak edu'ga kiring"}<br>${oyNomi(d.oy)} uchun: <b>${vN(d.oySinx)}</b></div></div>
-          <div class="card kpi"><div class="v num">${qat.filter(r => r.holat === "ok").length}<small>/ ${qat.length}</small></div><div class="l">Moslandi</div>
-            <div class="d">JSHSHIR topilmadi: <b>${qat.filter(r => r.holat === "jshshir").length}</b> · fanini tanlash kerak: <b>${qat.filter(r => r.holat === "fan").length}</b></div></div>
+          <div class="card kpi ${kerakSoni ? "amber" : "green"}"><div class="v num">${bolalar.length - kerakSoni}<small>/ ${bolalar.length}</small></div><div class="l">Bolalar to'liq biriktirilgan</div>
+            <div class="d">Biriktirish kerak: <b>${kerakSoni}</b> (ismini bosing)</div></div>
           <div class="card kpi ${d.yoqlar.length ? "red" : ""}"><div class="v num">${d.yoqlar.length}<small>ta</small></div><div class="l">Bizda reestr, Kelajak edu'da topilmadi</div><div class="d">JSHSHIR yozilmaganlar: <b>${d.yoqlar.filter(x => !x.jshshir).length}</b></div></div></div>
-        <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Solishtirish · ${oyNomi(d.oy)}</h3><p>Bir bola + bir xil dars kunlari = bitta fan, bitta qator (to'garaklari birlashgan, bir kun bir marta sanaladi). Ikki xil kunlarda davomat bo'lsa — bola ikki fanda: har biri uchun fanni tanlang. Ketma-ket: ✓ keldi, ✕ kelmadi, ○ hali o'tilmagan. Tanlov keyingi oylarda ham saqlanadi.</p></div>
-          <div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Kelajak edu</th><th>Davomat (Kelajak edu'dagi har fan alohida)</th><th>Bizda</th><th class="r">Sayt davomati</th><th class="r">Bizdagi summa</th><th class="r">Kelajak bo'yicha</th></tr></thead><tbody>
-            ${qat.map(qator).join("") || `<tr><td colspan="6" class="empty">Bu oy uchun Kelajak edu ma'lumoti hali kelmagan</td></tr>`}</tbody></table></div></div>
+        <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Solishtirish · ${oyNomi(d.oy)}</h3><p>Har bola bitta qatorda: Kelajak'dagi fanlari (✓ keldi, ✕ kelmadi, ○ hali o'tilmagan) va bizdagi fanlari. Bolaning ismini bosing — qaysi fan qaysi fanimizga borishini tanlaysiz, bizda yo'q bo'lsa guruhga qo'shasiz.</p></div>
+          <div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Bola (Kelajak edu)</th><th>Kelajak edu fanlari</th><th>Bizda</th><th class="r">Bizdagi summa</th><th class="r">Kelajak bo'yicha</th></tr></thead><tbody>
+            ${bolalar.map(qator).join("") || `<tr><td colspan="5" class="empty">Bu oy uchun Kelajak edu ma'lumoti hali kelmagan</td></tr>`}</tbody></table></div></div>
         ${d.yoqlar.length ? `<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Bizda reestr, Kelajak edu'da topilmadi</h3><p>JSHSHIR yozilmagan yoki noto'g'ri bo'lishi mumkin</p></div>
           ${d.yoqlar.map(x => `<a class="list-item" href="#/oquvchi/${encodeURIComponent(x.kod)}"><span class="ic ${x.jshshir ? "amber" : "red"}">${ic("grad")}</span><div class="tx"><b>${esc(x.ism)}</b><span>${esc(x.guruh)} · ${esc(x.fan)} · ${x.jshshir ? "JSHSHIR bor, Kelajak edu'da yo'q" : "JSHSHIR yozilmagan"}</span></div><span class="chev">${ic("chev")}</span></a>`).join("")}</div>` : ""}
         <details class="card"><summary class="card-h" style="padding-bottom:16px;cursor:pointer;color:var(--blue);font-weight:600">${ic("gear")} Kengaytmani o'rnatish va kalit</summary><div class="card-b small" style="padding-top:0">
@@ -624,71 +620,90 @@
             <li>kelajak.uzedu.uz ga OneID bilan kiring — davomat o'zi yuboriladi. Sahifa ochiq tursa — har 10 daqiqada. 2–3 kunda bir kirish yetarli.</li></ol>
           <p class="muted" style="margin:10px 0 0">Kelajak edu kirish tokeni (12 soat amal qiladi) brauzerdan chiqmaydi. Boshqa kompyuterga o'tkazsangiz — u yerda o'rnatib, yangi kalit oling (eskisi bekor bo'ladi).</p>
           <button class="btn pri" id="kKalit" style="margin-top:12px">${ic("shield")} Yangi kalit${d.kalit ? " (eskisi bekor bo'ladi)" : ""}</button></div></details>`;
+
       el.querySelector("#kKalit").onclick = async () => {
         if (d.kalit && !(await tasdiq("Yangi kalit olinsa, eski kalit ishlamay qoladi — kengaytmaga yangisini qo'yasiz. Davom etilsinmi?", "Ha, yangi kalit"))) return;
         const r = await API.soro("kelajakKalit", {});
         modal({ sarl: "Sinxron kaliti", html: `<p style="margin-top:0">Shu kalitni kengaytma oynasiga qo'ying. U <b>faqat hozir</b> ko'rsatiladi.</p>
           <input class="inp num" id="kk" readonly value="${esc(r.kalit)}" style="font-size:15px"><button class="btn" id="kkN" style="margin-top:8px">Nusxalash</button>`, tugmalar: [{ matn: "Tayyor", cls: "pri" }] });
-        const b = document.getElementById("kkN"); if (b) b.onclick = () => { const i = document.getElementById("kk"); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand("copy"); } toast("Nusxalandi", "ok"); };
+        const bb = document.getElementById("kkN"); if (bb) bb.onclick = () => { const i = document.getElementById("kk"); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand("copy"); } toast("Nusxalandi", "ok"); };
         API.keshTozala();
       };
-      // Kelajak edu'dagi bolani bizdagi reestr o'quvchi + fanga biriktirish (JSHSHIR yoziladi)
-      const norm = t => String(t || "").toLowerCase().replace(/[ʻʼ'`‘’]/g, "").replace(/x/g, "h").replace(/[^a-zа-яё0-9 ]/g, " ");
-      const lotin = t => { const m = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "s", ч: "ch", ш: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o", қ: "q", ғ: "g", ҳ: "h" }; return t.replace(/[а-яёўқғҳ]/g, c => m[c] ?? c); };
-      const ball = (kel, biz) => { const a = lotin(norm(kel)).split(/\s+/).filter(Boolean), b = lotin(norm(biz)).split(/\s+/).filter(Boolean);
-        return b.reduce((s, w) => s + (a.some(x => x.slice(0, 5) === w.slice(0, 5)) ? 1 : 0), 0); };
-      el.querySelectorAll("[data-ulash]").forEach(btn => btn.onclick = () => {
-        const [pin, kn] = btn.dataset.ulash.split("|"), r = qat.find(x => x.pinfl === pin && (x.kunlar || "") === kn);
-        const ro = d.nomzodlar.map(n => Object.assign({ b: ball(r.fish, n.ism) }, n)).sort((a, b) => (b.b - a.b) || (a.jshshir - b.jshshir) || a.ism.localeCompare(b.ism));
-        const m = modal({ sarl: "Bizdagi qaysi o'quvchi?", html: `<div class="note blue" style="margin-bottom:12px"><div><b>${esc(r.fish)}</b><p>Kelajak edu: ${esc(kunM(r.kunlar))} kunlari · ${[...new Set(r.asl.map(a => a.togarak))].map(esc).join(" + ")} · ${r.keldi} / ${r.umumiy}<br>JSHSHIR: ${esc(r.pinfl)} — tanlangan o'quvchiga yoziladi; shu kunlardagi davomat tanlangan fanga hisoblanadi.</p></div></div>
+
+      // ---- ism / FIO yordamchilari
+      const norm = t => String(t || "").toLowerCase().replace(/[ʻʼ'`‘’]/g, "").replace(/x/g, "h").replace(/[^a-zа-яё0-9ўқғҳ ]/g, " ");
+      const lotinQ = t => { const m = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "s", ч: "ch", ш: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o", қ: "q", ғ: "g", ҳ: "h" }; return t.replace(/[а-яёўқғҳ]/g, c => m[c] ?? c); };
+      const ball = (kel, biz) => { const a = lotinQ(norm(kel)).split(/\s+/).filter(Boolean), b2 = lotinQ(norm(biz)).split(/\s+/).filter(Boolean);
+        return b2.reduce((s2, w) => s2 + (a.some(x => x.slice(0, 5) === w.slice(0, 5)) ? 1 : 0), 0); };
+      const fishLat = t => { const m = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "s", ч: "ch", ш: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o'", қ: "q", ғ: "g'", ҳ: "h" };
+        return String(t || "").toLowerCase().replace(/[а-яёўқғҳ]/g, c => m[c] ?? c).replace(/`/g, "'").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase() + w.slice(1)).join(" "); };
+
+      // ---- bizdagi o'quvchini tanlash (bola bizda topilmasa): JSHSHIR yoziladi, kerak bo'lsa birlashtiriladi
+      const oquvchiTanla = b => {
+        const ro = d.nomzodlar.map(n => Object.assign({ b: ball(b.fish, n.ism) }, n)).sort((x, y) => (y.b - x.b) || (x.jshshir - y.jshshir) || x.ism.localeCompare(y.ism));
+        const m = modal({ sarl: "Bizdagi qaysi o'quvchi?", html: `<div class="note blue" style="margin-bottom:12px"><div><b>${esc(b.fish)}</b><p>JSHSHIR ${esc(b.pinfl)} tanlangan o'quvchiga yoziladi, keyin fanlarini biriktirasiz. Bizda umuman yo'q bo'lsa — yopib, «+ Yangi fan» orqali qo'shing.</p></div></div>
           <input class="inp" id="uq" placeholder="Ism bo'yicha qidirish…" autocomplete="off"><div id="ur" style="margin-top:8px;max-height:50vh;overflow-y:auto"></div>` });
         const inp = m.el.querySelector("#uq"), box = m.el.querySelector("#ur");
-        const chiz = () => { const q = lotin(norm(inp.value)).trim();
-          box.innerHTML = ro.filter(n => !q || lotin(norm(n.ism + " " + n.kod)).includes(q)).slice(0, 40).map(n => `<a href="#" class="list-item" data-kod="${esc(n.kod)}" style="padding:10px 6px"><span class="ic ${n.b ? "green" : ""}">${ic("grad")}</span>
-            <div class="tx"><b>${esc(n.ism)}</b><span>${esc(n.fan)} · ${esc(n.guruh)} · ${esc(n.kod)}${n.jshshir ? " · JSHSHIR bor" : ""}</span></div>${n.b >= 2 ? '<span class="pill green">mos</span>' : ""}</a>`).join("") || `<div class="empty">Topilmadi — o'quvchi bizda reestr qilinganini tekshiring</div>`; };
+        const chiz = () => { const qq = lotinQ(norm(inp.value)).trim();
+          box.innerHTML = ro.filter(n => !qq || lotinQ(norm(n.ism + " " + n.kod)).includes(qq)).slice(0, 40).map(n => `<a href="#" class="list-item" data-kod="${esc(n.kod)}" style="padding:10px 6px"><span class="ic ${n.b ? "green" : ""}">${ic("grad")}</span>
+            <div class="tx"><b>${esc(n.ism)}</b><span>${esc(n.fan)} · ${esc(n.guruh)} · ${esc(n.kod)}${n.jshshir ? " · JSHSHIR bor" : ""}</span></div>${n.b >= 2 ? '<span class="pill green">mos</span>' : ""}</a>`).join("") || `<div class="empty">Topilmadi</div>`; };
         inp.oninput = chiz; chiz(); setTimeout(() => inp.focus(), 50);
         box.onclick = async e => { const a = e.target.closest("[data-kod]"); if (!a) return; e.preventDefault();
           const n = ro.find(x => x.kod === a.dataset.kod);
-          if (!(await tasdiq(`<b>${esc(r.fish)}</b> (Kelajak edu) → <b>${esc(n.ism)}</b>, ${esc(n.fan)} (${esc(n.kod)}). Biriktirilsinmi?`, "Ha, biriktirish"))) return;
-          const qo = { pinfl: r.pinfl, kod: n.kod, kunlar: r.kunlar || "" };
-          for (let i = 0; i < 3; i++) {   // kerak bo'lsa so'raydi: JSHSHIR almashtirish / bitta bolani birlashtirish
+          if (!(await tasdiq(`<b>${esc(b.fish)}</b> (Kelajak edu) → <b>${esc(n.ism)}</b> (${esc(n.kod)}). To'g'rimi?`, "Ha"))) return;
+          const qo = { pinfl: b.pinfl, kod: n.kod, kunlar: "" };
+          for (let i = 0; i < 3; i++) {
             try { await API.soro("kelajakUlash", qo); break; }
             catch (x) {
               if (x.kod === "JSHSHIR_BOR" && !qo.majbur) { if (!(await tasdiq(esc(x.message), "Ha, almashtirish"))) return; qo.majbur = true; continue; }
-              if (x.kod === "BIRLASHTIR" && !qo.birlashtir) {
-                if (!(await tasdiq(`${esc(x.message)}<p class="small muted" style="margin:10px 0 0">Bitta bola bazada ikki marta yozilgan bo'lsa (masalan matematikada bir ism, ingliz tilida boshqacha ism bilan) — bitta yozuvga birlashtiriladi. Ikkala fan, to'lovlar, davomat va guruhlar saqlanadi; hech narsa o'chirilmaydi.</p>`, "Ha, bitta bola — birlashtirish"))) return;
-                qo.birlashtir = true; continue; }
+              if (x.kod === "BIRLASHTIR" && !qo.birlashtir) { if (!(await tasdiq(`${esc(x.message)}<p class="small muted" style="margin:10px 0 0">Bitta bola bazada ikki marta yozilgan bo'lsa — bitta yozuvga birlashtiriladi; fanlar, to'lovlar, davomat saqlanadi.</p>`, "Ha, bitta bola — birlashtirish"))) return; qo.birlashtir = true; continue; }
               return toast(x.message, "err");
             }
           }
-          m.yop(); API.keshTozala(); toast("Biriktirildi — summalar qayta hisoblandi", "ok"); App.route(); };
-      });
-      // «Fanga qo'shish»: bola shu fanga reestr bo'lib yoziladi, dars kunlari mos guruhga avtomatik qo'shiladi
-      const lat = t => { const m = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "s", ч: "ch", ш: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o'", қ: "q", ғ: "g'", ҳ: "h" };
-        return String(t || "").toLowerCase().replace(/[а-яёўқғҳ]/g, c => m[c] ?? c).replace(/`/g, "'").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase() + w.slice(1)).join(" "); };
-      el.querySelectorAll("[data-qosh]").forEach(btn => btn.onclick = () => {
-        const [pin, kn] = btn.dataset.qosh.split("|"), r = qat.find(x => x.pinfl === pin && (x.kunlar || "") === kn), yangiBola = r.holat === "jshshir";
-        const gOpt = fan => { const gl = d.guruhlarK.filter(g => g.fan === Number(fan)), mos = gl.filter(g => g.kunlar === kn);
-          return gl.map(g => `<option value="${g.id}" ${mos[0] && mos[0].id === g.id ? "selected" : ""}>${esc(g.nom)} · ${esc(kunM(g.kunlar))}${g.oqt ? " · " + esc(g.oqt) : ""}${g.kunlar === kn ? " ✓ kunlari mos" : ""}</option>`).join("") || `<option value="">Bu fanda guruh yo'q</option>`; };
-        const m = modal({ sarl: "Fanga qo'shish", html: `<div class="note blue" style="margin-bottom:12px"><div><b>${esc(r.fish)}</b><p>Kelajak edu: ${esc(kunM(r.kunlar))} kunlari · ${r.keldi} / ${r.umumiy}. Bola tanlangan fanga <b>reestr</b> bo'lib yoziladi va guruhga qo'shiladi (boshlanishi — Kelajak'dagi birinchi dars kuni).</p></div></div>
-          <div class="form">${yangiBola ? `<div class="fld full"><label>FISH (bizda yo'q — yangi o'quvchi)</label><input class="inp" id="qf" value="${esc(lat(r.fish))}"></div>` : ""}
-            <div class="fld"><label>Fan</label><select class="inp" id="qn">${d.fanlar.map(f => `<option value="${f.id}">${esc(f.nom)}</option>`).join("")}</select></div>
-            <div class="fld"><label>Guruh</label><select class="inp" id="qg"></select></div>
-            <div class="fld"><label>Boshlanish (ixtiyoriy)</label><input class="inp" type="date" id="qs"><span class="small faint">Bo'sh — Kelajak'dagi birinchi dars kuni</span></div></div>`,
-          tugmalar: [{ matn: "Bekor" }, { matn: "Qo'shish", cls: "ok", f: async mm => {
-            const j = await API.soro("kelajakQosh", { pinfl: r.pinfl, kunlar: r.kunlar || "", fan: qiy(mm, "#qn"), guruh: qiy(mm, "#qg"), sana: qiy(mm, "#qs"), fish: yangiBola ? qiy(mm, "#qf") : "", oy: d.oy });
-            API.keshTozala(); toast(`Qo'shildi: ${j.kod} · ${j.fan} · ${j.guruh}`, "ok"); App.route(); } }] });
-        const qn = m.el.querySelector("#qn"), qg = m.el.querySelector("#qg");
-        // kunlari mos guruhi bor fan oldindan tanlanadi
-        const mosFan = d.fanlar.find(f => d.guruhlarK.some(g => g.fan === f.id && g.kunlar === kn) && !(r.variant || []).some(v => v.fan === f.nom));
-        if (mosFan) qn.value = mosFan.id;
-        const yangila = () => { qg.innerHTML = gOpt(qn.value); }; qn.onchange = yangila; yangila();
-      });
-      el.querySelectorAll("[data-bir]").forEach(s => s.onchange = async () => {
-        const [pinfl, kunlar] = s.dataset.bir.split("|");
-        try { await API.soro("kelajakBir", { pinfl, kunlar, kod: s.value }); API.keshTozala(); toast("Saqlandi — summalar qayta hisoblandi", "ok"); App.route(); }
-        catch (e) { toast(e.message, "err"); }
-      });
+          m.yop(); API.keshTozala(); toast("Biriktirildi — endi fanlarini tanlang", "ok"); App.route(); };
+      };
+
+      // ---- bola dialogi: har Kelajak fani → bizdagi fan (mavjud) yoki yangi fan + guruh
+      const bolaOch = b => {
+        const tgs = Object.values(b.tg), v = b.variant;
+        const qatorT = t => { const kn = [...t.kunlar].filter(Boolean)[0] || "", joriy = t.qolda ? [...t.kodlar][0] : "";
+          return `<div class="card" style="padding:12px;margin-bottom:10px" data-tgq="${t.id}" data-kn="${esc(kn)}">
+            <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><b>${esc(t.nom)}</b><span class="small faint">${[...t.kunlar].filter(Boolean).map(kunM).join(", ")}</span><b class="small" style="margin-left:auto">${t.son.keldi} / ${t.son.umumiy}</b></div>
+            <div class="form" style="margin-top:8px"><div class="fld full"><label>Bizdagi fan</label><select class="inp" data-tgs>
+              <option value="">avtomatik${t.kodlar.size ? " (hozir: " + [...t.kodlar].join(", ") + ")" : " (topilmadi)"}</option>
+              ${v.map(x => `<option value="${esc(x.kod)}" ${x.kod === joriy ? "selected" : ""}>${esc(x.fan)} · ${esc(x.guruh || "")} · ${esc(x.kod)}</option>`).join("")}
+              ${d.fanlar.map(f => `<option value="+${f.id}">+ Yangi: ${esc(f.nom)} (guruhga qo'shish)</option>`).join("")}</select></div>
+              <div class="fld full" data-gw style="display:none"><label>Guruh</label><select class="inp" data-tgg></select></div></div></div>`; };
+        const m = modal({ cls: "keng", sarl: b.fish, html: `<p class="muted" style="margin:0 0 12px">Kelajak edu'dagi har fan bizdagi qaysi fanga borishini tanlang. Bir nechta Kelajak fani bizda bitta fan bo'lishi mumkin. Bizda yo'q bo'lsa — «+ Yangi» va guruhni tanlang: bola reestr bo'lib qo'shiladi.</p>
+          ${b.holat === "jshshir" ? `<div class="note" style="margin-bottom:12px">${ic("alert")}<div style="flex:1"><b>Bu bola bizda topilmadi (JSHSHIR yo'q)</b><p>Bizda bor bo'lsa — avval o'quvchini tanlang. Bizda umuman yo'q bo'lsa — pastda «+ Yangi» fan tanlang, yangi o'quvchi yaratiladi.</p></div><button class="btn sm pri" id="bTanla">Bizdagi o'quvchini tanlash</button></div>
+            <div class="fld" style="margin-bottom:12px"><label>FISH (yangi o'quvchi uchun)</label><input class="inp" id="bFish" value="${esc(fishLat(b.fish))}"></div>` : ""}
+          ${tgs.map(qatorT).join("")}`,
+          tugmalar: [{ matn: "Bekor" }, { matn: "Saqlash", cls: "pri", f: async mm => {
+            const yangiKod = {};   // bir xil yangi fan bir marta yaratiladi
+            for (const w of mm.querySelectorAll("[data-tgq]")) {
+              const tid = Number(w.dataset.tgq), val = w.querySelector("[data-tgs]").value, t = b.tg[tid];
+              if (val.startsWith("+")) {
+                const fan = val.slice(1);
+                if (yangiKod[fan]) { await API.soro("kelajakBir", { pinfl: b.pinfl, togarak: tid, kod: yangiKod[fan] }); continue; }
+                const j = await API.soro("kelajakQosh", { pinfl: b.pinfl, togarak: tid, kunlar: w.dataset.kn, fan, guruh: w.querySelector("[data-tgg]").value, oy: d.oy, fish: b.holat === "jshshir" ? qiy(mm, "#bFish") : "" });
+                yangiKod[fan] = j.kod; toast(`Qo'shildi: ${j.kod} · ${j.fan} · ${j.guruh}`, "ok");
+              } else if (val !== ([...t.kodlar][0] && t.qolda ? [...t.kodlar][0] : "")) {
+                if (val || t.qolda) await API.soro("kelajakBir", { pinfl: b.pinfl, togarak: tid, kod: val });
+              }
+            }
+            API.keshTozala(); toast("Saqlandi — summalar qayta hisoblandi", "ok"); App.route(); } }] });
+        m.el.querySelectorAll("[data-tgq]").forEach(w => {
+          const sel = w.querySelector("[data-tgs]"), gw = w.querySelector("[data-gw]"), gs = w.querySelector("[data-tgg]"), kn = w.dataset.kn;
+          sel.onchange = () => {
+            if (!sel.value.startsWith("+")) { gw.style.display = "none"; return; }
+            const fan = Number(sel.value.slice(1)), gl = d.guruhlarK.filter(g => g.fan === fan), mos = gl.find(g => g.kunlar === kn);
+            gs.innerHTML = gl.map(g => `<option value="${g.id}" ${mos && mos.id === g.id ? "selected" : ""}>${esc(g.nom)} · ${esc(kunM(g.kunlar))}${g.oqt ? " · " + esc(g.oqt) : ""}${g.kunlar === kn ? " ✓ kunlari mos" : ""}</option>`).join("") || `<option value="">Bu fanda guruh yo'q</option>`;
+            gw.style.display = "";
+          };
+        });
+        const bt = m.el.querySelector("#bTanla"); if (bt) bt.onclick = () => { m.yop(); oquvchiTanla(b); };
+      };
+      el.querySelectorAll("[data-bola]").forEach(a => a.onclick = e => { e.preventDefault(); bolaOch(bolalar.find(x => x.pinfl === a.dataset.bola)); });
     });
   };
 })();

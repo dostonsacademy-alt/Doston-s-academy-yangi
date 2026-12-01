@@ -64,6 +64,17 @@ select case when (t ->> 'jami')::int = 14 and (t ->> 'kel')::int = 12 and (t ->>
   from jsonb_array_elements(public.oy_tahlil('2026-12-01') -> 'talaba') t where t ->> 'id' = 'M-R';
 select case when count(*) = 2 and min(keldi) = 12 and max(keldi) = 13 then 'PASS' else 'FAIL' end || '  bola + dars kunlari: 2 ta fan (12 va 13 kun)'
   from public.kelajak_guruh('2026-12-01') where pinfl = '11111111111111';
+-- Bola dialogi: to'garak bo'yicha — «Yosh matematiklar» → matematika, «Rus tili kursi» → ingliz tili (kunlaridan qat'i nazar)
+--  matematika: YM Se-Pay-Sha 12 + Du-Chor-Ju 2 = 14 turli kun / 14 → to'liq; ingliz: Rus 6 + 13 = 19 → 13 dan oshmaydi → to'liq
+insert into public.kelajak_fan_bir (pinfl, togarak_id, yozilish_id) values ('11111111111111', 500, 801), ('11111111111111', 501, 802);
+select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
+select case when pg_temp.oy('M-R', '2026-12-01') = 659200 and pg_temp.oy('I-R', '2026-12-01') = 659200
+             and (select count(*) from public.kelajak_moslik('2026-12-01') where yozilish_id = 801 and togarak_id = 500) = 2 then 'PASS' else 'FAIL' end
+       || '  to''garak bo''yicha tanlash: YM → matematika, Rus → ingliz tili';
+select case when keldi = 14 and umumiy = 14 then 'PASS' else 'FAIL' end || '  kelajak_tg: Rus tili kursi (umumiy — qatorlarning kattasi 14) ' || keldi || '/' || umumiy
+  from public.kelajak_tg('2026-12-01') where pinfl = '11111111111111' and togarak_id = 501;
+delete from public.kelajak_fan_bir;
+select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
 -- Qo'lda: Du-Chor-Ju qatorlarini ham matematikaga → turli kunlar 12 + 13 = 25 → 14 dan oshmaydi → to'liq
 insert into public.kelajak_bir_kun (pinfl, kunlar, yozilish_id) values ('11111111111111', '135', 801);
 select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
