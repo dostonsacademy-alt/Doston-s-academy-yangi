@@ -1,9 +1,13 @@
 # Kamchiliklar va tavsiyalar
 
 ## Qolgan ishlar (01.12 kechqurun holati)
-1. 🔴 **Telegram bot**: botdan xodim qismini olib tashlash (xodimlar faqat saytda); botda ro'yxatdan o'tgan xodimga barcha bildirishnomalar;
-   ota-onaga avtomatik xabarlar — bugun kelmadi, test natijasi, oylik hisobot kartasi, qarz eslatmasi (to'lov cheki — bor); rasmli hisobotlar.
-2. 🔴 **Saytni ilova qilib o'rnatish** (PWA, «O'rnatish» tugmasi, internet uzilsa ham ochiladi); keyin o'z domeni.
+1. ✅ **Telegram bot** (33–34-qism): xodim qismi olib tashlandi — botda faqat bildirishnomalar (ish saytda).
+   Har kuni 20:00 — ota-onaga «bugun kelmadi» va test natijasi, o'qituvchiga guruhlari xulosasi (ketma-ket 2 dars qoldirganlar), adminga kun xulosasi;
+   10:00 — qarz eslatmasi (`BOT_QARZ_KUNLARI` kunlari), oyning 1-sanasida o'tgan oy hisoboti; ota-ona ulanish so'rovi — adminga darhol.
+   Keyinroq: rasmli hisobotlar.
+2. ✅ **Saytni ilova qilib o'rnatish** (PWA): «Ilovani o'rnatish» tugmasi (kirish oynasi va menyu pastida), iPhone yo'riqnomasi,
+   o'z oynasida ochiladi, internet uzilsa xabar chiqadi, yangi versiya chiqsa «Yangilash» taklifi. Keyin: o'z domeni.
+   ⚙️ Har yangilashda `index.html`, `mini/index.html` dagi `?v=` va `sw.js` dagi `VERSIYA` birga oshiriladi.
 3. 🔴 **Haftalik zaxira** → fayl adminning Telegram botiga.
 4. 🟡 **Ma'lumotlar**: 2 ta reestr bolada JSHSHIR yo'q (13/15 yozilgan); 2 ta o'quvchida narx yo'q; 30 ta o'quvchida ota-ona telefoni yo'q
    (ota-ona botga raqam bilan ulana olmaydi); M-1038 / I-1110 (Abdullayev Shohruz / Shohruzbek) — bitta bola bo'lsa birlashtirish (formada JSHSHIR orqali).

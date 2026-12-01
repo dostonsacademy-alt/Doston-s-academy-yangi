@@ -1,9 +1,25 @@
 {
-  "name": "Doston Academy",
+  "id": "./",
+  "name": "Doston Academy — boshqaruv paneli",
   "short_name": "Doston Academy",
+  "description": "O'quvchilar, davomat, to'lovlar va reestr boshqaruvi",
+  "lang": "uz",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#f5f6f8",
   "theme_color": "#2563eb",
-  "icons": [{ "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "categories": ["education", "business"],
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Davomat", "url": "./#/davomat", "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "To'lovlar", "url": "./#/tolovlar", "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "O'quvchilar", "url": "./#/oquvchilar", "icons": [{ "src": "img/icon-192.png", "sizes": "192x192" }] }
+  ]
 }

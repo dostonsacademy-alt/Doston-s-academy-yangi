@@ -1,0 +1,61 @@
+/* Doston Academy — service worker: saytni ilova qilib o'rnatish (PWA), tez ochilish, internet yo'qligida xabar.
+   Ma'lumotlar (Supabase) keshlanmaydi — har doim bazadan olinadi. Har yangilanishda VERSIYA o'zgaradi (index.html ?v= bilan birga). */
+const VERSIYA = "da-v37";
+const OLDINDAN = ["./", "manifest.webmanifest", "img/icon.svg", "img/icon-192.png", "img/icon-512.png", "img/maskable-512.png", "img/apple-touch-icon.png", "js/vendor/supabase.js"];
+
+const OFLAYN = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doston Academy — internet yo'q</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f5f6f8;color:#111827;text-align:center;padding:20px}
+.l{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#22c55e,#2563eb);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;margin:0 auto 18px}
+button{margin-top:18px;height:44px;padding:0 22px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+@media(prefers-color-scheme:dark){body{background:#0b1220;color:#e5e7eb}}</style></head>
+<body><div><div class="l">DA</div><h2 style="margin:0 0 6px">Internet yo'q</h2><p style="margin:0;color:#6b7280">Ulanish tiklangach, sahifani yangilang.</p>
+<button onclick="location.reload()">Qayta urinish</button></div></body></html>`;
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(VERSIYA).then(c => c.addAll(OLDINDAN)).catch(() => {}));
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== VERSIYA) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+// Sahifa «Yangilash» tugmasi bosilganda yangi versiya darhol ishga tushadi
+self.addEventListener("message", e => { if (e.data === "yangila") self.skipWaiting(); });
+
+const shriftmi = u => u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com";
+
+self.addEventListener("fetch", e => {
+  const r = e.request;
+  if (r.method !== "GET") return;
+  const u = new URL(r.url);
+  const ozimiz = u.origin === self.location.origin;
+  if (!ozimiz && !shriftmi(u)) return;                         // Supabase va boshqa so'rovlar — to'g'ridan-to'g'ri tarmoqqa
+  if (ozimiz && (u.pathname.includes("/mini/") || u.pathname.includes("/kengaytma") || u.pathname.endsWith("/sw.js"))) return;
+
+  // Sahifa: avval tarmoq (doim eng yangi), bo'lmasa — keshdagi, u ham bo'lmasa — «internet yo'q»
+  if (r.mode === "navigate") {
+    e.respondWith((async () => {
+      try {
+        const javob = await fetch(r);
+        if (javob.ok) { const c = await caches.open(VERSIYA); c.put("./", javob.clone()); }
+        return javob;
+      } catch (_) {
+        return (await caches.match("./")) || new Response(OFLAYN, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+      }
+    })());
+    return;
+  }
+
+  // ?v= li fayllar va shriftlar o'zgarmaydi — avval kesh; qolganlari — keshdan berib, orqada yangilash
+  e.respondWith((async () => {
+    const c = await caches.open(VERSIYA);
+    const bor = await c.match(r);
+    if (bor && (u.searchParams.has("v") || shriftmi(u))) return bor;
+    const ol = fetch(r).then(j => { if (j.ok || j.type === "opaque") c.put(r, j.clone()); return j; });
+    if (bor) { e.waitUntil(ol.catch(() => {})); return bor; }
+    return ol;
+  })());
+});

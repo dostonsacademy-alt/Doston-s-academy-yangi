@@ -39,6 +39,7 @@
         <div class="fld"><label for="p">Parol</label><input class="inp" id="p" name="password" type="password" autocomplete="current-password" required></div>
         <div class="err-t" id="e">${esc(xabar || "")}</div>
         <button class="btn pri" style="width:100%;height:46px" type="submit">Kirish</button>
+        <button class="btn pwa-ornat" style="width:100%;height:42px" type="button">${ic("download")} Ilovani o'rnatish</button>
       </div></form></div>`;
     const f = document.querySelector("form");
     f.onsubmit = async ev => {
@@ -145,7 +146,7 @@
         <div class="side-foot">
           <div class="me-card"><span class="av">${esc(UI.bosh(f.ism))}</span><div style="flex:1;min-width:0"><b>${esc(f.ism)}</b><small>${f.rol === "admin" ? (m.sifatida === f.ism ? "O'qituvchi (o'z guruhlari)" : "Administrator") : f.rol === "kassir" ? "Kassir" : "O'qituvchi"}${m.sifatida && m.sifatida !== f.ism ? " · " + esc(m.sifatida) + " sifatida" : ""}</small></div></div>
           <nav class="nav" style="margin-top:8px">${API.MINI ? (App.miniRollar && App.miniRollar() > 1 ? `<a href="#" id="rolBtn">${ic("users")}<span class="lbl">Ota-ona bo'limi</span></a>` : "")
-            : `<a href="#" id="yigBtn">${ic("collapse")}<span class="lbl">Yig'ish</span></a><a href="#" id="chiqBtn">${ic("out")}<span class="lbl">Chiqish</span></a>`}</nav>
+            : `<a href="#" class="pwa-ornat">${ic("download")}<span class="lbl">Ilovani o'rnatish</span></a><a href="#" id="yigBtn">${ic("collapse")}<span class="lbl">Yig'ish</span></a><a href="#" id="chiqBtn">${ic("out")}<span class="lbl">Chiqish</span></a>`}</nav>
         </div>
       </aside>
       <div class="scrim"></div>
