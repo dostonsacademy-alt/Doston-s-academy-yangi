@@ -15,6 +15,8 @@
     if (!m || !m.oylar) return v || "";
     return m.oylar.includes(v) ? v : m.joriy;
   } });
+  // Kelajak edu oxirgi sinxron vaqti (yuqori panel) — sahifalar yangisini olganda yangilanadi
+  App.kelajakVaqt = v => { if (!App.men || v === undefined) return; App.men.kelajakSinx = v; const c = document.querySelector("#kelajakChip span"); if (c) c.textContent = "Kelajak: " + (v ? UI.vaqtN(v) : "hali yo'q"); };
   App.yopiqmi = oy => !!(App.men && (App.men.yopiq || []).includes(oy));
   App.oyQoy = v => {
     API.LS.set("da_oy", v && App.men && v !== App.men.joriy ? v : null);
@@ -166,6 +168,7 @@
           <div class="search ${m.kassir ? "hidden" : ""}" id="qidir" role="button" tabindex="0">${ic("search")}<span class="lbl">Qidirish: o'quvchi, guruh, sahifa…</span>${API.MINI ? "" : "<kbd>Ctrl K</kbd>"}</div>
           <div class="sp"></div>
           ${oyTanlov(m)}
+          ${m.kelajakSinx !== undefined && m.admin ? `<a class="chip" id="kelajakChip" href="#/kelajak" title="Kelajak edu oxirgi yangilanishi (reestr davomati)">${ic("bank")}<span>Kelajak: ${m.kelajakSinx ? UI.vaqtN(m.kelajakSinx) : "hali yo'q"}</span></a>` : ""}
           <span class="chip" id="sinx" title="Ma'lumotlar Supabase bazasidan"><span class="dot"></span><span id="sinxT">Yangilandi</span></span>
           ${f.rol === "admin" ? `<label class="sifat ${m.sifatida ? "on" : ""}" title="O'qituvchi ko'rinishida tekshirish">${ic("eye")}<select id="sifat"><option value="">Admin</option>${m.oqituvchilar.map(o => `<option ${o === m.sifatida ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>` : ""}
           <button class="ibtn" id="yanBtn" title="Yangilash" aria-label="Yangilash">${ic("refresh")}</button>

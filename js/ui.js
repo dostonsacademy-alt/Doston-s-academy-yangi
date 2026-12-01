@@ -132,5 +132,12 @@
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || "Ustunli diagramma")}"><line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="var(--line)"/>${b}${t}</svg>`;
   }
 
-  window.UI = { esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, OYLAR, foiz, bosh, bugunK, tolovPill, toast, modal, tasdiq, qiy, chiziq, ustun };
+  // nisbiy vaqt: bugun 14:35 · kecha 14:35 · 28.11.2026 14:35
+  const vaqtN = v => {
+    if (!v) return "";
+    const t = new Date(v), h = new Date(), hm = t.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+    const kun = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), farq = Math.round((kun(h) - kun(t)) / 864e5);
+    return farq === 0 ? "bugun " + hm : farq === 1 ? "kecha " + hm : `${String(t.getDate()).padStart(2, "0")}.${String(t.getMonth() + 1).padStart(2, "0")}.${t.getFullYear()} ${hm}`;
+  };
+  window.UI = { vaqtN, esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, OYLAR, foiz, bosh, bugunK, tolovPill, toast, modal, tasdiq, qiy, chiziq, ustun };
 })();
