@@ -569,21 +569,26 @@
       // bir o'quvchi + bizdagi bir fan (kod) — bitta qator: kelganlar qo'shiladi, umumiy — eng kattasi (undan oshmaydi)
       const qat = [], bor = {};
       d.qatorlar.forEach(r => {
-        const k = r.kod ? "k:" + r.kod : "p:" + r.pinfl;   // moslanmagan — bitta bola (JSHSHIR) bitta qatorda
+        const k = r.pinfl + "|" + (r.kunlar || "");   // bitta bola + bitta dars kunlari to'plami = bitta fan (to'garaklari birlashadi)
         if (bor[k]) { const b = bor[k]; b.asl.push(r); b.keldi += r.keldi; b.kelmadi += r.kelmadi; b.umumiy = Math.max(b.umumiy, r.umumiy); return; }
         bor[k] = Object.assign({}, r, { asl: [r] }); qat.push(bor[k]);
       });
       // birlashgan qator: bazadan — kelgan kunlar bir martadan sanalgan (Kelajak edu bir kunni ikki to'garakda yozadi)
-      qat.forEach(b => { if (!b.kod && b.shaxs) { b.keldi = b.shaxs.keldi; b.kelmadi = b.shaxs.kelmadi; b.umumiy = b.shaxs.umumiy; } else if (b.yoz) { b.keldi = b.yoz.keldi; b.kelmadi = b.yoz.kelmadi; b.umumiy = b.yoz.umumiy; } else { b.keldi = Math.min(b.keldi, b.umumiy); b.kelmadi = Math.min(b.kelmadi, b.umumiy - b.keldi); } });
-      const tanlov = r => (r.variant || []).length > 1 ? `<select class="inp" data-bir="${esc(r.pinfl)}|${r.togarakId}" title="${esc(r.togarak)} — qaysi fan?" style="margin-top:4px;min-width:0;max-width:100%;height:30px;font-size:12px">
-          <option value="">${esc(r.togarak)}: avtomatik</option>${r.variant.map(v => `<option value="${esc(v.kod)}" ${r.qolda && v.kod === r.kod ? "selected" : ""}>${esc(r.togarak)} → ${esc(v.fan)}</option>`).join("")}</select>` : "";
+      qat.forEach(b => { if (b.kg) { b.keldi = b.kg.keldi; b.kelmadi = b.kg.kelmadi; b.umumiy = b.kg.umumiy; } else if (b.yoz) { b.keldi = b.yoz.keldi; b.kelmadi = b.yoz.kelmadi; b.umumiy = b.yoz.umumiy; } else { b.keldi = Math.min(b.keldi, b.umumiy); b.kelmadi = Math.min(b.kelmadi, b.umumiy - b.keldi); } });
+      const KUN = { 1: "Du", 2: "Se", 3: "Chor", 4: "Pay", 5: "Ju", 6: "Sha", 7: "Ya" };
+      const kunM = k => String(k || "").split("").map(x => KUN[x] || x).join("·");
+      // bola bizda ma'lum (JSHSHIR) — shu dars kunlaridagi fanni tanlash (bitta tanlov)
+      const tanlov = r => { const v = r.variant || []; if (!v.length || (v.length === 1 && r.kod)) return "";
+        return `<select class="inp" data-bir="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:4px;min-width:0;max-width:100%;height:32px;font-size:12px">
+          <option value="">${r.kod && !r.qolda ? "avtomatik (dars kunlari bo'yicha)" : "— fanni tanlang —"}</option>${v.map(x => `<option value="${esc(x.kod)}" ${r.qolda && x.kod === r.kod ? "selected" : ""}>${esc(x.fan)} · ${esc(x.guruh || "")} · ${esc(x.kod)}</option>`).join("")}</select>`; };
       const qator = r => {
         const ketma = "✓".repeat(r.keldi) + "✕".repeat(r.kelmadi) + "○".repeat(Math.max(r.umumiy - r.keldi - r.kelmadi, 0));
-        const pill = r.holat === "ok" ? "" : `<span class="pill ${r.holat === "jshshir" ? "red" : "amber"}">${r.holat === "jshshir" ? "Bizda topilmadi" : "Fanini tanlang"}</span><br>
-          <button class="btn sm pri" data-ulash="${esc(r.pinfl)}" style="margin-top:6px">${ic("users")} Biriktirish</button>`;
-        return `<tr><td class="first"><b>${esc(r.fish)}</b><br><span class="small faint">${r.asl.map(a => esc(a.togarak)).join(" + ")}</span></td>
+        const pill = r.holat === "ok" ? "" : r.holat === "jshshir" ? `<span class="pill red">Bizda topilmadi</span><br>
+          <button class="btn sm pri" data-ulash="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:6px">${ic("users")} Biriktirish</button>`
+          : `<span class="pill amber">Bizda ${esc(kunM(r.kunlar))} kunlari fan yo'q</span><br><span class="small faint">Fanni tanlang yoki o'quvchini shu kunlardagi guruhga qo'shing</span>`;
+        return `<tr><td class="first"><b>${esc(r.fish)}</b><br><span class="pill blue" style="font-size:11px;padding:1px 7px">${esc(kunM(r.kunlar))}</span> <span class="small faint">${[...new Set(r.asl.map(a => a.togarak))].map(esc).join(" + ")}</span></td>
           <td data-l="Kelajak edu"><span class="num" style="letter-spacing:1px;font-size:12px;color:var(--muted);word-break:break-all;white-space:normal" title="✓ keldi · ✕ kelmadi · ○ hali o'tilmagan">${ketma || "—"}</span><br><b>${r.keldi}</b> / ${r.umumiy}${r.asl.length > 1 ? ` <span class="small faint">(${r.asl.map(a => a.keldi + "/" + a.umumiy).join(" + ")})</span>` : ""}</td>
-          <td data-l="Bizda">${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}">${esc(r.ism)}</a><br><span class="small faint">${esc(r.fan || "")} · ${esc(r.guruh || "")} · ${esc(r.kod)}</span>` : pill}${r.asl.map(tanlov).join("")}</td>
+          <td data-l="Bizda">${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}">${esc(r.ism)}</a><br><span class="small faint">${esc(r.fan || "")} · ${esc(r.guruh || "")} · ${esc(r.kod)}${r.qolda ? " · qo'lda" : ""}</span>` : pill}${tanlov(r)}</td>
           <td class="r" data-l="Sayt davomati">${r.saytJami ? `${r.saytKel} / ${r.saytJami}` : "—"}</td>
           <td class="r num" data-l="Bizdagi summa">${r.summa == null ? "—" : som(r.summa)}</td>
           <td class="r num bold" data-l="Kelajak bo'yicha" style="color:${r.kelajakSumma != null && r.summa != null && r.kelajakSumma !== r.summa ? "var(--amber)" : "inherit"}">${r.kelajakSumma == null ? "—" : som(r.kelajakSumma)}</td></tr>`;
@@ -598,7 +603,7 @@
           <div class="card kpi"><div class="v num">${qat.filter(r => r.holat === "ok").length}<small>/ ${qat.length}</small></div><div class="l">Moslandi</div>
             <div class="d">JSHSHIR topilmadi: <b>${qat.filter(r => r.holat === "jshshir").length}</b> · fanini tanlash kerak: <b>${qat.filter(r => r.holat === "fan").length}</b></div></div>
           <div class="card kpi ${d.yoqlar.length ? "red" : ""}"><div class="v num">${d.yoqlar.length}<small>ta</small></div><div class="l">Bizda reestr, Kelajak edu'da topilmadi</div><div class="d">JSHSHIR yozilmaganlar: <b>${d.yoqlar.filter(x => !x.jshshir).length}</b></div></div></div>
-        <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Solishtirish · ${oyNomi(d.oy)}</h3><p>Bir o'quvchi + bir fan — bitta qator (to'garaklari birlashgan, bir kun bir marta sanaladi). Ketma-ket: ✓ keldi, ✕ kelmadi, ○ hali o'tilmagan. Ikki reestr fani bor bolada — har to'garak qaysi fanga ekanini tanlang (keyingi oylarda ham saqlanadi).</p></div>
+        <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Solishtirish · ${oyNomi(d.oy)}</h3><p>Bir bola + bir xil dars kunlari = bitta fan, bitta qator (to'garaklari birlashgan, bir kun bir marta sanaladi). Ikki xil kunlarda davomat bo'lsa — bola ikki fanda: har biri uchun fanni tanlang. Ketma-ket: ✓ keldi, ✕ kelmadi, ○ hali o'tilmagan. Tanlov keyingi oylarda ham saqlanadi.</p></div>
           <div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Kelajak edu</th><th>Davomat</th><th>Bizda</th><th class="r">Sayt davomati</th><th class="r">Bizdagi summa</th><th class="r">Kelajak bo'yicha</th></tr></thead><tbody>
             ${qat.map(qator).join("") || `<tr><td colspan="6" class="empty">Bu oy uchun Kelajak edu ma'lumoti hali kelmagan</td></tr>`}</tbody></table></div></div>
         ${d.yoqlar.length ? `<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Bizda reestr, Kelajak edu'da topilmadi</h3><p>JSHSHIR yozilmagan yoki noto'g'ri bo'lishi mumkin</p></div>
@@ -626,9 +631,9 @@
       const ball = (kel, biz) => { const a = lotin(norm(kel)).split(/\s+/).filter(Boolean), b = lotin(norm(biz)).split(/\s+/).filter(Boolean);
         return b.reduce((s, w) => s + (a.some(x => x.slice(0, 5) === w.slice(0, 5)) ? 1 : 0), 0); };
       el.querySelectorAll("[data-ulash]").forEach(btn => btn.onclick = () => {
-        const r = qat.find(x => x.pinfl === btn.dataset.ulash && !x.kod);
+        const [pin, kn] = btn.dataset.ulash.split("|"), r = qat.find(x => x.pinfl === pin && (x.kunlar || "") === kn);
         const ro = d.nomzodlar.map(n => Object.assign({ b: ball(r.fish, n.ism) }, n)).sort((a, b) => (b.b - a.b) || (a.jshshir - b.jshshir) || a.ism.localeCompare(b.ism));
-        const m = modal({ sarl: "Bizdagi qaysi o'quvchi?", html: `<div class="note blue" style="margin-bottom:12px"><div><b>${esc(r.fish)}</b><p>Kelajak edu: ${r.asl.map(a => esc(a.togarak)).join(" + ")} · ${r.keldi} / ${r.umumiy}<br>JSHSHIR: ${esc(r.pinfl)} — tanlangan o'quvchiga yoziladi, hamma to'garaklari shu fanga hisoblanadi.</p></div></div>
+        const m = modal({ sarl: "Bizdagi qaysi o'quvchi?", html: `<div class="note blue" style="margin-bottom:12px"><div><b>${esc(r.fish)}</b><p>Kelajak edu: ${esc(kunM(r.kunlar))} kunlari · ${[...new Set(r.asl.map(a => a.togarak))].map(esc).join(" + ")} · ${r.keldi} / ${r.umumiy}<br>JSHSHIR: ${esc(r.pinfl)} — tanlangan o'quvchiga yoziladi; shu kunlardagi davomat tanlangan fanga hisoblanadi.</p></div></div>
           <input class="inp" id="uq" placeholder="Ism bo'yicha qidirish…" autocomplete="off"><div id="ur" style="margin-top:8px;max-height:50vh;overflow-y:auto"></div>` });
         const inp = m.el.querySelector("#uq"), box = m.el.querySelector("#ur");
         const chiz = () => { const q = lotin(norm(inp.value)).trim();
@@ -638,7 +643,7 @@
         box.onclick = async e => { const a = e.target.closest("[data-kod]"); if (!a) return; e.preventDefault();
           const n = ro.find(x => x.kod === a.dataset.kod);
           if (!(await tasdiq(`<b>${esc(r.fish)}</b> (Kelajak edu) → <b>${esc(n.ism)}</b>, ${esc(n.fan)} (${esc(n.kod)}). Biriktirilsinmi?`, "Ha, biriktirish"))) return;
-          const qo = { pinfl: r.pinfl, kod: n.kod };
+          const qo = { pinfl: r.pinfl, kod: n.kod, kunlar: r.kunlar || "" };
           for (let i = 0; i < 3; i++) {   // kerak bo'lsa so'raydi: JSHSHIR almashtirish / bitta bolani birlashtirish
             try { await API.soro("kelajakUlash", qo); break; }
             catch (x) {
@@ -652,8 +657,8 @@
           m.yop(); API.keshTozala(); toast("Biriktirildi — summalar qayta hisoblandi", "ok"); App.route(); };
       });
       el.querySelectorAll("[data-bir]").forEach(s => s.onchange = async () => {
-        const [pinfl, togarak] = s.dataset.bir.split("|");
-        try { await API.soro("kelajakBir", { pinfl, togarak: Number(togarak), kod: s.value }); API.keshTozala(); toast("Saqlandi — summalar qayta hisoblandi", "ok"); App.route(); }
+        const [pinfl, kunlar] = s.dataset.bir.split("|");
+        try { await API.soro("kelajakBir", { pinfl, kunlar, kod: s.value }); API.keshTozala(); toast("Saqlandi — summalar qayta hisoblandi", "ok"); App.route(); }
         catch (e) { toast(e.message, "err"); }
       });
     });
