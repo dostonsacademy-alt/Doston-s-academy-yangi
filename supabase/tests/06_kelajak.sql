@@ -67,10 +67,13 @@ select case when pg_temp.oy('M-R', '2026-12-01') = 536000 and (select count(*) f
 select case when (t ->> 'ish')::bigint = 535600 and (t ->> 'jami')::int = 16 and (t ->> 'kelajak')::boolean then 'PASS' else 'FAIL' end
        || '  reestr hisoboti Kelajak edu''dan: ' || (t ->> 'kel') || '/' || (t ->> 'jami') || ', ishlangan ' || (t ->> 'ish')
   from jsonb_array_elements(public.oy_tahlil('2026-12-01') -> 'talaba') t where t ->> 'id' = 'M-R';
--- bir to'garakda ikki qator saqlanadi (kelajak_id har xil)
+-- bir to'garakda ikki qator saqlanadi — Kelajak edu'da id o'quvchi raqami (ikkala qatorda bir xil), kalit — qator tartibi
 select public.kelajak_yukla('sinov-kalit', '2026-12', jsonb_build_array(
   jsonb_build_object('id', 11, 'pinfl', '11111111111111', 'extraActivityId', 500, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun(array[2,1,0])),
-  jsonb_build_object('id', 12, 'pinfl', '11111111111111', 'extraActivityId', 500, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun(array[0,0,2])))) \g /dev/null
+  jsonb_build_object('id', 11, 'pinfl', '11111111111111', 'extraActivityId', 500, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun(array[0,0,2])))) \g /dev/null
 select case when count(*) = 2 then 'PASS' else 'FAIL' end || '  bir to''garakda ikki qator saqlandi: ' || count(*) from public.kelajak_davomat where oy = '2026-12-01';
 select case when (select umumiy from public.kelajak_son('[{"s":0},{"s":1},{"s":2},{"s":3},{"s":4}]')) = 4 then 'PASS' else 'FAIL' end || '  holat 0 umumiy darslarga kiradi';
+-- shaxs bo'yicha turli kunlar: 1-qator kun1 keldi, kun2 kelmadi; 2-qator kun3 keldi → keldi 2, kelmadi 1
+select case when keldi = 2 and kelmadi = 1 then 'PASS' else 'FAIL' end || '  shaxs (JSHSHIR) bo''yicha turli kunlar: keldi ' || keldi || ', kelmadi ' || kelmadi
+  from public.kelajak_pinfl('2026-12-01') where pinfl = '11111111111111';
 rollback;
