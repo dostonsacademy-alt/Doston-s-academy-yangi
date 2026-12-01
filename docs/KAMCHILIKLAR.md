@@ -8,7 +8,9 @@
 2. ✅ **Saytni ilova qilib o'rnatish** (PWA): «Ilovani o'rnatish» tugmasi (kirish oynasi va menyu pastida), iPhone yo'riqnomasi,
    o'z oynasida ochiladi, internet uzilsa xabar chiqadi, yangi versiya chiqsa «Yangilash» taklifi. Keyin: o'z domeni.
    ⚙️ Har yangilashda `index.html`, `mini/index.html` dagi `?v=` va `sw.js` dagi `VERSIYA` birga oshiriladi.
-3. 🔴 **Haftalik zaxira** → fayl adminning Telegram botiga.
+3. ✅ **Haftalik zaxira** (35–36-qism): har yakshanba 22:00 — barcha jadvallar `.json.gz` fayl bo'lib superadminning Telegram'iga;
+   Sozlamalar → «Zaxira nusxa»: «Hozir yuborish», «Kompyuterga yuklab olish». Tiklash — `docs/ZAXIRA.md`.
+   Kechki bot xabarlari soati endi Sozlamalardagi «Kechki xabarlar soati» (BOT_KUNLIK_SOAT, hozir 20) bo'yicha.
 4. 🟡 **Ma'lumotlar**: 2 ta reestr bolada JSHSHIR yo'q (13/15 yozilgan); 2 ta o'quvchida narx yo'q; 30 ta o'quvchida ota-ona telefoni yo'q
    (ota-ona botga raqam bilan ulana olmaydi); M-1038 / I-1110 (Abdullayev Shohruz / Shohruzbek) — bitta bola bo'lsa birlashtirish (formada JSHSHIR orqali).
 5. 🟡 **Noyabrni yopish**: Kelajak edu'da bolalarni fanlarga biriktirish → davlat to'lovini yozish → «Oyni yopish».

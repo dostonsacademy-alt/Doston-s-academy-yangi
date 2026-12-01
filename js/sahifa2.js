@@ -470,22 +470,63 @@
             <option value="true" ${String(s.OTA_ONA_AVTO_TASDIQ) !== "false" ? "selected" : ""}>Raqami mos kelsa — darhol ulanadi</option>
             <option value="false" ${String(s.OTA_ONA_AVTO_TASDIQ) === "false" ? "selected" : ""}>Har birini admin tasdiqlaydi</option></select>
             <span class="small faint">Telegram tasdiqlagan raqam o'quvchining ota-ona raqamiga mos kelsa</span></div>
-          ${f("QARZ_ESLATMA_KUNLARI", "Qarz eslatma kunlari", "Masalan: 10, 20, 30")}${f("KUNLIK_SOAT", "Kunlik xulosa soati", "0–23", "numeric")}</div></div></div></div>
+          ${f("QARZ_ESLATMA_KUNLARI", "Qarz eslatma kunlari", "Masalan: 10, 20, 30")}${f("KUNLIK_SOAT", "Kechki xabarlar soati", "Toshkent vaqti, 0–23 (kelmadi, test, kun xulosasi)", "numeric")}</div></div></div></div>
         <div style="margin:16px 0"><button class="btn pri" id="sSaqla">Saqlash</button></div>
         <div class="grid g2"><div class="card"><div class="card-h"><h3>Fanlar</h3></div>${d.fanlar.map(x => `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>${esc(x.fan)}</b><span>O'quvchi kodi: ${esc(x.harf)}-1001…</span></div></div>`).join("")}
           ${d.fanHolat.filter(x => !/^✅/.test(x.holat)).map(x => `<div class="list-item"><span class="ic red">${ic("alert")}</span><div class="tx"><b>${esc(x.holat)}</b><span>${esc(x.link.slice(0, 60))}</span></div></div>`).join("")}
           <div class="list-item"><div class="tx"><span>API versiyasi: ${esc(d.versiya)}</span></div><button class="btn sm" id="sYan">${ic("refresh")} Hammasini qayta hisoblash</button></div></div>
-        <div class="card"><div class="card-h"><h3>Kelajak edu</h3><p>Reestr davomati manbasi</p></div><div class="card-b"><div class="note"><span>${ic("bank")}</span><div><b>Hozir: jurnaldagi davomat</b><p>Kelajak edu da Face ID bilan belgilangan davomatni avtomatik olish uchun u tomonda API yoki eksport (Excel) imkoniyati kerak. Bu aniqlangach — shu yerda ulanadi.</p></div></div></div></div></div>`;
+        <div class="card"><div class="card-h"><h3>Zaxira nusxa</h3><p>Har yakshanba 22:00 da adminning Telegram'iga fayl bo'lib keladi</p></div><div id="zaxira"><div class="card-b"><span class="spin"></span></div></div></div></div>`;
       el.querySelector("#sSaqla").onclick = async () => {
         const o = {};
         el.querySelectorAll("[data-k]").forEach(i => { if (String(s[i.dataset.k]) !== i.value.trim()) o[i.dataset.k] = i.value.trim(); });
         if (!Object.keys(o).length) return toast("O'zgarish yo'q");
         try { await API.soro("sozSaqla", { soz: o }); API.keshTozala(); toast("Saqlandi", "ok"); if (o.SAYT_PIN_DAQIQA) App.men.pinDaqiqa = Number(o.SAYT_PIN_DAQIQA); App.route(); } catch (e) { toast(e.message, "err"); }
       };
+      zaxiraKarta(el.querySelector("#zaxira"));
       el.querySelector("#sYan").onclick = async e => { const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span> Hisoblanmoqda…';
         try { await API.soro("yangila"); API.keshTozala(); toast("Yangilandi", "ok"); App.route(); } catch (x) { toast(x.message, "err"); b.disabled = false; } };
     });
   };
+
+  // Zaxira nusxa: oxirgi yuborishlar, «Hozir Telegram'ga yuborish», «Kompyuterga yuklab olish»
+  async function zaxiraKarta(w, d) {
+    if (!w) return;
+    try { d = d || await API.soro("zaxira"); } catch (e) { w.innerHTML = `<div class="card-b"><div class="err-t">${esc(e.message)}</div></div>`; return; }
+    const HOL = { yuborildi: ["green", "check", "Yuborildi"], xato: ["red", "alert", "Xato"], boshlandi: ["amber", "clock", "Tayyorlanmoqda…"], tayyorlanmoqda: ["amber", "clock", "Tayyorlanmoqda…"] };
+    const kb = n => n ? (n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1) + " MB") : "";
+    w.innerHTML = `${d.adminlar ? "" : `<div class="card-b"><div class="note"><span>${ic("alert")}</span><div><b>Botga ulangan admin yo'q</b><p>Zaxira Telegram'ga yuborilishi uchun admin botda ro'yxatdan o'tgan bo'lishi kerak.</p></div></div></div>`}
+      ${d.jurnal.length ? d.jurnal.slice(0, 6).map(z => { const h = HOL[z.holat] || HOL.xato; return `<div class="list-item"><span class="ic ${h[0]}">${ic(h[1])}</span><div class="tx"><b>${h[2]} · ${esc(UI.vaqtN(z.vaqt))}</b><span>${esc(z.kim)}${z.qator ? " · " + UI.ming(z.qator) + " qator" : ""}${z.hajm ? " · " + kb(z.hajm) : ""}${z.xato ? " · " + esc(z.xato) : ""}</span></div></div>`; }).join("")
+        : `<div class="card-b small muted">Hali zaxira olinmagan</div>`}
+      <div class="card-b" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="zYubor" ${d.adminlar ? "" : "disabled"}>${ic("rocket")} Hozir Telegram'ga yuborish</button>
+        <button class="btn sm" id="zYukla">${ic("download")} Kompyuterga yuklab olish</button></div>`;
+    w.querySelector("#zYubor").onclick = async e => {
+      const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span> Yuborilmoqda…';
+      try {
+        let r = await API.soro("zaxira", { amal: "yubor" });
+        zaxiraKarta(w, r);
+        for (let i = 0; i < 12 && r.jurnal[0] && /boshlandi|tayyorlanmoqda/.test(r.jurnal[0].holat); i++) {
+          await new Promise(s => setTimeout(s, 2500));
+          r = await API.soro("zaxira"); zaxiraKarta(w, r);
+        }
+        if (r.jurnal[0] && r.jurnal[0].holat === "yuborildi") toast("Zaxira Telegram'ga yuborildi", "ok");
+        else if (r.jurnal[0] && r.jurnal[0].holat === "xato") toast("Zaxira yuborilmadi: " + (r.jurnal[0].xato || ""), "err");
+      } catch (x) { toast(x.message, "err"); b.disabled = false; b.innerHTML = `${ic("rocket")} Hozir Telegram'ga yuborish`; }
+    };
+    w.querySelector("#zYukla").onclick = async e => {
+      const b = e.currentTarget; b.disabled = true; const eski = b.innerHTML; b.innerHTML = '<span class="spin"></span> Tayyorlanmoqda…';
+      try {
+        const j = await API.soro("zaxirayukla");
+        let blob = new Blob([JSON.stringify(j)], { type: "application/json" }), kengaytma = ".json";
+        if (window.CompressionStream) { blob = await new Response(blob.stream().pipeThrough(new CompressionStream("gzip"))).blob(); kengaytma = ".json.gz"; }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "doston-zaxira-" + new Date().toISOString().slice(0, 16).replace("T", "_").replace(":", "-") + kengaytma;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      } catch (x) { toast(x.message, "err"); }
+      b.disabled = false; b.innerHTML = eski;
+    };
+  }
 
   // ============================================================ SO'ROVLAR (Mini App orqali ulanish)
   S.sorovlar = async el => {
