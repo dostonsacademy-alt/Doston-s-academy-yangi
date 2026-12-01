@@ -10,6 +10,14 @@
 * ✅ Reestr: summa = tarif × keldi ÷ min(darslar, 13) (`REESTR_DARS_SONI`); to'liq oy — to'liq tarif (oldin 659 000 chiqardi).
 
 ## Navbatda (01.12 qarorlari)
+* ✅ (18-qism) O'qituvchi ulushi — to'lov qaysi oy uchun bo'lsa o'sha oyga (kech to'lansa ham). Reestr: har oy uchun dars soni (`reestr_oy`), Reestr sahifasida o'zgartiriladi.
+* 🔴 **Oy yopilayotganda** «Reestr uchun shu oy necha dars (Kelajak edu bo'yicha)?» deb so'ralsin — javob `reestr_oy` ga yoziladi, keyin oy yopiladi.
+* 🔴 **Ochiq savol — reestr formulasi** (Kelajak edu'da 13 dars, bizda 12 yoki 14 o'tilgan):
+  A) qoldirganga qarab: tarif × (N − qoldirgan) ÷ N — bizdagi hamma darsga kelgan bo'lsa to'liq;
+  B) davomat foizi: tarif × keldi ÷ bizdagi darslar;
+  C) hozirgisi: tarif × min(keldi, N) ÷ N (12 dan 12 → 12/13).
+  Hozir C ishlayapti. Noyabr: 12 darsli guruhlardagi 6 o'quvchi 659 200 → 608 000.
+* 🔴 **Kelajak edu ulash** — uzdavomat usuli (Chrome kengaytmasi token beradi, server davomatni o'zi tortadi). Reja pastda, «Kelajak edu» bo'limida.
 * 🔴 **JSHSHIR**: o'quvchi reestr qilinganda JSHSHIR (14 raqam) so'ralsin — bazada shu orqali aniqlanadi (`reestr_malumot`).
 * 🔴 **Kelajak edu** ulangach reestr davomati u yerdan avtomatik olinadi, qo'lda belgilanmaydi (faqat reestr o'quvchilar).
 * 🟡 Reestr jadvalida «Davomat %» — hozir o'tgan darslarga nisbatan (1 darsdan 1 ta → 100%). Savol: 13 ga nisbatan ko'rsatilsinmi?
@@ -88,3 +96,13 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
 * Avtomatik xabarlar ota-onaga (kelmadi, test, oylik hisobot, qarz eslatmasi).
 * Rasmli hisobotlar (GitHub Actions).
 * O'tish kuni, filiallar tanlovi, Kelajak edu.
+
+## Kelajak edu ulash rejasi (uzdavomat usuli, 01.12)
+1. **Chrome kengaytmasi** (o'zimizniki): admin kelajak.uzedu.uz/admin ga OneID bilan kiradi → kengaytma belgisini bosadi → saytdan olingan
+   bir martalik **ulash kodi** (30 daqiqa) kiritiladi → kengaytma kelajak sahifasidagi kirish tokenini bizning serverga (Supabase Edge Function) yuboradi.
+   Parol ko'rinmaydi va yuborilmaydi; token bazada shifrlangan holda (Vault) saqlanadi.
+2. **Sinxronlash** (Edge Function + pg_cron): dars vaqtida har 3–5 daqiqada, kechasi to'liq — to'garaklar, o'quvchilar (JSHSHIR bilan), davomat.
+3. **Moslash**: o'quvchi — JSHSHIR bo'yicha (shuning uchun reestrda JSHSHIR majburiy), guruh — to'garak kodi bo'yicha.
+   Davomat `reestr_davomat_tashqi` ga, reestr puli shundan hisoblanadi; oydagi dars soni (13) ham shu yerdan keladi.
+4. **Hisobot**: «Kelajak edu vs sayt» farqlari.
+* Kerak: kelajak.uzedu.uz ichki API so'rovlari (DevTools → Network yozuvi, tokenlarsiz), token qancha amal qilishi, Kelajak edu foydalanish qoidalari.
