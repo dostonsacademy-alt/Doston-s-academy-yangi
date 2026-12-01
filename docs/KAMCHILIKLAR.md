@@ -1,5 +1,20 @@
 # Kamchiliklar va tavsiyalar (navbat bilan tuzatiladi)
 
+## 01.12 da bajarildi
+* ✅ Bot tokeni (Vault nomi).
+* ✅ Ketib-qaytganlar hisobi (Afruza I-1058, Ziyoda I-1076, Kamron I-1051, Rejabboy M-1016).
+* ✅ Zarar yopilgan oyda har qayta hisoblashda ustma-ust qo'shilardi (I-1067 noyabr: 200 000 → keyingi kecha 400 000 bo'lardi).
+* ✅ Oyni yopish — faqat admin tasdig'i bilan; yopilgan oyga tegishli davomat, test, narx, a'zolik, to'lov sanasi, xarajat o'zgarmaydi.
+* ✅ Yuqorida oy tanlovi — barcha sahifalar tanlangan oyni ko'rsatadi; yopilgan oy — faqat ko'rish.
+* ✅ Hisobotlar → «Foyda va zarar»: kutilma / amalda, o'qituvchi ulushi, xarajatlar (yangi), kassa oqimi.
+* ✅ Reestr: summa = tarif × keldi ÷ min(darslar, 13) (`REESTR_DARS_SONI`); to'liq oy — to'liq tarif (oldin 659 000 chiqardi).
+
+## Navbatda (01.12 qarorlari)
+* 🔴 **JSHSHIR**: o'quvchi reestr qilinganda JSHSHIR (14 raqam) so'ralsin — bazada shu orqali aniqlanadi (`reestr_malumot`).
+* 🔴 **Kelajak edu** ulangach reestr davomati u yerdan avtomatik olinadi, qo'lda belgilanmaydi (faqat reestr o'quvchilar).
+* 🟡 Reestr jadvalida «Davomat %» — hozir o'tgan darslarga nisbatan (1 darsdan 1 ta → 100%). Savol: 13 ga nisbatan ko'rsatilsinmi?
+* 🟡 Reestr: oyda 12 ta dars bo'lsa — 12 ga bo'linadi (to'liq qatnashsa to'liq tarif). Tasdiqlash kerak: davlat 12/13 to'laydimi?
+
 Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪ kichik / keyinroq.
 
 ## ✅ 1. Telegram bot — «Bot hali sozlanmagan (Vault: telegram_bot_token)»
@@ -7,7 +22,7 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
 * Tuzatildi (01.12): to'g'ri nom bilan qayta qo'yildi. Tekshirildi: getMe ok, menyu tugmasi → sayt → `mini/`, imzo tekshiruvi ishlaydi.
 * ⚪ Hozirgi bot vaqtinchalik (`@asasdassddasd_bot`). Doimiy bot ochilsa — faqat Vault'dagi tokenni almashtirish kifoya.
 
-## 🔴 0. Ketib, qaytib kelgan o'quvchilar — noyabr hisobi 0 (Afruza va yana 5 kishi)
+## ✅ 0. Ketib, qaytib kelgan o'quvchilar — noyabr hisobi 0 (Afruza va yana 5 kishi) — tuzatildi 01.12 (0016)
 * Sabab: guruh tarixida «ketdi» yozuvi bor, keyin o'sha/boshqa guruhga qaytgan. `hisobla()` «ketgan oyi — 0» qoidasini
   oxirgi «ketdi» bo'yicha qo'llaydi — qaytib kelganini hisobga olmaydi.
 * Ta'sir (noyabr hozir 0): I-1058 Karimboyeva Afruza (7-guruh, 01–03.11 ketdi → 03.11 qaytdi, to'lagan 200 000 dekabrga o'tib ketgan,
@@ -41,7 +56,7 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
   * Yangi versiya chiqsa — «Yangilash» xabari (eski kesh qolib ketmasin).
   * Sessiya: hozir Supabase sessiyasi muddatsiz (yangilanib turadi) + PIN har 60 daqiqada — «istalgan paytda kirish» uchun mos.
 
-## 🔴 4. Oy avtomatik yopilishi juda erta
+## ✅ 4. Oy avtomatik yopilishi juda erta — tuzatildi 01.12 (0016: admin yopadi, qulf, «Oyni yopish» sahifasi, noyabr qayta ochildi)
 * `kunlik_ish()` (har kuni 00:05 Toshkent) o'tgan oyni **1-sana kechasi** yopadi. Noyabr 01.12 00:05 da yopildi,
   o'qituvchilar 00:35 gacha davomat belgilagan. Yopilgan oyda reestr davomati o'zgarsa ham puli qayta hisoblanmaydi.
 * Murodbek guruhida noyabrning 12 darsidan **8 tasida birorta belgi yo'q** — noyabr yopilib bo'lgan.
