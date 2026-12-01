@@ -589,9 +589,10 @@
         const tgQ = Object.keys(tg).map(n => { const t = tg[n], k = Math.min(t.keldi, t.umumiy), km = Math.min(t.kelmadi, t.umumiy - k);
           return `<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:3px"><span class="small" style="min-width:0;flex:0 1 auto">${esc(n)}</span>
             <span class="num" style="letter-spacing:1px;font-size:11px;color:var(--muted);word-break:break-all">${ketma(k, km, t.umumiy)}</span><b class="small">${k} / ${t.umumiy}</b></div>`; }).join("");
+        const qoshB = `<button class="btn sm ok" data-qosh="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:6px">${ic("plus")} Fanga qo'shish</button>`;
         const pill = r.holat === "ok" ? "" : r.holat === "jshshir" ? `<span class="pill red">Bizda topilmadi</span><br>
-          <button class="btn sm pri" data-ulash="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:6px">${ic("users")} Biriktirish</button>`
-          : `<span class="pill amber">Bizda ${esc(kunM(r.kunlar))} kunlari fan yo'q</span><br><span class="small faint">Fanni tanlang yoki o'quvchini shu kunlardagi guruhga qo'shing</span>`;
+          <button class="btn sm pri" data-ulash="${esc(r.pinfl)}|${esc(r.kunlar || "")}" style="margin-top:6px">${ic("users")} Biriktirish</button> ${qoshB}`
+          : `<span class="pill amber">Bizda ${esc(kunM(r.kunlar))} kunlari fan yo'q</span><br><span class="small faint">Fanni tanlang yoki shu kunlardagi guruhga qo'shing</span><br>${qoshB}`;
         return `<tr><td class="first"><b>${esc(r.fish)}</b><br><span class="pill blue" style="font-size:11px;padding:1px 7px">${esc(kunM(r.kunlar))}</span></td>
           <td data-l="Kelajak edu">${tgQ}${Object.keys(tg).length > 1 ? `<div class="small" style="border-top:1px solid var(--line2);padding-top:3px;margin-top:2px">Hisobga (bir kun bir marta): <b>${r.keldi} / ${r.umumiy}</b></div>` : ""}</td>
           <td data-l="Bizda">${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}">${esc(r.ism)}</a><br><span class="small faint">${esc(r.fan || "")} · ${esc(r.guruh || "")} · ${esc(r.kod)}${r.qolda ? " · qo'lda" : ""}</span>` : pill}${tanlov(r)}</td>
@@ -661,6 +662,27 @@
             }
           }
           m.yop(); API.keshTozala(); toast("Biriktirildi — summalar qayta hisoblandi", "ok"); App.route(); };
+      });
+      // «Fanga qo'shish»: bola shu fanga reestr bo'lib yoziladi, dars kunlari mos guruhga avtomatik qo'shiladi
+      const lat = t => { const m = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "s", ч: "ch", ш: "sh", ъ: "", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o'", қ: "q", ғ: "g'", ҳ: "h" };
+        return String(t || "").toLowerCase().replace(/[а-яёўқғҳ]/g, c => m[c] ?? c).replace(/`/g, "'").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase() + w.slice(1)).join(" "); };
+      el.querySelectorAll("[data-qosh]").forEach(btn => btn.onclick = () => {
+        const [pin, kn] = btn.dataset.qosh.split("|"), r = qat.find(x => x.pinfl === pin && (x.kunlar || "") === kn), yangiBola = r.holat === "jshshir";
+        const gOpt = fan => { const gl = d.guruhlarK.filter(g => g.fan === Number(fan)), mos = gl.filter(g => g.kunlar === kn);
+          return gl.map(g => `<option value="${g.id}" ${mos[0] && mos[0].id === g.id ? "selected" : ""}>${esc(g.nom)} · ${esc(kunM(g.kunlar))}${g.oqt ? " · " + esc(g.oqt) : ""}${g.kunlar === kn ? " ✓ kunlari mos" : ""}</option>`).join("") || `<option value="">Bu fanda guruh yo'q</option>`; };
+        const m = modal({ sarl: "Fanga qo'shish", html: `<div class="note blue" style="margin-bottom:12px"><div><b>${esc(r.fish)}</b><p>Kelajak edu: ${esc(kunM(r.kunlar))} kunlari · ${r.keldi} / ${r.umumiy}. Bola tanlangan fanga <b>reestr</b> bo'lib yoziladi va guruhga qo'shiladi (boshlanishi — Kelajak'dagi birinchi dars kuni).</p></div></div>
+          <div class="form">${yangiBola ? `<div class="fld full"><label>FISH (bizda yo'q — yangi o'quvchi)</label><input class="inp" id="qf" value="${esc(lat(r.fish))}"></div>` : ""}
+            <div class="fld"><label>Fan</label><select class="inp" id="qn">${d.fanlar.map(f => `<option value="${f.id}">${esc(f.nom)}</option>`).join("")}</select></div>
+            <div class="fld"><label>Guruh</label><select class="inp" id="qg"></select></div>
+            <div class="fld"><label>Boshlanish (ixtiyoriy)</label><input class="inp" type="date" id="qs"><span class="small faint">Bo'sh — Kelajak'dagi birinchi dars kuni</span></div></div>`,
+          tugmalar: [{ matn: "Bekor" }, { matn: "Qo'shish", cls: "ok", f: async mm => {
+            const j = await API.soro("kelajakQosh", { pinfl: r.pinfl, kunlar: r.kunlar || "", fan: qiy(mm, "#qn"), guruh: qiy(mm, "#qg"), sana: qiy(mm, "#qs"), fish: yangiBola ? qiy(mm, "#qf") : "", oy: d.oy });
+            API.keshTozala(); toast(`Qo'shildi: ${j.kod} · ${j.fan} · ${j.guruh}`, "ok"); App.route(); } }] });
+        const qn = m.el.querySelector("#qn"), qg = m.el.querySelector("#qg");
+        // kunlari mos guruhi bor fan oldindan tanlanadi
+        const mosFan = d.fanlar.find(f => d.guruhlarK.some(g => g.fan === f.id && g.kunlar === kn) && !(r.variant || []).some(v => v.fan === f.nom));
+        if (mosFan) qn.value = mosFan.id;
+        const yangila = () => { qg.innerHTML = gOpt(qn.value); }; qn.onchange = yangila; yangila();
       });
       el.querySelectorAll("[data-bir]").forEach(s => s.onchange = async () => {
         const [pinfl, kunlar] = s.dataset.bir.split("|");
