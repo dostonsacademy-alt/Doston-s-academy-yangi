@@ -353,11 +353,15 @@
           narx: qiy(el, "#on") === "" ? "" : Math.round(Number(qiy(el, "#on").replace(/\s/g, ""))), reestr: qiy(el, "#or"), qosh: qiy(el, "#oq"), jshshir: qiy(el, "#oj") };
         if (!yangi) { p.holat = qiy(el, "#oh"); p.ketgan = qiy(el, "#ok"); if (p.guruh !== t.guruh) p.otishSana = qiy(el, "#os"); }
         let r;
-        try { r = await API.soro("oquvchiSaqla", p); }
-        catch (e) {
-          if (e.kod !== "TAKROR") throw e;
-          if (!(await tasdiq(esc(e.message), "Ha, qo'shilsin"))) return false;
-          r = await API.soro("oquvchiSaqla", Object.assign(p, { majbur: true }));
+        for (let i = 0; i < 3 && !r; i++) {   // kerak bo'lsa so'raydi: bir xil ismli o'quvchi / bitta bolani birlashtirish
+          try { r = await API.soro("oquvchiSaqla", p); }
+          catch (e) {
+            if (e.kod === "TAKROR" && !p.majbur) { if (!(await tasdiq(esc(e.message), "Ha, qo'shilsin"))) return false; p.majbur = true; continue; }
+            if (e.kod === "BIRLASHTIR" && !p.birlashtir) {
+              if (!(await tasdiq(`${esc(e.message)}<p class="small muted" style="margin:10px 0 0">Bitta bola bazada ikki marta yozilgan bo'lsa (masalan matematikada bir ism, ingliz tilida boshqacha) — bitta yozuvga birlashtiriladi. Ikkala fan, to'lovlar, davomat va guruhlar saqlanadi; hech narsa o'chirilmaydi.</p>`, "Ha, bitta bola — birlashtirish"))) return false;
+              p.birlashtir = true; continue; }
+            throw e;
+          }
         }
         API.keshTozala();
         toast(`${yangi ? "Qo'shildi" : "Saqlandi"}: ${r.id}`, "ok");

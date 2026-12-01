@@ -97,11 +97,11 @@ select case when t.ulush_oyi = '2026-11-01' and t.ulush = 65000 then 'PASS' else
   from public.tolov_taqsimot t join public.yozilishlar y on y.id = t.yozilish_id where y.kod = 'I-K' and t.oy = '2026-11-01';
 -- 9) JSHSHIR: reestr o'quvchida majburiy, 14 raqam, boshqa o'quvchida takrorlanmaydi
 do $$ declare o int := (select oquvchi_id from public.yozilishlar where kod = 'I-R'); o2 int := (select oquvchi_id from public.yozilishlar where kod = 'I-S'); begin
-  begin perform public.jshshir_yoz(o, null, true); raise notice 'FAIL  JSHSHIRsiz reestr o''tdi'; exception when others then raise notice 'PASS  JSHSHIRsiz reestr: %', left(sqlerrm, 45); end;
-  begin perform public.jshshir_yoz(o, '123', true); raise notice 'FAIL  qisqa JSHSHIR o''tdi'; exception when others then raise notice 'PASS  qisqa JSHSHIR rad etildi'; end;
-  perform public.jshshir_yoz(o, '1234 5678 9012 34', true);
-  begin perform public.jshshir_yoz(o2, '12345678901234', true); raise notice 'FAIL  takror JSHSHIR o''tdi'; exception when others then raise notice 'PASS  takror JSHSHIR rad etildi'; end;
-  perform public.jshshir_yoz(o, null, true);   -- bor bo'lsa — qayta so'ralmaydi
+  begin perform public.jshshir_yoz(o, null, true, false, null); raise notice 'FAIL  JSHSHIRsiz reestr o''tdi'; exception when others then raise notice 'PASS  JSHSHIRsiz reestr: %', left(sqlerrm, 45); end;
+  begin perform public.jshshir_yoz(o, '123', true, false, null); raise notice 'FAIL  qisqa JSHSHIR o''tdi'; exception when others then raise notice 'PASS  qisqa JSHSHIR rad etildi'; end;
+  perform public.jshshir_yoz(o, '1234 5678 9012 34', true, false, null);
+  begin perform public.jshshir_yoz(o2, '12345678901234', true, false, null); raise notice 'FAIL  takror JSHSHIR o''tdi'; exception when others then raise notice 'PASS  takror JSHSHIR rad etildi'; end;
+  perform public.jshshir_yoz(o, null, true, false, null);   -- bor bo'lsa — qayta so'ralmaydi
   raise notice '%', case when (select jshshir from public.reestr_malumot where oquvchi_id = o) = '12345678901234' then 'PASS  JSHSHIR saqlandi' else 'FAIL  JSHSHIR saqlanmadi' end;
 end $$;
 rollback;
