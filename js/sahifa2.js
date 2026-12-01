@@ -43,7 +43,7 @@
         <details class="card" style="margin-top:16px"><summary class="card-h" style="padding-bottom:16px;cursor:pointer;color:var(--blue);font-weight:600">${ic("eye")} Qanday hisoblanadi?</summary><div class="card-b small" style="padding-top:0">
           <p>Reestr o'quvchining oylik summasi = <b>o'quvchi tarifi</b> × <b>kelgan darslar</b> ÷ <b>davlat shu oy to'laydigan darslar soni</b> (odatda 13; yuqorida har oy uchun o'zgartiriladi). Barcha ${d.darsSoni || 13} darsga kelsa — to'liq tarif.</p>
           <p><b>Ishlangan</b> — hozirgacha kelgan darslar uchun. <b>Prognoz</b> — qolgan darslarga hozirgi davomat foizi bilan kelsa. <b>Maksimal</b> — barcha darslarga kelsa.</p>
-          <p>Davlat puli keyingi oy «Davlat» usulida yoziladi. Kelajak edu (Face ID) bilan ulanganda davomat o'sha yerdan olinadi — hozircha jurnaldagi belgilar ishlatiladi.</p></div></details>`;
+          <p>Davlat puli keyingi oy «Davlat» usulida yoziladi. ${d.kelajak ? "Bu oydan davomat <b>Kelajak edu'dan</b> olinadi: tarif × kelgan ÷ Kelajak edu'dagi umumiy darslar." : "Bu oyda davomat jurnaldagi belgilar bo'yicha."}</p></div></details>`;
       el.innerHTML = h;
       oyBog(el);
       const rd = el.querySelector("#rDars");
@@ -64,7 +64,7 @@
     const holat = (r, k) => { const c = r.k[k]; if (!c) return null; return c[0] === true ? 1 : c[1] ? 0 : 2; };   // 1 keldi, 0 kelmadi (dars o'tilgan), 2 hali belgilanmagan
     const katak = (r, k) => { const h = holat(r, k); if (h === null) return `<td class="na"></td>`;
       const kel = `${d.oy}-${String(k).padStart(2, "0")}` > d.bugun;
-      return `<td class="cl ${h === 1 ? "t1" : h === 0 ? "t0" : "t2"} ${kel || d.yopiq ? "qulf" : ""}" data-k="${k}">${h === 1 ? "✓" : h === 0 ? "✕" : "○"}</td>`; };
+      return `<td class="cl ${h === 1 ? "t1" : h === 0 ? "t0" : "t2"} ${kel || d.yopiq || d.kelajak ? "qulf" : ""}" data-k="${k}">${h === 1 ? "✓" : h === 0 ? "✕" : "○"}</td>`; };
     function chiz() {
       const gr = [...new Set(d.qatorlar.map(r => r.guruh + " · " + r.fan))];
       const qat = d.qatorlar.filter(r => !guruhF || r.guruh + " · " + r.fan === guruhF);
@@ -75,6 +75,7 @@
           <span class="save-st" id="saveSt"></span>
           <select class="inp" id="gSel" style="width:auto"><option value="">Barcha guruhlar</option>${gr.map(g => `<option ${g === guruhF ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>${oySel(d.oylar, d.oy)}</div>
         ${d.yopiq ? `<div class="note" style="margin-bottom:14px">${ic("lock")}<div><b>Bu oy yopilgan</b><p>Davomat va summalar muzlatilgan — o'zgartirib bo'lmaydi.</p></div></div>` : ""}
+        ${d.kelajak ? `<div class="note blue" style="margin-bottom:14px">${ic("bank")}<div style="flex:1"><b>Bu oydan reestr davomati Kelajak edu'dan olinadi</b><p>Bu jadval — saytdagi belgilar (faqat ko'rish). Kelajak edu'dagi davomat, kelgan / umumiy darslar va summa — «Kelajak edu» sahifasida.</p></div><a class="btn sm" href="#/kelajak">Kelajak edu</a></div>` : ""}
         <div class="card"><div class="card-b tbl-wrap rj"><table class="grid-j"><thead><tr><th class="nm">O'quvchi</th>
           ${kunlar.map(k => { const dt = new Date(`${d.oy}-${String(k).padStart(2, "0")}T00:00`); return `<th class="${`${d.oy}-${String(k).padStart(2, "0")}` === d.bugun ? "bugun" : ""}">${k}<br><span class="faint">${KQ[dt.getDay()]}</span></th>`; }).join("")}
           <th class="r">Keldi</th>${d.admin ? `<th class="r">Summa</th>` : ""}</tr></thead><tbody>
@@ -518,6 +519,9 @@
             ${o.yopiq || o.joriy ? "" : `<div class="small muted" style="margin-bottom:6px">Yopishdan oldin tekshiring:</div>
               ${o.belgilanmagan.length ? o.belgilanmagan.map(x => `<a class="list-item" href="#/jurnal/${encodeURIComponent(x.fan)}/${encodeURIComponent(x.guruh)}?oy=${o.oy}"><span class="ic amber">${ic("cal")}</span><div class="tx"><b>${esc(x.guruh)} · ${esc(x.fan)}</b><span>${x.soni} ta dars belgilanmagan</span></div><span class="chev">${ic("chev")}</span></a>`).join("")
                 : `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>Hamma darslar belgilangan</b></div></div>`}
+              ${o.kelajakSinx && new Date(o.kelajakSinx) >= new Date(o.oy + "-01T00:00:00") ? (() => { const ox = new Date(o.oy + "-01T00:00:00"); ox.setMonth(ox.getMonth() + 1); const ok = new Date(o.kelajakSinx) >= ox;
+                  return `<a class="list-item" href="#/kelajak?oy=${o.oy}"><span class="ic ${ok ? "green" : "amber"}">${ic(ok ? "check" : "bank")}</span><div class="tx"><b>Kelajak edu: ${new Date(o.kelajakSinx).toLocaleString("uz-UZ", { dateStyle: "short", timeStyle: "short" })}</b><span>${ok ? "Oy tugagandan keyin yangilangan" : "Oy tugagandan keyin hali yangilanmagan — kompyuterda Kelajak edu'ga bir kiring"}</span></div><span class="chev">${ic("chev")}</span></a>`; })()
+                : `<a class="list-item" href="#/kelajak?oy=${o.oy}"><span class="ic amber">${ic("bank")}</span><div class="tx"><b>Kelajak edu ma'lumoti yo'q</b><span>Reestr puli uchun kompyuterda Kelajak edu'ga kiring</span></div><span class="chev">${ic("chev")}</span></a>`}
               ${o.narxsiz ? `<a class="list-item" href="#/oquvchilar?f=narxsiz"><span class="ic red">${ic("wallet")}</span><div class="tx"><b>${o.narxsiz} ta o'quvchining narxi yo'q</b><span>Ularning shu oy puli 0 bo'lib qoladi</span></div><span class="chev">${ic("chev")}</span></a>`
                 : `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>Hamma o'quvchida narx bor</b></div></div>`}`}
           </div>

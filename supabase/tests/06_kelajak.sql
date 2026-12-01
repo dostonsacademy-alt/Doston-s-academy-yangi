@@ -62,6 +62,10 @@ insert into public.kelajak_biriktirish (pinfl, togarak_id, yozilish_id) values (
 select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
 select case when pg_temp.oy('M-R', '2026-12-01') = 659200 and (select count(*) from public.kelajak_moslik('2026-12-01') where yozilish_id = 801) = 2 then 'PASS' else 'FAIL' end
        || '  qo''lda biriktirish: ikki qator bitta fanga (kelgan yig''indisi, umumiy — eng kattasi): ' || pg_temp.oy('M-R', '2026-12-01');
+-- reestr hisoboti (oy_tahlil) Kelajak edu sonlaridan: M-R — 16/16 → ishlangan = to'liq tarif, kelajak belgisi
+select case when (t ->> 'ish')::bigint = 659200 and (t ->> 'jami')::int = 16 and (t ->> 'kelajak')::boolean then 'PASS' else 'FAIL' end
+       || '  reestr hisoboti Kelajak edu''dan: ' || (t ->> 'kel') || '/' || (t ->> 'jami') || ', ishlangan ' || (t ->> 'ish')
+  from jsonb_array_elements(public.oy_tahlil('2026-12-01') -> 'talaba') t where t ->> 'id' = 'M-R';
 -- bir to'garakda ikki qator saqlanadi (kelajak_id har xil)
 select public.kelajak_yukla('sinov-kalit', '2026-12', jsonb_build_array(
   jsonb_build_object('id', 11, 'pinfl', '11111111111111', 'extraActivityId', 500, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun(array[2,1,0])),

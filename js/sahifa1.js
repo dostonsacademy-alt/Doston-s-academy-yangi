@@ -6,7 +6,7 @@
   const jurnalH = (fan, guruh) => `#/jurnal/${encodeURIComponent(fan)}/${encodeURIComponent(guruh)}`;
   const salom = () => { const s = new Date().getHours(); return s < 5 ? "Xayrli tun" : s < 12 ? "Xayrli tong" : s < 18 ? "Xayrli kun" : "Xayrli kech"; };
   const bugunMatn = () => { const d = new Date(); return `${d.getDate()}-${UI.OYLAR[d.getMonth()].toLowerCase()}, ${KUN[d.getDay()].toLowerCase()}`; };
-  const DIQ = { davomat: ["cal", "amber"], xato: ["alert", "red"], guruh: ["teacher", "amber"], narx: ["wallet", "red"], tarix: ["log", "amber"], tolov: ["wallet", "red"], oqt: ["teacher", "amber"], takror: ["users", "blue"], oy: ["lock", "red"], jshshir: ["bank", "amber"] };
+  const DIQ = { davomat: ["cal", "amber"], xato: ["alert", "red"], guruh: ["teacher", "amber"], narx: ["wallet", "red"], tarix: ["log", "amber"], tolov: ["wallet", "red"], oqt: ["teacher", "amber"], takror: ["users", "blue"], oy: ["lock", "red"], jshshir: ["bank", "amber"], kelajak: ["bank", "amber"] };
 
   function diqqatHTML(d) {
     if (!d.length) return `<div class="list-item">${`<span class="ic green">${ic("check")}</span>`}<div class="tx"><b>Hammasi joyida</b><span>Hozircha e'tibor talab qiladigan narsa yo'q</span></div></div>`;
@@ -198,7 +198,10 @@
       chiz();
     }
 
+    const kelajakR = r => d.kelajak && r.reestr;   // bu oydan reestr davomati Kelajak edu'dan
+    const kelajakT = r => `<button class="tg" disabled title="Reestr davomati Kelajak edu'dan olinadi">K ${r.K && r.K[1] ? `${r.K[0]}/${r.K[1]}` : "—"}</button>`;
     function holatD(qat, i, otdi) {
+      if (kelajakR(qat)) return kelajakT(qat);
       const v = qat.D[i];
       if (v === null) return `<button class="tg" disabled title="Bu kuni guruhda emas">—</button>`;
       // telefonda faqat belgi (✓ / ✕ / bo'sh), kompyuterda yozuv bilan
@@ -219,6 +222,7 @@
         <span class="save-st" id="saveSt"></span>
         ${d.oylar.length > 1 ? `<select class="inp" id="oySel" style="width:auto">${d.oylar.map(o => `<option value="${o}" ${o === d.oy ? "selected" : ""}>${oyNomi(o)}</option>`).join("")}</select>` : ""}</div>
         <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${t}</button>`).join("")}</div>
+        ${d.kelajak && d.qatorlar.some(r => r.reestr) ? `<div class="note blue" style="margin-bottom:14px">${ic("bank")}<div><b>Reestr o'quvchilar davomati Kelajak edu'dan olinadi</b><p>Ular uchun «Keldi» belgilanmaydi — «K 9/13» Kelajak edu'dagi kelgan / umumiy darslar. Vazifa va test ballari saytda belgilanadi.</p></div></div>` : ""}
         ${d.yopiq ? `<div class="note" style="margin-bottom:14px">${ic("lock")}<div><b>${oyNomi(d.oy)} yopilgan — faqat ko'rish</b><p>Davomat, vazifa va test ballarini o'zgartirib bo'lmaydi. Zarur bo'lsa admin «Oyni yopish» sahifasida oyni qayta ochadi.</p></div></div>` : ""}`;
       if (!d.darslar.length && !d.testlar.length) { el.innerHTML = h + `<div class="card empty">Bu oyda dars yo'q. Guruhning dars kunlari yozilganini tekshiring.</div>`; bog(); return; }
       if (tab === "dav") {
@@ -227,7 +231,7 @@
           return `<button class="dchip ${i === darsI ? "on" : ""} ${s.ochiq ? "" : "yopiq"} ${otdiF(i) ? "otdi" : ""} ${s.sana === d.bugun ? "bugun" : ""}" data-dars="${i}"><b>${dd ? dd.getDate() : "?"}</b><small>${s.sana === d.bugun ? "bugun" : dd ? KUNQ[dd.getDay()] : ""}</small></button>`; }).join("")}</div>`;
         h += `<div class="card"><div class="card-h" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px">
           <div style="flex:1"><h3>${dt ? `${dt.getDate()}-${UI.OYLAR[dt.getMonth()].toLowerCase()}, ${KUN[dt.getDay()].toLowerCase()}` : "Dars"}</h3>
-          <p id="kelSoni">${x.ochiq ? (otdi ? `Keldi: ${d.qatorlar.filter(r => r.D[darsI] === 1).length} / ${d.qatorlar.filter(r => r.D[darsI] !== null).length}` : "Hali hech kim belgilanmagan") : "Bu dars hali ochilmagan — dars kuni soat 07:00 da ochiladi"}</p></div>
+          <p id="kelSoni">${x.ochiq ? (otdi ? `Keldi: ${d.qatorlar.filter(r => !kelajakR(r) && r.D[darsI] === 1).length} / ${d.qatorlar.filter(r => !kelajakR(r) && r.D[darsI] !== null).length}` : "Hali hech kim belgilanmagan") : "Bu dars hali ochilmagan — dars kuni soat 07:00 da ochiladi"}</p></div>
           ${x.ochiq ? `<button class="btn sm" id="hammaKeldi">${ic("check")} Hammasi keldi</button>` : ""}</div>
           ${x.ochiq ? `<div class="jbosh"><span>Keldi</span><span>Vazifa</span></div>` : ""}${x.ochiq ? d.qatorlar.map((r, k) => `<div class="jrow ${r.faol ? "" : "soya"}" data-id="${esc(r.id)}"><span class="n">${r.faol ? k + 1 : ""}</span><div class="nm"><b>${esc(r.ism)}</b>${r.reestr ? '<span class="pill violet" style="font-size:11px;padding:1px 7px">reestr</span> ' : ""}${!r.faol ? `<span class="small faint izoh">${esc(r.belgi || "ketgan")}</span>` : ""}</div>
             ${holatD(r, darsI, otdi)} ${holatV(r, darsI)}</div>`).join("") : `<div class="empty">${ic("lock")}<p>Dars ochilgach shu yerda belgilaysiz.</p></div>`}
@@ -255,7 +259,7 @@
           <tr><th class="nm"></th>${d.darslar.map(() => `<th class="faint">D</th><th class="faint">V</th>`).join("")}</tr></thead><tbody>
           ${d.qatorlar.map(r => `<tr data-id="${esc(r.id)}" class="${r.faol ? "" : "soya"}"><td class="nm">${esc(r.ism)}${!r.faol ? `<br><span class="faint small">${esc(r.belgi || "ketgan")}</span>` : ""}</td>${d.darslar.map((s, i) => {
             const a = r.D[i], b = r.V[i];
-            return (a === null ? `<td class="na">·</td>` : `<td class="cl t${a}" data-c="${s.d}" data-k="D" data-i="${i}">${a ? "✓" : otdiF(i) ? "✗" : "○"}</td>`) +
+            return (kelajakR(r) ? `<td class="na" title="Kelajak edu'dan">K</td>` : a === null ? `<td class="na">·</td>` : `<td class="cl t${a}" data-c="${s.d}" data-k="D" data-i="${i}">${a ? "✓" : otdiF(i) ? "✗" : "○"}</td>`) +
               (b === null ? `<td class="na">·</td>` : `<td class="cl v${b}" data-c="${s.v}" data-k="V" data-i="${i}">${b ? "✓" : "○"}</td>`); }).join("")}</tr>`).join("")}
           </tbody></table></div></div><p class="small muted">D — davomat, V — uyga vazifa. Katakni bosing: belgi qo'yiladi / olinadi. Kulrang nuqta — o'sha kuni guruhda emas yoki dars hali ochilmagan.</p>`;
       }
@@ -288,7 +292,7 @@
       };
       el.querySelectorAll(".jrow .tg:not([disabled])").forEach(b => b.onclick = () => tgBos(b));
       const hk = el.querySelector("#hammaKeldi");
-      if (hk) hk.onclick = () => { const x = d.darslar[darsI]; d.qatorlar.forEach(r => { if (r.D[darsI] === 0 && r.faol) { r.D[darsI] = 1; qoy(r.id, x.d, true); } }); chiz(); st("O'zgarish bor…"); };
+      if (hk) hk.onclick = () => { const x = d.darslar[darsI]; d.qatorlar.forEach(r => { if (r.D[darsI] === 0 && r.faol && !kelajakR(r)) { r.D[darsI] = 1; qoy(r.id, x.d, true); } }); chiz(); st("O'zgarish bor…"); };
       el.querySelectorAll("td.cl").forEach(c => c.onclick = () => {
         const id = c.closest("tr").dataset.id, r = d.qatorlar.find(x => x.id === id), i = Number(c.dataset.i), arr = c.dataset.k === "D" ? r.D : r.V;
         const oldin = otdiF(i); arr[i] = arr[i] === 1 ? 0 : 1; qoy(id, Number(c.dataset.c), arr[i] === 1); st("O'zgarish bor…");
