@@ -114,3 +114,9 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
 * **Tezkor yo'l (token kerak emas):** oy oxirida admin shu Excel'ni yuklab, saytga beradi → JSHSHIR bo'yicha moslanadi →
   reestr puli Kelajak edu'dagi «kelgan ÷ umumiy darslar» bo'yicha. Kengaytma (avtomatik) — keyingi bosqich.
 * Haqiqiy fayl va undagi shaxsiy ma'lumotlar repoga qo'yilmaydi.
+* **Aniqlandi (01.12):** «Umumiy darslar soni»ni Kelajak edu'dagi **dars jadvali** belgilaydi — to'garak va oyga qarab o'zgaradi
+  (noyabr: 12 / 13, dekabr: 14 ham bor). Demak reestr maxraji = Kelajak edu'dagi umumiy darslar (har o'quvchi / to'garak / oy uchun),
+  yagona «13» emas. Hozircha vaqtincha: `reestr_oy` (oy bo'yicha, standart 13) — ulangach Kelajak edu raqami bilan almashtiriladi.
+* **Aniqlandi:** Kelajak edu'da «Ingliz tili» yo'q — ingliz tili o'quvchilari boshqa fan/to'garak nomi bilan yozilgan
+  (masalan «Rus tili kursi»). To'garak ↔ bizdagi fan/guruh moslash jadvali kerak — keyin hal qilinadi.
+* Kelajak edu ichki so'rovi: **GetAllStudentAttendances** (XHR) — davomat ro'yxati shundan keladi. URL, parametrlar va javob tuzilmasi kutilmoqda.
