@@ -555,4 +555,64 @@
       const t = q.oy && el.querySelector("#oy-" + q.oy); if (t) t.scrollIntoView({ block: "start" });
     });
   };
+  // ============================================================ KELAJAK EDU (admin): kalit, to'garak → guruh, solishtirish
+  S.kelajak = async (el, arg, q) => {
+    await App.yukla(el, "kelajak", {}, d => {
+      const vaqt = v => v ? new Date(v).toLocaleString("uz-UZ", { dateStyle: "short", timeStyle: "short" }) : "—";
+      const qator = (r) => {
+        const otilmagan = Math.max(r.umumiy - r.otilgan, 0);
+        const ketma = "✓".repeat(r.keldi) + "✕".repeat(r.kelmadi) + "○".repeat(otilmagan);
+        const pill = r.holat === "ok" ? "" : r.holat === "jshshir" ? `<span class="pill red">JSHSHIR bizda yo'q</span>` : `<span class="pill amber">To'garakni guruhga biriktiring</span>`;
+        return `<tr><td class="first"><b>${esc(r.fish)}</b><br><span class="small faint">${esc(r.togarak)}</span></td>
+          <td data-l="Kelajak edu"><span class="num" style="letter-spacing:1px;font-size:12px;color:var(--muted);word-break:break-all;white-space:normal" title="✓ keldi · ✕ kelmadi · ○ hali o'tilmagan">${ketma || "—"}</span><br><b>${r.keldi}</b> / ${r.umumiy} <span class="small faint">(o'tilgan ${r.otilgan})</span></td>
+          <td data-l="Bizda">${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}">${esc(r.ism)}</a><br><span class="small faint">${esc(r.guruh || "")} · ${esc(r.kod)}</span>` : pill}</td>
+          <td class="r" data-l="Sayt davomati">${r.saytJami ? `${r.saytKel} / ${r.saytJami}` : "—"}</td>
+          <td class="r num" data-l="Bizdagi summa">${r.summa == null ? "—" : som(r.summa)}</td>
+          <td class="r num bold" data-l="Kelajak bo'yicha" style="color:${r.kelajakSumma != null && r.summa != null && r.kelajakSumma !== r.summa ? "var(--amber)" : "inherit"}">${r.kelajakSumma == null ? "—" : som(r.kelajakSumma)}</td></tr>`;
+      };
+      const S0 = d.sinx;
+      el.innerHTML = `<div class="head-row"><div><h1 class="page">Kelajak edu</h1><p class="sub" style="margin:0">Reestr davomati kelajak.uzedu.uz dan — Chrome kengaytmasi orqali</p></div></div>
+        <div class="note ${d.pul ? "blue" : ""}" style="margin-bottom:16px">${ic("bank")}<div><b>${oyNomi(d.oy)}: ${d.pul ? "reestr puli Kelajak edu davomati bo'yicha" : "faqat hisobot (solishtirish) — pul saytdagi davomat bo'yicha"}</b>
+          <p>Pul hisobi ${oyNomi(d.pulOyi)} dan boshlab: tarif × kelgan ÷ Kelajak edu'dagi umumiy darslar. Sanalarga qaralmaydi — faqat sonlar.${d.yopiq ? " Bu oy yopilgan — yangi ma'lumot qabul qilinmaydi." : ""}</p></div></div>
+        <div class="grid g3 keep2" style="margin-bottom:16px">
+          <div class="card kpi ${S0 ? "green" : "amber"}"><div class="v" style="font-size:18px">${S0 ? vaqt(S0.vaqt) : "Hali yo'q"}</div><div class="l">Oxirgi yangilanish</div>
+            <div class="d">${S0 ? `${esc(S0.oy)}: ${S0.soni} ta qator${S0.tokenTugash ? `<br>Kelajak sessiyasi: ${vaqt(S0.tokenTugash)} gacha` : ""}` : "Kengaytmani o'rnating va Kelajak edu'ga kiring"}<br>${oyNomi(d.oy)} uchun: <b>${vaqt(d.oySinx)}</b></div></div>
+          <div class="card kpi"><div class="v num">${d.qatorlar.filter(r => r.holat === "ok").length}<small>/ ${d.qatorlar.length}</small></div><div class="l">Moslandi</div>
+            <div class="d">JSHSHIR topilmadi: <b>${d.qatorlar.filter(r => r.holat === "jshshir").length}</b> · to'garak biriktirilmagan: <b>${d.qatorlar.filter(r => r.holat === "togarak").length}</b></div></div>
+          <div class="card kpi ${d.yoqlar.length ? "red" : ""}"><div class="v num">${d.yoqlar.length}<small>ta</small></div><div class="l">Bizda reestr, Kelajak edu'da topilmadi</div><div class="d">JSHSHIR yozilmaganlar: <b>${d.yoqlar.filter(x => !x.jshshir).length}</b></div></div></div>
+        <div class="grid g2" style="margin-bottom:16px">
+          <div class="card" style="min-width:0"><div class="card-h"><h3>1. Kengaytmani o'rnatish (bir marta)</h3></div><div class="card-b small">
+            <ol style="margin:0;padding-left:18px;line-height:1.7">
+              <li><a href="kengaytma.zip" download><b>kengaytma.zip</b></a> ni yuklab oling va papkaga chiqaring (o'ng tugma → «Extract all»).</li>
+              <li>Chrome'da <b>chrome://extensions</b> ni oching, o'ng yuqorida <b>Developer mode</b> ni yoqing.</li>
+              <li><b>Load unpacked</b> → chiqarilgan <b>kengaytma</b> papkasini tanlang.</li>
+              <li>Pastdagi «Yangi kalit» bilan kalit oling → kengaytma belgisini (yuqorida, 🧩) bosing → kalitni qo'yib «Saqlash».</li>
+              <li>kelajak.uzedu.uz ga OneID bilan kiring — davomat o'zi yuboriladi. Sahifa ochiq tursa — har 10 daqiqada. 2–3 kunda bir kirish yetarli.</li></ol>
+            <p class="muted" style="margin:10px 0 0">Kelajak edu kirish tokeni (12 soat amal qiladi) brauzerdan chiqmaydi — kengaytma uni faqat Kelajak edu'ning o'zida ishlatadi. Oy tugagach, oyni yopishdan oldin bir marta kiring.</p>
+            <button class="btn pri" id="kKalit" style="margin-top:12px">${ic("shield")} Yangi kalit${d.kalit ? " (eskisi bekor bo'ladi)" : ""}</button></div></div>
+          <div class="card" style="min-width:0"><div class="card-h"><h3>2. To'garak → bizdagi guruh</h3><p>Kelajak edu'dagi fan nomi bizdagidan farq qilishi mumkin (ingliz tili — «Rus tili kursi», «Fizika»...). Bir marta biriktiring.</p></div>
+            ${d.togaraklar.length ? `<div class="card-b tbl-wrap"><table class="tbl"><thead><tr><th>Kelajak edu to'garagi</th><th class="r">O'quvchi</th><th>Bizdagi guruh</th></tr></thead><tbody>
+              ${d.togaraklar.map(t => `<tr><td>${esc(t.nom)}<br><span class="small faint">${esc(t.turi)} · #${t.id}</span></td><td class="r">${t.soni}</td>
+                <td><select class="inp" data-tg="${t.id}" style="min-width:0;max-width:100%"><option value="">— biriktirilmagan —</option>${d.guruhlar.map(g => `<option value="${g.id}" ${g.id === t.guruh ? "selected" : ""}>${esc(g.nom)}</option>`).join("")}</select></td></tr>`).join("")}
+              </tbody></table></div>` : `<div class="empty">Kengaytma ma'lumot yuborgach chiqadi</div>`}
+            <p class="small muted" style="margin:0;padding:0 20px 16px">Biriktirilmagan bo'lsa ham: bolaning bitta reestr fani bo'lsa — JSHSHIR bo'yicha o'zi moslanadi.</p></div></div>
+        <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Solishtirish · ${oyNomi(d.oy)}</h3><p>Kelajak edu'dagi kelgan / umumiy darslar (ketma-ket: ✓ keldi, ✕ kelmadi, ○ hali o'tilmagan) va bizdagi summa</p></div>
+          <div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Kelajak edu</th><th>Davomat</th><th>Bizda</th><th class="r">Sayt davomati</th><th class="r">Bizdagi summa</th><th class="r">Kelajak bo'yicha</th></tr></thead><tbody>
+            ${d.qatorlar.map(qator).join("") || `<tr><td colspan="6" class="empty">Bu oy uchun Kelajak edu ma'lumoti hali kelmagan</td></tr>`}</tbody></table></div></div>
+        ${d.yoqlar.length ? `<div class="card"><div class="card-h"><h3>Bizda reestr, Kelajak edu'da topilmadi</h3><p>JSHSHIR yozilmagan yoki noto'g'ri bo'lishi mumkin</p></div>
+          ${d.yoqlar.map(x => `<a class="list-item" href="#/oquvchi/${encodeURIComponent(x.kod)}"><span class="ic ${x.jshshir ? "amber" : "red"}">${ic("grad")}</span><div class="tx"><b>${esc(x.ism)}</b><span>${esc(x.guruh)} · ${esc(x.fan)} · ${x.jshshir ? "JSHSHIR bor, Kelajak edu'da yo'q" : "JSHSHIR yozilmagan"}</span></div><span class="chev">${ic("chev")}</span></a>`).join("")}</div>` : ""}`;
+      el.querySelector("#kKalit").onclick = async () => {
+        if (d.kalit && !(await tasdiq("Yangi kalit olinsa, eski kalit ishlamay qoladi — kengaytmaga yangisini qo'yasiz. Davom etilsinmi?", "Ha, yangi kalit"))) return;
+        const r = await API.soro("kelajakKalit", {});
+        modal({ sarl: "Sinxron kaliti", html: `<p style="margin-top:0">Shu kalitni kengaytma oynasiga qo'ying. U <b>faqat hozir</b> ko'rsatiladi.</p>
+          <input class="inp num" id="kk" readonly value="${esc(r.kalit)}" style="font-size:15px"><button class="btn" id="kkN" style="margin-top:8px">Nusxalash</button>`, tugmalar: [{ matn: "Tayyor", cls: "pri" }] });
+        const b = document.getElementById("kkN"); if (b) b.onclick = () => { const i = document.getElementById("kk"); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand("copy"); } toast("Nusxalandi", "ok"); };
+        API.keshTozala();
+      };
+      el.querySelectorAll("[data-tg]").forEach(s => s.onchange = async () => {
+        try { await API.soro("kelajakMos", { togarak: Number(s.dataset.tg), guruh: s.value }); API.keshTozala(); toast("Biriktirildi — summalar qayta hisoblandi", "ok"); App.route(); }
+        catch (e) { toast(e.message, "err"); }
+      });
+    });
+  };
 })();

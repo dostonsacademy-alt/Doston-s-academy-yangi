@@ -133,7 +133,7 @@
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlar"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilar"], ["#/reestr", "bank", "Reestr"],
         ["#/tolovlar", "wallet", "To'lovlar"], ["#/qarzdorlar", "alert", "Qarzdorlar"], ["#/hisobotlar", "chart", "Hisobotlar"]]]);
       s.push(["Boshqaruv", API.MINI ? [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/sorovlar", "bell", "So'rovlar"], ["#/amallar", "log", "Amallar jurnali"]]
-        : [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/oyyopish", "lock", "Oyni yopish"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sorovlar", "bell", "So'rovlar"], ["#/sozlamalar", "gear", "Sozlamalar"], ["#/amallar", "log", "Amallar jurnali"]]]);
+        : [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/oyyopish", "lock", "Oyni yopish"], ["#/kelajak", "bank", "Kelajak edu"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sorovlar", "bell", "So'rovlar"], ["#/sozlamalar", "gear", "Sozlamalar"], ["#/amallar", "log", "Amallar jurnali"]]]);
       if (!API.MINI) s.push(["Hisob", [["#/profil", "user", "Profil"]]]);
     } else {
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlarim"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilarim"], ["#/reestr", "bank", "Reestr"], ["#/qarzdorlar", "alert", "To'lov holati"]]]);

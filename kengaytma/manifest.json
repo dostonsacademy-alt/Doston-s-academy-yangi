@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Doston Academy — Kelajak edu",
+  "version": "1.0.0",
+  "description": "Kelajak edu (kelajak.uzedu.uz) dagi reestr davomatini Doston Academy saytiga yuboradi. Kirish tokeni brauzerdan chiqmaydi.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://kelajak.uzedu.uz/*", "https://htrzsqsajcdffnjgunpl.supabase.co/*"],
+  "background": { "service_worker": "fon.js" },
+  "content_scripts": [{ "matches": ["https://kelajak.uzedu.uz/*"], "js": ["ichki.js"], "run_at": "document_idle" }],
+  "action": { "default_popup": "oyna.html", "default_title": "Doston Academy — Kelajak edu", "default_icon": { "16": "ikon16.png", "48": "ikon48.png", "128": "ikon128.png" } },
+  "icons": { "16": "ikon16.png", "48": "ikon48.png", "128": "ikon128.png" }
+}
