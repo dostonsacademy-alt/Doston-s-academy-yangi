@@ -62,56 +62,45 @@
     const p = new Promise(r => { res = r; });
     pinVada = { p };
     const ornat = kod === "PIN_ORNAT";
-    let bosqich = ornat ? 1 : 0, birinchi = "", pin = "";
     const el = document.createElement("div");
     el.className = "auth";
     el.style.cssText = "position:fixed;inset:0;z-index:100";
-    const chiz = (xato) => {
-      const sarl = bosqich === 0 ? "PIN kodni kiriting" : bosqich === 1 ? "Yangi PIN o'rnating" : "PIN ni yana bir bor kiriting";
-      const iz = bosqich === 0 ? `Xavfsizlik uchun har ${(App.men && App.men.pinDaqiqa) || 60} daqiqada so'raladi` : "4–6 ta raqam. Har safar kirishda shu PIN so'raladi";
-      el.innerHTML = `<div class="box" style="text-align:center">
+    el.innerHTML = `<form class="box" autocomplete="off" style="text-align:center">
         <div style="display:flex;justify-content:center">${logo()}</div>
-        <h2>${sarl}</h2><p class="s" style="margin:0">${iz}</p>
-        <div class="pin-dots ${xato ? "shake" : ""}">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < pin.length ? "f" : ""}" ${i >= 4 && bosqich === 0 && pin.length <= 4 ? 'style="opacity:.35"' : ""}></i>`).join("")}</div>
-        <div class="err-t">${esc(xato || "")}</div>
-        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join("")}
-          <button class="e" data-x="ok">Tayyor</button><button data-n="0">0</button><button class="e" data-x="del">⌫</button></div>
-        <p style="margin:18px 0 0"><a href="#" data-x="chiq">${App.men && App.men.foy ? esc(App.men.foy.ism) + " emasmisiz? " : ""}Chiqish</a></p></div>`;
-    };
-    const tugadi = () => { el.remove(); pinVada = null; document.removeEventListener("keydown", kb); res(); };
-    const yubor = async () => {
-      if (pin.length < 4) return chiz("Kamida 4 ta raqam");
-      if (bosqich === 1) { birinchi = pin; pin = ""; bosqich = 2; return chiz(); }
-      if (bosqich === 2) {
-        if (pin !== birinchi) { pin = ""; bosqich = 1; return chiz("Mos kelmadi, qaytadan"); }
-        try { await API.pinOrnat(pin); toast("PIN o'rnatildi", "ok"); tugadi(); } catch (x) { pin = ""; bosqich = 1; chiz(x.message); }
-        return;
-      }
-      try { await API.pin(pin); tugadi(); }
-      catch (x) {
-        pin = "";
-        if (x.kod === "KIRISH") { el.remove(); pinVada = null; document.removeEventListener("keydown", kb); return; }   // kirish ekrani o'zi chiqadi
-        if (x.kod === "PIN_ORNAT") { bosqich = 1; }
-        chiz(x.message);
-      }
-    };
-    const bos = n => {
-      if (n === "del") { pin = pin.slice(0, -1); return chiz(); }
-      if (n === "ok") return yubor();
-      if (pin.length >= 6) return;
-      pin += n; chiz();
-    };
-    el.addEventListener("click", e => {
-      const b = e.target.closest("[data-n],[data-x]");
-      if (!b) return;
+        <h2>${ornat ? "Yangi PIN o'rnating" : "PIN kodni kiriting"}</h2>
+        <p class="s" style="margin:0 0 14px">${ornat ? "4–20 ta belgi: harf va raqam. Har safar kirishda shu PIN so'raladi" : `Xavfsizlik uchun har ${(App.men && App.men.pinDaqiqa) || 60} daqiqada so'raladi`}</p>
+        <div class="stack" style="text-align:left">
+          <div class="fld"><label for="pin1">${ornat ? "Yangi PIN" : "PIN"}</label>
+            <div style="position:relative"><input class="inp pin-inp" id="pin1" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required>
+              <button type="button" class="ibtn" id="pinKoz" aria-label="Ko'rsatish" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px">${ic("eye")}</button></div></div>
+          ${ornat ? `<div class="fld"><label for="pin2">PIN ni yana bir bor</label><input class="inp pin-inp" id="pin2" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required></div>` : ""}
+          <div class="err-t" id="pinX"></div>
+          <button class="btn pri" type="submit" style="width:100%;height:46px">${ornat ? "O'rnatish" : "Kirish"}</button>
+        </div>
+        <p style="margin:18px 0 0"><a href="#" id="pinChiq">${App.men && App.men.foy ? esc(App.men.foy.ism) + " emasmisiz? " : ""}Chiqish</a></p></form>`;
+    const f = el.querySelector("form"), i1 = el.querySelector("#pin1"), i2 = el.querySelector("#pin2"), x = el.querySelector("#pinX"), b = f.querySelector("button[type=submit]");
+    const xato = m => { x.textContent = m || ""; if (m) { f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); } };
+    const tugadi = () => { el.remove(); pinVada = null; res(); };
+    el.querySelector("#pinKoz").onclick = () => { const t = i1.type === "password" ? "text" : "password"; i1.type = t; if (i2) i2.type = t; i1.focus(); };
+    el.querySelector("#pinChiq").onclick = e => { e.preventDefault(); el.remove(); pinVada = null; API.chiqish(); };
+    f.onsubmit = async e => {
       e.preventDefault();
-      if (b.dataset.x === "chiq") { el.remove(); pinVada = null; document.removeEventListener("keydown", kb); API.chiqish(); return; }
-      bos(b.dataset.n !== undefined ? b.dataset.n : b.dataset.x);
-    });
-    const kb = e => { if (/^\d$/.test(e.key)) bos(e.key); else if (e.key === "Backspace") bos("del"); else if (e.key === "Enter") bos("ok"); };
-    document.addEventListener("keydown", kb);
-    chiz();
+      const pin = i1.value;
+      if (!/^\S{4,20}$/.test(pin)) { xato("PIN 4 tadan 20 tagacha belgi bo'lsin (bo'sh joysiz)"); i1.focus(); return; }
+      if (ornat && pin !== i2.value) { xato("PIN lar mos kelmadi"); i2.value = ""; i2.focus(); return; }
+      b.disabled = true; b.innerHTML = '<span class="spin"></span>'; xato("");
+      try {
+        if (ornat) { await API.pinOrnat(pin); toast("PIN o'rnatildi", "ok"); } else await API.pin(pin);
+        tugadi();
+      } catch (err) {
+        b.disabled = false; b.textContent = ornat ? "O'rnatish" : "Kirish";
+        if (err.kod === "KIRISH") { el.remove(); pinVada = null; return; }   // kirish ekrani o'zi chiqadi
+        if (err.kod === "PIN_ORNAT" && !ornat) { el.remove(); pinVada = null; pinEkran("PIN_ORNAT").then(res); return; }
+        i1.value = ""; if (i2) i2.value = ""; xato(err.message); i1.focus();
+      }
+    };
     document.body.appendChild(el);
+    setTimeout(() => i1.focus(), 50);
     return p;
   }
   App.pinEkran = pinEkran;

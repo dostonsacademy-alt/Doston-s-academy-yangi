@@ -495,7 +495,7 @@
         <button class="btn pri" id="pB">O'zgartirish</button></div></div></div>
       <div class="card"><div class="card-h"><h3>PIN kod</h3><p>Har ${m.pinDaqiqa} daqiqada so'raladi</p></div><div class="card-b"><div class="stack">
         <div class="fld"><label>Joriy parol</label><input class="inp" type="password" id="ne" autocomplete="current-password"></div>
-        <div class="fld"><label>Yangi PIN (4–6 raqam)</label><input class="inp" type="password" id="ny" inputmode="numeric" maxlength="6"></div>
+        <div class="fld"><label>Yangi PIN (4–20 belgi: harf va raqam)</label><input class="inp" type="password" id="ny" autocomplete="off" autocapitalize="none" maxlength="20"></div>
         <button class="btn pri" id="nB">PIN ni o'zgartirish</button></div></div></div>
       <div class="card"><div class="card-h"><h3>Ko'rinish</h3></div><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="App.temaAlmashtir()">${ic("moon")} Tun / kun rejimi</button><button class="btn" onclick="App.pinEkran('PIN').then(()=>App.route())">${ic("lock")} Hozir qulflash</button><button class="btn danger" id="chq">${ic("out")} Chiqish</button></div></div></div>`;
     el.querySelector("#pB").onclick = async () => { try { await API.soro("parolOzgartir", { eski: el.querySelector("#pe").value, yangi: el.querySelector("#py").value }); toast("Parol o'zgardi. Boshqa qurilmalardan chiqarildingiz", "ok"); el.querySelector("#pe").value = el.querySelector("#py").value = ""; } catch (e) { toast(e.message, "err"); } };

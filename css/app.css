@@ -287,3 +287,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .oytanl { padding-left: 8px; } .oytanl svg { display: none; } .oytanl select { max-width: 118px; }
   .top .sifat:not(.oytanl):not(.on) { display: none; }   /* "Admin sifatida" — telefonda O'qituvchilar sahifasidagi 👁 tugmasi orqali */
 }
+/* PIN ekrani: oddiy maydon (harf + raqam), logotip */
+.auth .logo { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, #22c55e, #2563eb); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 18px; margin-bottom: 10px; }
+.pin-inp { font-size: 20px; letter-spacing: 3px; padding-right: 46px; height: 48px; }
+.shake { animation: sh .35s; }
