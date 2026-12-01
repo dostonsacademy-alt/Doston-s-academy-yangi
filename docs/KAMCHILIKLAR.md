@@ -106,3 +106,11 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
    Davomat `reestr_davomat_tashqi` ga, reestr puli shundan hisoblanadi; oydagi dars soni (13) ham shu yerdan keladi.
 4. **Hisobot**: «Kelajak edu vs sayt» farqlari.
 * Kerak: kelajak.uzedu.uz ichki API so'rovlari (DevTools → Network yozuvi, tokenlarsiz), token qancha amal qilishi, Kelajak edu foydalanish qoidalari.
+
+### Kelajak edu «Davomat» hisoboti (kelajak.uzedu.uz/admin/reports/report-attendance, 01.12 ko'rildi)
+* Ustunlar: F.I.O, hujjat raqami, **JSHSHIR**, tug'ilgan kun, yoshi, **to'garak nomi**, yo'nalishi, turi, **umumiy darslar soni** (to'garakka qarab 12 yoki 13),
+  **o'tilgan darslar**, **kelgan**, **kelmagan**; oy tanlanadi; **Excel'ga yuklab olish** tugmasi bor.
+* Bitta o'quvchi bir to'garakda bir necha qatorda bo'lishi mumkin (har xil guruh / davr) — qanday qo'shilishini aniqlash kerak.
+* **Tezkor yo'l (token kerak emas):** oy oxirida admin shu Excel'ni yuklab, saytga beradi → JSHSHIR bo'yicha moslanadi →
+  reestr puli Kelajak edu'dagi «kelgan ÷ umumiy darslar» bo'yicha. Kengaytma (avtomatik) — keyingi bosqich.
+* Haqiqiy fayl va undagi shaxsiy ma'lumotlar repoga qo'yilmaydi.
