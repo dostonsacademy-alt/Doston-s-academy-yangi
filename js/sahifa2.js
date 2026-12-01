@@ -573,7 +573,8 @@
         if (bor[k]) { const b = bor[k]; b.asl.push(r); b.keldi += r.keldi; b.kelmadi += r.kelmadi; b.umumiy = Math.max(b.umumiy, r.umumiy); return; }
         bor[k] = Object.assign({}, r, { asl: [r] }); qat.push(bor[k]);
       });
-      qat.forEach(b => { b.keldi = Math.min(b.keldi, b.umumiy); b.kelmadi = Math.min(b.kelmadi, b.umumiy - b.keldi); });
+      // birlashgan qator: bazadan — kelgan kunlar bir martadan sanalgan (Kelajak edu bir kunni ikki to'garakda yozadi)
+      qat.forEach(b => { if (b.yoz) { b.keldi = b.yoz.keldi; b.kelmadi = b.yoz.kelmadi; b.umumiy = b.yoz.umumiy; } else { b.keldi = Math.min(b.keldi, b.umumiy); b.kelmadi = Math.min(b.kelmadi, b.umumiy - b.keldi); } });
       const tanlov = r => (r.variant || []).length > 1 ? `<select class="inp" data-bir="${esc(r.pinfl)}|${r.togarakId}" title="${esc(r.togarak)} — qaysi fan?" style="margin-top:4px;min-width:0;max-width:100%;height:30px;font-size:12px">
           <option value="">${esc(r.togarak)}: avtomatik</option>${r.variant.map(v => `<option value="${esc(v.kod)}" ${r.qolda && v.kod === r.kod ? "selected" : ""}>${esc(r.togarak)} → ${esc(v.fan)}</option>`).join("")}</select>` : "";
       const qator = r => {
@@ -589,14 +590,14 @@
       const S0 = d.sinx;
       el.innerHTML = `<div class="head-row"><div><h1 class="page">Kelajak edu</h1><p class="sub" style="margin:0">Reestr davomati kelajak.uzedu.uz dan — Chrome kengaytmasi orqali · moslash JSHSHIR bo'yicha</p></div></div>
         <div class="note ${d.pul ? "blue" : ""}" style="margin-bottom:16px">${ic("bank")}<div><b>${oyNomi(d.oy)}: ${d.pul ? "reestr puli Kelajak edu davomati bo'yicha" : "faqat hisobot (solishtirish) — pul saytdagi davomat bo'yicha"}</b>
-          <p>Pul hisobi ${oyNomi(d.pulOyi)} dan boshlab: tarif × kelgan ÷ Kelajak edu'dagi umumiy darslar. Sanalarga qaralmaydi — faqat sonlar. Bir fanda bir nechta to'garak bo'lsa — kelganlar qo'shiladi, umumiydan oshmaydi.${d.yopiq ? " Bu oy yopilgan — yangi ma'lumot qabul qilinmaydi." : ""}</p></div></div>
+          <p>Pul hisobi ${oyNomi(d.pulOyi)} dan boshlab: tarif × kelgan ÷ Kelajak edu'dagi umumiy darslar. Sanalarga qaralmaydi — faqat sonlar. Bir fanda bir nechta to'garak bo'lsa — kelgan kunlar bir martadan sanaladi (Kelajak edu bir kunni ikki to'garakda yozadi), umumiy — eng kattasi.${d.yopiq ? " Bu oy yopilgan — yangi ma'lumot qabul qilinmaydi." : ""}</p></div></div>
         <div class="grid g3 keep2" style="margin-bottom:16px">
           <div class="card kpi ${S0 ? "green" : "amber"}"><div class="v" style="font-size:20px">${S0 ? vN(S0.vaqt) : "Hali yo'q"}</div><div class="l">Oxirgi yangilanish</div>
             <div class="d">${S0 ? `${oyNomi(S0.oy)}: ${S0.soni} ta qator${S0.tokenTugash ? `<br>Kelajak sessiyasi: ${vN(S0.tokenTugash)} gacha` : ""}` : "Kengaytmani o'rnating va Kelajak edu'ga kiring"}<br>${oyNomi(d.oy)} uchun: <b>${vN(d.oySinx)}</b></div></div>
           <div class="card kpi"><div class="v num">${qat.filter(r => r.holat === "ok").length}<small>/ ${qat.length}</small></div><div class="l">Moslandi</div>
             <div class="d">JSHSHIR topilmadi: <b>${qat.filter(r => r.holat === "jshshir").length}</b> · fanini tanlash kerak: <b>${qat.filter(r => r.holat === "fan").length}</b></div></div>
           <div class="card kpi ${d.yoqlar.length ? "red" : ""}"><div class="v num">${d.yoqlar.length}<small>ta</small></div><div class="l">Bizda reestr, Kelajak edu'da topilmadi</div><div class="d">JSHSHIR yozilmaganlar: <b>${d.yoqlar.filter(x => !x.jshshir).length}</b></div></div></div>
-        <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Solishtirish · ${oyNomi(d.oy)}</h3><p>Bir o'quvchi + bir fan — bitta qator (to'garaklari qo'shilgan). Ketma-ket: ✓ keldi, ✕ kelmadi, ○ hali o'tilmagan. Ikki reestr fani bor bolada — har to'garak qaysi fanga ekanini tanlang (keyingi oylarda ham saqlanadi).</p></div>
+        <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Solishtirish · ${oyNomi(d.oy)}</h3><p>Bir o'quvchi + bir fan — bitta qator (to'garaklari birlashgan, bir kun bir marta sanaladi). Ketma-ket: ✓ keldi, ✕ kelmadi, ○ hali o'tilmagan. Ikki reestr fani bor bolada — har to'garak qaysi fanga ekanini tanlang (keyingi oylarda ham saqlanadi).</p></div>
           <div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Kelajak edu</th><th>Davomat</th><th>Bizda</th><th class="r">Sayt davomati</th><th class="r">Bizdagi summa</th><th class="r">Kelajak bo'yicha</th></tr></thead><tbody>
             ${qat.map(qator).join("") || `<tr><td colspan="6" class="empty">Bu oy uchun Kelajak edu ma'lumoti hali kelmagan</td></tr>`}</tbody></table></div></div>
         ${d.yoqlar.length ? `<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Bizda reestr, Kelajak edu'da topilmadi</h3><p>JSHSHIR yozilmagan yoki noto'g'ri bo'lishi mumkin</p></div>

@@ -57,13 +57,14 @@ select public.oyni_yop('2026-11-01') \g /dev/null
 select case when public.kelajak_yukla('sinov-kalit', '2026-11', '[]') ? 'otkazildi' then 'PASS' else 'FAIL' end || '  yopilgan noyabrga yuklanmadi';
 select case when (select count(*) from public.kelajak_davomat where oy = '2026-11-01') = 1 then 'PASS' else 'FAIL' end || '  noyabr ma''lumoti saqlanib qoldi';
 -- Istisno: 502 «Fizika» qatori shu bolaga tegishli bo'lsa (JSHSHIR boshqa bo'lgani uchun moslanmaydi) — qo'lda biriktirish JSHSHIR bo'yicha ishlaydi:
--- R ning «Rus tili kursi» qatorini qo'lda Matematikaga biriktiramiz → matematika: max(16,13)=16, kelgan 12+13 → 16 dan oshmaydi → to'liq
+-- R ning «Rus tili kursi» qatorini qo'lda Matematikaga biriktiramiz → matematika: umumiy max(16,13)=16; kelgan kunlar 1–12 va 1–13 —
+-- bir kun bir marta sanaladi (Kelajak edu bir kunni ikki to'garakda yozadi) → 13 → 659200 × 13 / 16 = 535 600 → 536 000
 insert into public.kelajak_biriktirish (pinfl, togarak_id, yozilish_id) values ('11111111111111', 501, 801);
 select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
-select case when pg_temp.oy('M-R', '2026-12-01') = 659200 and (select count(*) from public.kelajak_moslik('2026-12-01') where yozilish_id = 801) = 2 then 'PASS' else 'FAIL' end
-       || '  qo''lda biriktirish: ikki qator bitta fanga (kelgan yig''indisi, umumiy — eng kattasi): ' || pg_temp.oy('M-R', '2026-12-01');
--- reestr hisoboti (oy_tahlil) Kelajak edu sonlaridan: M-R — 16/16 → ishlangan = to'liq tarif, kelajak belgisi
-select case when (t ->> 'ish')::bigint = 659200 and (t ->> 'jami')::int = 16 and (t ->> 'kelajak')::boolean then 'PASS' else 'FAIL' end
+select case when pg_temp.oy('M-R', '2026-12-01') = 536000 and (select count(*) from public.kelajak_moslik('2026-12-01') where yozilish_id = 801) = 2 then 'PASS' else 'FAIL' end
+       || '  qo''lda biriktirish: ikki qator bitta fanga (bir kun bir marta, umumiy — eng kattasi): ' || pg_temp.oy('M-R', '2026-12-01');
+-- reestr hisoboti (oy_tahlil) Kelajak edu sonlaridan: M-R — 13/16 → ishlangan 659200 × 13 / 16 = 535 600, kelajak belgisi
+select case when (t ->> 'ish')::bigint = 535600 and (t ->> 'jami')::int = 16 and (t ->> 'kelajak')::boolean then 'PASS' else 'FAIL' end
        || '  reestr hisoboti Kelajak edu''dan: ' || (t ->> 'kel') || '/' || (t ->> 'jami') || ', ishlangan ' || (t ->> 'ish')
   from jsonb_array_elements(public.oy_tahlil('2026-12-01') -> 'talaba') t where t ->> 'id' = 'M-R';
 -- bir to'garakda ikki qator saqlanadi (kelajak_id har xil)
