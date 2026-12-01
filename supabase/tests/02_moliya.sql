@@ -108,7 +108,10 @@ select case when count(*) filter (where guruh_id = 1) = 12 and count(*) filter (
 
 -- Oyni yopish: oktabr yopiladi, keyin narx o'zgarsa oktabr summasi o'zgarmaydi
 select public.oyni_yop('2026-10-01') \g /dev/null
-update public.narxlar set narx = 300000 where yozilish_id = (select id from public.yozilishlar where kod = 'M-A');
+-- yopilgan oktabrdagi narxni o'zgartirib bo'lmaydi (qulf); noyabrdan yangi narx — mumkin
+do $$ begin update public.narxlar set narx = 300000 where yozilish_id = (select id from public.yozilishlar where kod = 'M-A') and oydan = '2026-10-01';
+  raise notice 'FAIL  yopilgan oyda narx o''zgardi'; exception when others then raise notice 'PASS  yopilgan oyda narx o''zgarmaydi: %', sqlerrm; end $$;
+insert into public.narxlar (yozilish_id, oydan, narx) select id, '2026-11-01', 300000 from public.yozilishlar where kod = 'M-A';
 select case when (select summa from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'M-A' and oy = '2026-10-01') = 200000
              and (select summa from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'M-A' and oy = '2026-11-01') = 300000
             then 'PASS' else 'FAIL' end || '  yopilgan oktabr o''zgarmadi, noyabr yangi narxda';
