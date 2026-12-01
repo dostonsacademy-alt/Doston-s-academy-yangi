@@ -87,4 +87,12 @@ select case when (f ->> 'foydaK')::bigint = 809940 and (f ->> 'foydaA')::bigint 
 do $$ begin insert into public.xarajatlar (oy, turi, summa) values ('2026-11-01', 'Ijara', 1);
   raise notice 'FAIL  yopilgan oyga xarajat yozildi';
 exception when others then raise notice 'PASS  yopilgan oyga xarajat yozilmaydi'; end $$;
+-- 7) Reestr: dekabrga davlat 14 dars uchun to'laydi deb yozilsa — S: 659200 × 7 / 14 = 329 600 → 330 000
+insert into public.reestr_oy (oy, dars_soni) values ('2026-12-01', 14);
+select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
+select case when pg_temp.oy('I-S', '2026-12-01') = 330000 and pg_temp.oy('I-R', '2026-12-01') = 659200 then 'PASS' else 'FAIL' end
+       || '  reestr oy dars soni 14: S ' || pg_temp.oy('I-S', '2026-12-01') || ', R ' || pg_temp.oy('I-R', '2026-12-01');
+-- 8) Kech to'lov ulushi qaysi oy uchun bo'lsa o'sha oyga: Kamron 31.12 da noyabr uchun to'ladi → ulush noyabrda
+select case when t.ulush_oyi = '2026-11-01' and t.ulush = 65000 then 'PASS' else 'FAIL' end || '  kech to''lov ulushi noyabrga: ' || t.ulush_oyi || ' / ' || t.ulush
+  from public.tolov_taqsimot t join public.yozilishlar y on y.id = t.yozilish_id where y.kod = 'I-K' and t.oy = '2026-11-01';
 rollback;

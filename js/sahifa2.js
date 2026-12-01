@@ -11,6 +11,9 @@
       const tl = d.talaba;
       let h = `<div class="head-row"><div><h1 class="page">Reestr (davlat) o'quvchilar</h1><p class="sub" style="margin:0">Alohida yuritiladi · davomat jurnaldan olinadi</p></div><div class="sp"></div>
         <a class="btn pri" href="#/reestrjadval?oy=${d.oy}">${ic("cal")} Davomat jadvali</a>${oySel(d.oylar, d.oy)}</div>`;
+      if (d.admin) h += `<div class="note blue" style="margin-bottom:16px">${ic("bank")}<div style="flex:1"><b>${oyNomi(d.oy)}: davlat ${d.darsSoni} ta dars uchun to'laydi</b>
+          <p>O'quvchi puli = tarif × keldi ÷ ${d.darsSoni}. Oyda darslar kam bo'lsa ham shu songa bo'linadi (masalan 12 dars bo'lsa — 12/${d.darsSoni}). ${d.darsSoniOz ? "Shu oy uchun alohida yozilgan." : "Umumiy sozlama (har oy uchun alohida o'zgartirsa bo'ladi)."}</p></div>
+          ${d.yopiq ? `<span class="pill gray">${ic("lock")} yopilgan</span>` : `<button class="btn sm" id="rDars">${ic("edit")} O'zgartirish</button>`}</div>`;
       if (d.admin) {
         const R = d.R, gl = d.guruh.slice().sort((a, b) => b.r.yoq - a.r.yoq);
         h += `<div class="grid g-main" style="margin-bottom:16px"><div>${App.reestrKarta(R, d.oy, false)}
@@ -38,11 +41,17 @@
           ${d.admin ? `<td class="r num" data-l="Ishlangan">${som(t.ish)}</td><td class="r num bold" data-l="Prognoz">${som(t.prog)}</td>` : ""}</tr>`).join("") || `<tr><td colspan="8" class="empty">Bu oyda reestr o'quvchi yo'q</td></tr>`}
         </tbody></table></div></div>
         <details class="card" style="margin-top:16px"><summary class="card-h" style="padding-bottom:16px;cursor:pointer;color:var(--blue);font-weight:600">${ic("eye")} Qanday hisoblanadi?</summary><div class="card-b small" style="padding-top:0">
-          <p>Reestr o'quvchining oylik summasi = <b>to'liq oylik (REESTR_NARX)</b> × <b>kelgan darslar</b> ÷ <b>oydagi barcha rejadagi darslar</b>.</p>
+          <p>Reestr o'quvchining oylik summasi = <b>o'quvchi tarifi</b> × <b>kelgan darslar</b> ÷ <b>davlat shu oy to'laydigan darslar soni</b> (odatda 13; yuqorida har oy uchun o'zgartiriladi). Barcha ${d.darsSoni || 13} darsga kelsa — to'liq tarif.</p>
           <p><b>Ishlangan</b> — hozirgacha kelgan darslar uchun. <b>Prognoz</b> — qolgan darslarga hozirgi davomat foizi bilan kelsa. <b>Maksimal</b> — barcha darslarga kelsa.</p>
           <p>Davlat puli keyingi oy «Davlat» usulida yoziladi. Kelajak edu (Face ID) bilan ulanganda davomat o'sha yerdan olinadi — hozircha jurnaldagi belgilar ishlatiladi.</p></div></details>`;
       el.innerHTML = h;
       oyBog(el);
+      const rd = el.querySelector("#rDars");
+      if (rd) rd.onclick = () => modal({ sarl: `${oyNomi(d.oy)}: davlat necha dars uchun to'laydi?`, html: `<div class="fld"><label>Darslar soni</label><input class="inp num" id="rdS" inputmode="numeric" value="${d.darsSoni}"></div>
+          <p class="small muted" style="margin:12px 0 0">Shu oydagi barcha reestr o'quvchilar puli qayta hisoblanadi: tarif × keldi ÷ shu son.</p>`,
+        tugmalar: [{ matn: "Bekor" }, { matn: "Saqlash", cls: "pri", f: async m => {
+          const j = await API.soro("reestrDars", { oy: d.oy, soni: qiy(m, "#rdS") });
+          API.keshTozala(); toast(`${oyNomi(j.oy)}: ${j.soni} dars · reestr jami ${som(j.summa)}`, "ok"); App.route(); } }] });
     });
   };
 
@@ -142,7 +151,7 @@
       m.el.querySelector(".modal-b").innerHTML = `
         <div class="grid g2 keep2" style="gap:10px"><div class="card kpi green"><div class="v num">${ming(jami)}<small>so'm</small></div><div class="l">Shu oy ulushi</div><div class="d">Oddiy ${d.foiz}% · reestr ${d.rFoiz}%</div></div>
           <div class="card kpi"><div class="v num">${ming(kut)}<small>so'm</small></div><div class="l">Yana kutilmoqda</div><div class="d">to'lanmagan ${d.kutilmoqda.length} ta o'quvchidan</div></div></div>
-        <p class="small muted" style="margin:12px 0 0">Ulush faqat <b>tushgan puldan</b> hisoblanadi: to'lov × foiz (1000 ga yaxlitlanadi). Kech to'langan qarzning ulushi to'langan oyda beriladi.</p>
+        <p class="small muted" style="margin:12px 0 0">Ulush faqat <b>tushgan puldan</b> hisoblanadi: to'lov × foiz (1000 ga yaxlitlanadi). Kech to'langan bo'lsa ham ulush <b>to'lov qaysi oy uchun bo'lsa</b> o'sha oy hisobiga yoziladi.</p>
         ${jad(d.qatorlar.filter(x => !x.reestr), "Oddiy o'quvchilar")}${jad(d.qatorlar.filter(x => x.reestr), "Reestr (davlat to'lagan)")}
         ${!d.qatorlar.length ? `<div class="empty">Bu oyda hali to'lov tushmagan</div>` : ""}
         ${d.kutilmoqda.length ? `<h4 style="margin:16px 0 6px">Hali to'lamaganlar — to'lasa ulush qo'shiladi</h4><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>O'quvchi</th><th class="r">Hisob</th><th class="r">To'landi</th><th class="r">Qoldi</th><th class="r">Kutilgan ulush</th></tr></thead><tbody>
@@ -521,7 +530,7 @@
         <details class="card" style="margin-bottom:16px" ${d.oylar.some(o => !o.yopiq && !o.joriy) ? "open" : ""}><summary class="card-h" style="padding-bottom:16px;cursor:pointer;font-weight:600;color:var(--blue)">${ic("eye")} Oy yopish nima?</summary>
           <div class="card-b small" style="padding-top:0">
             <p><b>Oy yopilsa — o'sha oy muzlatiladi:</b> davomat, vazifa, test ballari, narxlar, kelgan / ketgan / guruh almashgan sanalar va o'sha oy sanasi bilan to'lov yozish <b>o'zgartirilmaydi</b>. Har bir o'quvchining shu oy summasi (hisob) va o'qituvchisi qotib qoladi — keyin kimdir eski ma'lumotni tasodifan o'zgartirsa ham hisobotlar buzilmaydi.</p>
-            <p><b>Nima o'zgarishda davom etadi:</b> kech kelgan to'lovlar (bugungi sana bilan yoziladi) — ular avval eng eski qarzni, ya'ni yopilgan oy qarzini ham yopadi; reestr puli davlatdan keyin tushsa ham shunday. O'qituvchi ulushi pul tushgan oyda yoziladi.</p>
+            <p><b>Nima o'zgarishda davom etadi:</b> kech kelgan to'lovlar (bugungi sana bilan yoziladi) — ular avval eng eski qarzni, ya'ni yopilgan oy qarzini ham yopadi; reestr puli davlatdan keyin tushsa ham shunday. O'qituvchi ulushi to'lov qaysi oy uchun bo'lsa, o'sha oyga yoziladi.</p>
             <p><b>Qachon yopish kerak:</b> oy tugagach, barcha darslar belgilangani va narxlar yozilganini tekshirib. Oy o'zi yopilmaydi — yopilmaguncha bosh sahifada eslatma turadi.</p>
             <p><b>Xato topilsa:</b> «Qayta ochish» — sababi yozilib, amallar jurnaliga tushadi. Tuzatib, yana yopasiz.</p></div></details>
         ${d.oylar.map(karta).join("")}`;

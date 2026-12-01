@@ -70,7 +70,7 @@ insert into kut values
   ('M-C', '2026-10-01', 0), ('M-C', '2026-11-01', 130000),
   ('M-D', '2026-10-01', 200000), ('M-D', '2026-11-01', 0),
   ('M-G', '2026-11-01', 200000),
-  ('M-H', '2026-11-01', 439000),
+  ('M-H', '2026-11-01', 406000),
   ('M-L', '2026-10-01', 190000), ('M-L', '2026-11-01', 250000);
 select case when h.summa = k.summa then 'PASS' else 'FAIL' end || '  oylik ' || k.kod || ' ' || to_char(k.oy, 'YYYY-MM') || ': ' || coalesce(h.summa::text, 'yo''q') || ' (kutilgan ' || k.summa || ')'
   from kut k join public.yozilishlar y on y.kod = k.kod left join public.oylik_hisob h on h.yozilish_id = y.id and h.oy = k.oy order by k.kod, k.oy;
@@ -87,11 +87,11 @@ select case when b.qarz = k.qarz and b.avans = k.avans and b.zarar = k.zarar and
        || ' (kutilgan ' || k.qarz || '/' || k.avans || '/' || k.zarar || '/' || k.tolangan || ')  oylar: ' || array_to_string(b.qarz_oylar, ',')
   from kutb k join public.yozilishlar y on y.kod = k.kod join public.balans b on b.yozilish_id = y.id order by k.kod;
 
--- O'qituvchi ulushi: A: okt 200k×50% = 100k (okt), noy 150k×50% = 75k (noy); E: okt 150k×50% = 75k; F: okt 150k (noyabrda to'langan — kech) = 75k noyabrda; I: zarardan keyingi to'lov — ulush yo'q
+-- O'qituvchi ulushi: A: okt 200k×50% = 100k (okt), noy 150k×50% = 75k (noy); E: okt 150k×50% = 75k; F: okt 150k (noyabrda to'langan — kech) = 75k oktabr hisobiga; I: zarardan keyingi to'lov — ulush yo'q
 select case when coalesce(sum(t.ulush) filter (where y.kod = 'M-A' and t.ulush_oyi = '2026-10-01'), 0) = 100000
              and coalesce(sum(t.ulush) filter (where y.kod = 'M-A' and t.ulush_oyi = '2026-11-01'), 0) = 75000
              and coalesce(sum(t.ulush) filter (where y.kod = 'M-E'), 0) = 75000
-             and coalesce(sum(t.ulush) filter (where y.kod = 'M-F' and t.ulush_oyi = '2026-11-01'), 0) = 75000
+             and coalesce(sum(t.ulush) filter (where y.kod = 'M-F' and t.ulush_oyi = '2026-10-01'), 0) = 75000
              and coalesce(sum(t.ulush) filter (where y.kod = 'M-I'), 0) = 0
             then 'PASS' else 'FAIL' end || '  ulushlar: ' ||
        string_agg(y.kod || ' ' || coalesce(to_char(t.oy, 'MM'), 'eski') || '→' || coalesce(to_char(t.ulush_oyi, 'MM'), '-') || ' ' || t.summa || '/' || t.ulush, '; ' order by y.kod, t.id)
@@ -116,11 +116,11 @@ select case when (select summa from public.oylik_hisob h join public.yozilishlar
              and (select summa from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'M-A' and oy = '2026-11-01') = 300000
             then 'PASS' else 'FAIL' end || '  yopilgan oktabr o''zgarmadi, noyabr yangi narxda';
 
--- Reestr tarifi: yangi qo'shilgan reestr — 560 000; M-H ni yangi tarifga o'tkazsak: 560000 × 8 / 12 = 373 333 → 373 000
+-- Reestr tarifi: yangi qo'shilgan reestr — 560 000; M-H ni yangi tarifga o'tkazsak: 560000 × 8 / 13 (oyda 13 dars hisobga olinadi) = 344 615 → 345 000
 select case when (select reestr_tarif from public.yozilishlar where kod = 'M-H') is null then 'PASS' else 'FAIL' end || '  M-H eski tarifda (umumiy)';
 update public.yozilishlar set reestr_tarif = 560000 where kod = 'M-H';
 select public.hisobla((select id from public.yozilishlar where kod = 'M-H')) \g /dev/null
-select case when summa = 373000 then 'PASS' else 'FAIL' end || '  M-H yangi tarif 560000: ' || summa from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'M-H' and h.oy = '2026-11-01';
+select case when summa = 345000 then 'PASS' else 'FAIL' end || '  M-H yangi tarif 560000: ' || summa from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'M-H' and h.oy = '2026-11-01';
 insert into public.oquvchilar (fish) values ('Yangi reestr bola');
 insert into public.yozilishlar (oquvchi_id, fan_id, kod, qoshilgan, reestr) select id, 1, 'M-Y', '2026-11-20', true from public.oquvchilar where fish = 'Yangi reestr bola';
 select case when reestr_tarif = 560000 then 'PASS' else 'FAIL' end || '  yangi reestr o''quvchiga avtomatik tarif: ' || reestr_tarif from public.yozilishlar where kod = 'M-Y';
