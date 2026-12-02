@@ -38,13 +38,13 @@
   const oyTanlov = m => m.kassir || !m.oylar ? "" : `<label class="sifat oytanl ${App.oy !== m.joriy ? "on" : ""}" title="Qaysi oy ma'lumotlari ko'rsatilsin">${ic("cal")}<select id="oyTanl">${m.oylar.slice().reverse().map(o => `<option value="${o}" ${o === App.oy ? "selected" : ""}>${UI.oyNomi(o)}${(m.yopiq || []).includes(o) ? " 🔒" : ""}</option>`).join("")}</select></label>`;
 
   const markaz = () => (App.men && App.men.markaz) || (window.DA_CONFIG || {}).MARKAZ || "Doston's Academy";
-  const logo = () => `<div class="logo">DA</div>`;
+  const logo = katta => katta ? `<img class="logo katta" src="img/icon-192.png" alt="Doston's Academy">` : `<img class="logo" src="img/belgi.png" alt="Doston's Academy">`;
 
   // ---------------------------------------------------------------- Kirish
   function kirishEkran(xabar) {
     App.men = null;
     document.body.innerHTML = `<div class="auth"><form class="box" autocomplete="on">
-      ${logo()}
+      ${logo(1)}
       <h2>${esc(markaz())}</h2><p class="s">Boshqaruv paneliga kirish</p>
       <div class="stack">
         <div class="fld"><label for="l">Login</label><input class="inp" id="l" name="username" autocomplete="username" required autocapitalize="none"></div>
@@ -79,7 +79,7 @@
     el.className = "auth";
     el.style.cssText = "position:fixed;inset:0;z-index:100";
     el.innerHTML = `<form class="box" autocomplete="off" style="text-align:center">
-        <div style="display:flex;justify-content:center">${logo()}</div>
+        <div style="display:flex;justify-content:center">${logo(1)}</div>
         <h2>${ornat ? "Yangi PIN o'rnating" : "PIN kodni kiriting"}</h2>
         <p class="s" style="margin:0 0 14px">${ornat ? "4–20 ta belgi: harf va raqam. Har safar kirishda shu PIN so'raladi" : `Xavfsizlik uchun har ${(App.men && App.men.pinDaqiqa) || 60} daqiqada so'raladi`}</p>
         <div class="stack" style="text-align:left">
@@ -308,7 +308,7 @@
     catch (e) {
       if (e.kod === "KIRISH") return;
       if (e.kod === "RUXSAT" || /biriktirilmagan|sifatida/.test(e.message)) { API.setSifatida(""); try { App.men = await API.soro("men"); } catch (x) { return kirishEkran(x.message); } }
-      else { document.body.innerHTML = `<div class="auth"><div class="box" style="text-align:center">${logo()}<h2>Ulanib bo'lmadi</h2><p class="s">${esc(e.message)}</p><button class="btn pri" onclick="location.reload()">Qayta urinish</button></div></div>`; return; }
+      else { document.body.innerHTML = `<div class="auth"><div class="box" style="text-align:center">${logo(1)}<h2>Ulanib bo'lmadi</h2><p class="s">${esc(e.message)}</p><button class="btn pri" onclick="location.reload()">Qayta urinish</button></div></div>`; return; }
     }
     qobiq();
     route();

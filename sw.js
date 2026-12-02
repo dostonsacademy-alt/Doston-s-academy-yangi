@@ -1,14 +1,15 @@
 /* Doston Academy — service worker: saytni ilova qilib o'rnatish (PWA), tez ochilish, internet yo'qligida xabar.
    Ma'lumotlar (Supabase) keshlanmaydi — har doim bazadan olinadi. Har yangilanishda VERSIYA o'zgaradi (index.html ?v= bilan birga). */
-const VERSIYA = "da-v43";
-const OLDINDAN = ["./", "manifest.webmanifest", "img/icon.svg", "img/icon-192.png", "img/icon-512.png", "img/maskable-512.png", "img/apple-touch-icon.png", "js/vendor/supabase.js"];
+const VERSIYA = "da-v44";
+const OLDINDAN = ["./", "manifest.webmanifest", "img/icon.svg", "img/icon-192.png", "img/belgi.png", "img/favicon-32.png", "img/icon-512.png", "img/maskable-512.png", "img/apple-touch-icon.png", "js/vendor/supabase.js"];
 
+const OFLAYN_LOGO = new URL("img/icon-192.png", self.registration ? self.registration.scope : self.location.href).href;
 const OFLAYN = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Doston Academy — internet yo'q</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f5f6f8;color:#111827;text-align:center;padding:20px}
-.l{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#22c55e,#2563eb);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;margin:0 auto 18px}
+.l{width:112px;height:112px;border-radius:24px;background:#fff;display:block;object-fit:contain;margin:0 auto 18px}
 button{margin-top:18px;height:44px;padding:0 22px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
 @media(prefers-color-scheme:dark){body{background:#0b1220;color:#e5e7eb}}</style></head>
-<body><div><div class="l">DA</div><h2 style="margin:0 0 6px">Internet yo'q</h2><p style="margin:0;color:#6b7280">Ulanish tiklangach, sahifani yangilang.</p>
+<body><div><img class="l" src="${OFLAYN_LOGO}" alt=""><h2 style="margin:0 0 6px">Internet yo'q</h2><p style="margin:0;color:#6b7280">Ulanish tiklangach, sahifani yangilang.</p>
 <button onclick="location.reload()">Qayta urinish</button></div></body></html>`;
 
 self.addEventListener("install", e => {

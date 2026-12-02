@@ -5,7 +5,7 @@
   const TG = API.TG;
   const M = { men: null, rol: "", farzand: null, oy: "" };
   const LS = API.LS;
-  const logo = () => `<div class="logo">DA</div>`;
+  const logo = katta => katta ? `<img class="logo katta" src="../img/icon-192.png" alt="Doston's Academy">` : `<img class="logo" src="../img/belgi.png" alt="Doston's Academy">`;
   const markaz = () => (M.men && M.men.markaz) || "Doston's Academy";
   const tasdiqlangan = () => ((M.men && M.men.farzandlar) || []).filter(f => f.holat === "tasdiqlangan");
   App.miniRollar = () => (M.men && M.men.xodim ? 1 : 0) + (tasdiqlangan().length ? 1 : 0);
@@ -19,7 +19,7 @@
   const ekran = html => { App.men = null; orqa(null); document.body.innerHTML = `<div class="mini">${html}</div>`; window.scrollTo(0, 0); return document.querySelector(".mini"); };
   const yuklanmoqda = () => ekran(`<div class="loading" style="min-height:80vh"><span class="spin"></span> ${esc(markaz())}</div>`);
   const xatoEkran = (matn, qayta) => {
-    const el = ekran(`<div class="auth"><div class="box" style="text-align:center"><div style="display:flex;justify-content:center">${logo()}</div>
+    const el = ekran(`<div class="auth"><div class="box" style="text-align:center"><div style="display:flex;justify-content:center">${logo(1)}</div>
       <h2>${esc(markaz())}</h2><p class="s">${esc(matn)}</p>${qayta ? `<button class="btn pri" id="qayta">Qayta urinish</button>` : ""}</div></div>`);
     const b = el.querySelector("#qayta"); if (b) b.onclick = () => boshla();
   };
@@ -71,7 +71,7 @@
     const x = M.men.xodim, sayt = location.origin + location.pathname.replace(/mini\/?(index\.html)?$/, "");
     const admin = x.rol === "superadmin";
     const el = ekran(`
-      <header class="m-top"><div class="brand">${logo()}<div><b>${esc(markaz())}</b><small>${admin ? "Administrator" : x.rol === "kassir" ? "Kassir" : "O'qituvchi"}</small></div></div></header>
+      <header class="m-top"><div class="brand">${logo(0)}<div><b>${esc(markaz())}</b><small>${admin ? "Administrator" : x.rol === "kassir" ? "Kassir" : "O'qituvchi"}</small></div></div></header>
       <section class="card hero m-hero"><div class="av katta">${esc(UI.bosh(x.ism))}</div>
         <div style="min-width:0;flex:1"><div class="t">${esc(x.ism)}</div><div class="s">Bot ulangan — bildirishnomalar shu yerga keladi</div></div></section>
       <section class="card"><div class="card-b">
@@ -90,7 +90,7 @@
   function raqamSora() {
     const m = M.men;
     const el = ekran(`<div class="auth"><div class="box">
-      ${logo()}<h2>${esc(markaz())}</h2>
+      ${logo(1)}<h2>${esc(markaz())}</h2>
       <p class="s">Assalomu alaykum${m.tg && m.tg.ism ? ", " + esc(m.tg.ism) : ""}! Kirish uchun telefon raqamingizni ulashing —
         markazda yozilgan raqam bo'yicha sizni tanib olamiz.</p>
       <button class="btn pri katta" id="tel">${ic("phone")} Raqamni ulashish</button>
@@ -117,7 +117,7 @@
   function parolSora() {
     const x = M.men.xodimNomzod;
     const el = ekran(`<div class="auth"><form class="box" autocomplete="on">
-      ${logo()}<h2>${esc(x.ism)}</h2>
+      ${logo(1)}<h2>${esc(x.ism)}</h2>
       <p class="s">Raqamingiz ${x.rol === "superadmin" ? "administrator" : x.rol === "kassir" ? "kassir" : "o'qituvchi"} sifatida topildi. Tasdiqlash uchun saytga kiradigan parolingizni yozing —
         faqat bir marta, keyin Telegram o'zi taniydi.</p>
       <div class="stack">
@@ -147,7 +147,7 @@
     const nz = M.men.nomzodlar;
     const bitta = nz.length === 1;
     const el = ekran(`<div class="auth"><div class="box">
-      ${logo()}<h2>${bitta ? "Farzandingiz shumi?" : "Farzandlaringiz shularmi?"}</h2>
+      ${logo(1)}<h2>${bitta ? "Farzandingiz shumi?" : "Farzandlaringiz shularmi?"}</h2>
       <p class="s">Raqamingiz bo'yicha markazda ${bitta ? "quyidagi o'quvchi" : "quyidagi o'quvchilar"} topildi${bitta ? "" : " — o'zingiznikini belgilang"}.</p>
       <div class="kut-list">${nz.map(n => `<label class="kut tanla">${bitta ? ic("grad") : `<input type="checkbox" data-o="${n.oquvchi_id}" checked>`}
         <div><b>${esc(n.fish)}</b><span>${esc((n.fanlar || []).join(", ") || "o'quvchi")}</span></div></label>`).join("")}</div>
@@ -173,7 +173,7 @@
   // ---------------------------------------------------------------- Raqam topilmadi — farzand ismini yozadi (admin tasdiqlaydi)
   function farzandYoz(topilmadi) {
     const el = ekran(`<div class="auth"><form class="box">
-      ${logo()}<h2>${topilmadi ? "Raqamingiz topilmadi" : "Farzand qo'shish"}</h2>
+      ${logo(1)}<h2>${topilmadi ? "Raqamingiz topilmadi" : "Farzand qo'shish"}</h2>
       <p class="s">${topilmadi ? "Markazda bu raqam bilan o'quvchi yozilmagan. " : ""}Farzandingizning familiyasi va ismini yozing (fanini ham yozsangiz bo'ladi) —
         administrator tekshirib, sizga biriktiradi.</p>
       <div class="stack">
@@ -198,7 +198,7 @@
 
   function kutish(kut, matn) {
     const el = ekran(`<div class="auth"><div class="box">
-      ${logo()}<h2>Tasdiq kutilmoqda</h2>
+      ${logo(1)}<h2>Tasdiq kutilmoqda</h2>
       <p class="s">So'rovingiz administratorga yuborildi. Tasdiqlangach botga xabar keladi va shu yerda bo'limingiz ochiladi.</p>
       <div class="kut-list">
         ${kut.map(f => `<div class="kut">${ic("grad")}<div><b>${esc(f.fish)}</b><span>${esc((f.fanlar || []).join(", ") || "o'quvchi")} · kutilmoqda</span></div></div>`).join("")}
@@ -271,7 +271,7 @@
     const f = tasdiqlangan();
     const el = ekran(`
       <header class="m-top">
-        <div class="brand">${logo()}<div><b>${esc(j.markaz)}</b><small>Ota-ona bo'limi</small></div></div>
+        <div class="brand">${logo(0)}<div><b>${esc(j.markaz)}</b><small>Ota-ona bo'limi</small></div></div>
         <div class="sp"></div>
         ${M.men.xodim ? `<button class="btn" id="xodimB">${ic("teacher")} Xodim</button>` : ""}
         <button class="ibtn" id="sozB" aria-label="Sozlamalar">${ic("gear")}</button>
@@ -297,7 +297,7 @@
   function sozlama() {
     const o = M.men.obuna || {};
     const el = ekran(`
-      <header class="m-top"><div class="brand">${logo()}<div><b>Xabarlar</b><small>Botga qaysi xabarlar kelsin</small></div></div></header>
+      <header class="m-top"><div class="brand">${logo(0)}<div><b>Xabarlar</b><small>Botga qaysi xabarlar kelsin</small></div></div></header>
       <section class="card"><div class="card-b">${OBUNA.map(([k, t, s]) => `<label class="sw-row"><div><b>${t}</b><span>${s}</span></div>
         <input type="checkbox" class="sw" data-k="${k}" ${o[k] !== false ? "checked" : ""}></label>`).join("")}</div></section>
       <section class="card"><div class="card-b small muted">Telegram: ${esc((M.men.tg && M.men.tg.ism) || "")}${M.men.tg && M.men.tg.telefon ? " · +" + esc(M.men.tg.telefon) : ""}</div></section>`);
