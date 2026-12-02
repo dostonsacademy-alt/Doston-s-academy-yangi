@@ -38,7 +38,7 @@
   const oyTanlov = m => m.kassir || !m.oylar ? "" : `<label class="sifat oytanl ${App.oy !== m.joriy ? "on" : ""}" title="Qaysi oy ma'lumotlari ko'rsatilsin">${ic("cal")}<select id="oyTanl">${m.oylar.slice().reverse().map(o => `<option value="${o}" ${o === App.oy ? "selected" : ""}>${UI.oyNomi(o)}${(m.yopiq || []).includes(o) ? " 🔒" : ""}</option>`).join("")}</select></label>`;
 
   const markaz = () => (App.men && App.men.markaz) || (window.DA_CONFIG || {}).MARKAZ || "Doston's Academy";
-  const logo = katta => katta ? `<img class="logo katta" src="img/icon-192.png" alt="Doston's Academy">` : `<img class="logo" src="img/belgi.png" alt="Doston's Academy">`;
+  const logo = katta => katta ? `<img class="logo katta" src="img/logo.png" alt="Doston's Academy">` : `<img class="logo" src="img/belgi.png" alt="Doston's Academy">`;
 
   // ---------------------------------------------------------------- Kirish
   function kirishEkran(xabar) {

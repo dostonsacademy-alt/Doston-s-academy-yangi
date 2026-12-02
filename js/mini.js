@@ -5,7 +5,7 @@
   const TG = API.TG;
   const M = { men: null, rol: "", farzand: null, oy: "" };
   const LS = API.LS;
-  const logo = katta => katta ? `<img class="logo katta" src="../img/icon-192.png" alt="Doston's Academy">` : `<img class="logo" src="../img/belgi.png" alt="Doston's Academy">`;
+  const logo = katta => katta ? `<img class="logo katta" src="../img/logo.png" alt="Doston's Academy">` : `<img class="logo" src="../img/belgi.png" alt="Doston's Academy">`;
   const markaz = () => (M.men && M.men.markaz) || "Doston's Academy";
   const tasdiqlangan = () => ((M.men && M.men.farzandlar) || []).filter(f => f.holat === "tasdiqlangan");
   App.miniRollar = () => (M.men && M.men.xodim ? 1 : 0) + (tasdiqlangan().length ? 1 : 0);
