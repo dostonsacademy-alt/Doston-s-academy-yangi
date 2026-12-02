@@ -701,10 +701,20 @@
       // Kunlar oynasi: har dars kuni keldi / kelmadi; oylik reja (13 / 14) — kelganlar shundan oshmaydi, ortig'i pulga qo'shilmaydi
       const kunlarOch = (sarl, kichik, m, reja, son) => {
         const bugun = UI.bugunK(), kn = Object.keys(m || {}).sort();
-        const kel = kn.length ? kn.filter(k => m[k] === 2).length : (son && son.keldi) || 0, yoq = kn.length ? kn.filter(k => m[k] === 1).length : (son && son.kelmadi) || 0, qolgan = kn.filter(k => k > bugun && m[k] !== 2 && m[k] !== 1).length;
-        reja = reja || kn.length;
+        const kel = kn.length ? kn.filter(k => m[k] === 2).length : (son && son.keldi) || 0, yoq0 = kn.length ? kn.filter(k => m[k] === 1).length : (son && son.kelmadi) || 0, qolgan = kn.filter(k => k > bugun && m[k] !== 2 && m[k] !== 1).length;
+        // asosiy grafik — oyda deyarli har haftada bor hafta kunlari; qolganlari — qo'shimcha dars kunlari
+        const hk = k => new Date(k + "T00:00:00").getDay(), sn = {};
+        kn.forEach(k => { sn[hk(k)] = (sn[hk(k)] || 0) + 1; });
+        const mx = Math.max(0, ...Object.values(sn)), asos = k => sn[hk(k)] >= mx - 1;
+        reja = reja || kn.filter(asos).length;
+        // qo'shimcha kunda kelganlar boshdagi «kelmadi» kunlar o'rnini to'ldiradi
+        let qosh = kn.filter(k => m[k] === 2 && !asos(k)).length;
+        const qoplandi = new Set(kn.filter(k => m[k] === 1).filter(() => qosh-- > 0));
+        const yoq = Math.max(yoq0 - qoplandi.size, 0);
         let n = 0;
-        const hol = (k, st) => st === 2 ? (++n > reja ? ["t2 ortiq", "✓ Ortiqcha"] : ["t2", `✓ Keldi · ${n}`]) : st === 1 ? ["t1", "✕ Kelmadi"] : k < bugun ? ["t0", "Belgilanmagan"] : k === bugun ? ["t0", "Bugun"] : ["t3", "Rejada"];
+        const hol = (k, st) => st === 2 ? (++n > reja ? ["t2 ortiq", "✓ Ortiqcha"] : ["t2", `✓ ${asos(k) ? "Keldi" : "Qo'shimcha"} · ${n}`])
+          : st === 1 ? (qoplandi.has(k) ? ["t0", "✕ → ✓ qoplandi"] : ["t1", "✕ Kelmadi"])
+          : !asos(k) ? ["t3", "Qo'shimcha"] : k < bugun ? ["t0", "Belgilanmagan"] : k === bugun ? ["t0", "Bugun"] : ["t3", "Rejada"];
         const hisob = Math.min(kel, reja), kerak = Math.max(reja - kel, 0);
         const izoh = !kn.length ? "" : kel >= reja
           ? `<div class="note" style="background:var(--green-bg);border-color:transparent">${ic("check")}<div><b style="color:var(--green)">Davomat to'ldi — ${reja} / ${reja}</b><p>Oylik reja bajarildi. Bu oyda keyingi darslar reestr puliga qo'shilmaydi${kel > reja ? ` (ortiqcha: ${kel - reja} ta dars)` : ""}.</p></div></div>`
@@ -718,7 +728,7 @@
           <div class="kunlar">${kn.map(k => { const d = new Date(k + "T00:00:00"), h = hol(k, m[k]);
             return `<div class="k ${h[0]} ${k === bugun ? "bugun" : ""}"><b>${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}</b><small>${UI.KUN[d.getDay()]}</small><span class="h">${h[1]}</span></div>`; }).join("")}</div>
           ${kn.length ? "" : `<div class="empty">Kunma-kun ma'lumot hali yo'q — baza yangilanishi yoki Kelajak edu sinxroni kerak</div>`}
-          <p class="small muted" style="margin:14px 0 0">Oylik reja — guruh dars kunlari bo'yicha (toq: Du-Chor-Ju, juft: Se-Pay-Sha). Kelajak edu har kuni dars qo'ysa ham hisobga ko'pi bilan ${reja} ta dars olinadi; kelmagan kun o'rniga qo'shimcha darsda kelsa — o'sha ✕ o'rniga hisoblanadi.</p>`,
+          <p class="small muted" style="margin:14px 0 0">Oylik reja — Kelajak edu'dagi asosiy grafik (toq: Du-Chor-Ju yoki juft: Se-Pay-Sha) bo'yicha ${reja} ta dars. Boshqa kuni qo'yilgan qo'shimcha dars rejani oshirmaydi: unda kelsa — boshdagi ✕ o'rniga hisoblanadi. Hisobga ko'pi bilan ${reja} ta dars olinadi.</p>`,
           tugmalar: [{ matn: "Yopish" }] });
       };
       // bolalar: har bola — Kelajak'dagi to'garaklari (fanlari) va bizdagi fanlari

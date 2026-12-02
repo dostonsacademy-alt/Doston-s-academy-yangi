@@ -1,6 +1,6 @@
 /* Doston Academy — service worker: saytni ilova qilib o'rnatish (PWA), tez ochilish, internet yo'qligida xabar.
    Ma'lumotlar (Supabase) keshlanmaydi — har doim bazadan olinadi. Har yangilanishda VERSIYA o'zgaradi (index.html ?v= bilan birga). */
-const VERSIYA = "da-v42";
+const VERSIYA = "da-v43";
 const OLDINDAN = ["./", "manifest.webmanifest", "img/icon.svg", "img/icon-192.png", "img/icon-512.png", "img/maskable-512.png", "img/apple-touch-icon.png", "js/vendor/supabase.js"];
 
 const OFLAYN = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

@@ -91,6 +91,16 @@ select case when jsonb_array_length(b.malumot -> 'yetmaydi') = 2 and b.malumot -
              and (b.malumot -> 'yetmaydi' -> 0 ->> 'yetmaydi')::int = 9 and b.matn like '%rejani to''ldira olmaydi%' then 'PASS' else 'FAIL' end
        || '  kechqurun: oylik rejani to''ldira olmaydiganlar (Sobir: 0 keldi, 5 dars qoldi — 9 yetmaydi)'
   from public.bildirishnomalar b where b.turi = 'reestr_kechki' and b.malumot ->> 'kun' = '2026-12-19';
+
+-- Toq grafik (Du-Chor-Ju, dekabr — 13 dars): 02.12 (chorshanba) kelmadi, 08.12 (seshanba — juft kun) qo'shimcha darsga keldi
+select set_config('app.bugun', '2026-12-08', true) \g /dev/null
+create temp table _h as select jsonb_agg(jsonb_build_object('s', case when kun = '2026-12-02' then 1 when kun = '2026-12-08' then 2
+                                        when extract(isodow from kun) in (1, 3, 5) then 3 else 4 end, 'k', kun::text) order by kun) h
+  from generate_series('2026-12-01'::date, '2026-12-31', '1 day') kun;
+select case when public.kelajak_kunlar(h) = '135' then 'PASS' else 'FAIL' end || '  qo''shimcha juft kun asosiy grafikka kirmaydi: ' || public.kelajak_kunlar(h) from _h;
+select case when (s.umumiy, s.keldi, s.kelmadi) = (13, 1, 0) then 'PASS' else 'FAIL' end
+       || '  reja 13 (oshmadi), qo''shimcha darsda keldi — boshdagi «kelmadi» o''rniga: ' || s.keldi || '/' || s.umumiy || ', kelmadi ' || s.kelmadi
+  from _h cross join lateral public.kelajak_son(h) s;
 -- Kunlar jadvali (sayt): Kelajak edu sahifasida har qatorning kunlari
 select case when jsonb_array_length(x -> 'hl') = 14 and x -> 'hl' -> 0 ->> 0 = '2026-12-01' and (x -> 'hl' -> 0 ->> 1)::int = 2 then 'PASS' else 'FAIL' end
        || '  hl: 14 ta dars kuni, sana va holat'
