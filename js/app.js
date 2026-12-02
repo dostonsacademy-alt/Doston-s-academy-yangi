@@ -17,6 +17,18 @@
   } });
   // Kelajak edu oxirgi sinxron vaqti (yuqori panel) — sahifalar yangisini olganda yangilanadi
   App.kelajakVaqt = v => { if (!App.men || v === undefined) return; App.men.kelajakSinx = v; const c = document.querySelector("#kelajakChip span"); if (c) c.textContent = "Kelajak: " + (v ? UI.vaqtN(v) : "hali yo'q"); };
+  // Qo'ng'iroqcha: o'qilmagan xabarlar soni (yuqori panel va menyu)
+  App.qongiroq = n => {
+    if (!App.men || n === undefined) return;
+    App.men.bildirishnoma = n;
+    const b = document.querySelector("#qongiroq .nishon"); if (b) { b.textContent = n > 99 ? "99+" : n || ""; b.hidden = !n; }
+    const a = document.querySelector('.nav a[data-h="#/xabarlar"]');
+    if (a) { let c = a.querySelector(".cnt"); if (!c && n) { c = document.createElement("span"); c.className = "cnt"; a.appendChild(c); } if (c) { c.textContent = n || ""; c.hidden = !n; } }
+  };
+  setInterval(async () => {
+    if (!App.men || !App.men.admin || API.MINI || document.hidden || !document.getElementById("qongiroq")) return;
+    try { const j = await API.soro("men"); App.men.sorovSoni = j.sorovSoni; App.qongiroq(j.bildirishnoma); } catch (e) { /* jim */ }
+  }, 180000);
   App.yopiqmi = oy => !!(App.men && (App.men.yopiq || []).includes(oy));
   App.oyQoy = v => {
     API.LS.set("da_oy", v && App.men && v !== App.men.joriy ? v : null);
@@ -125,13 +137,13 @@
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlar"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilar"], ["#/reestr", "bank", "Reestr"],
         ["#/tolovlar", "wallet", "To'lovlar"], ["#/qarzdorlar", "alert", "Qarzdorlar"], ["#/hisobotlar", "chart", "Hisobotlar"]]]);
       s.push(["Boshqaruv", API.MINI ? [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/sorovlar", "bell", "So'rovlar"]]
-        : [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/oyyopish", "lock", "Oyni yopish"], ["#/kelajak", "bank", "Kelajak edu"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/sorovlar", "bell", "So'rovlar"], ["#/sozlamalar", "gear", "Sozlamalar"]]]);
+        : [["#/oqituvchilar", "teacher", "O'qituvchilar"], ["#/oyyopish", "lock", "Oyni yopish"], ["#/kelajak", "bank", "Kelajak edu"], ["#/xodimlar", "shield", "Xodimlar (login)"], ["#/xabarlar", "bell", "Xabarlar"], ["#/sorovlar", "users", "So'rovlar"], ["#/sozlamalar", "gear", "Sozlamalar"]]]);
       if (!API.MINI) s.push(["Hisob", [["#/profil", "user", "Profil"]]]);
     } else {
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlarim"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilarim"], ["#/reestr", "bank", "Reestr"], ["#/qarzdorlar", "alert", "To'lov holati"]]]);
       s.push(["Hisob", API.MINI ? [["#/oyligim", "wallet", "Mening oyligim"]] : [["#/oyligim", "wallet", "Mening oyligim"], ["#/profil", "user", "Profil"]]]);
     }
-    const son = { "#/sorovlar": m.bildirishnoma || 0, "#/oyyopish": (m.oylar || []).filter(o => o !== m.joriy && !(m.yopiq || []).includes(o)).length };
+    const son = { "#/sorovlar": m.sorovSoni || 0, "#/xabarlar": m.bildirishnoma || 0, "#/oyyopish": (m.oylar || []).filter(o => o !== m.joriy && !(m.yopiq || []).includes(o)).length };
     return s.map(([t, a]) => `<div class="nav-sec">${t}</div><nav class="nav">${a.map(([h, i, l]) => `<a href="${h}" data-h="${h}">${ic(i)}<span class="lbl">${l}</span>${son[h] ? `<span class="cnt">${son[h]}</span>` : ""}</a>`).join("")}</nav>`).join("");
   }
 
@@ -161,6 +173,7 @@
           ${m.kelajakSinx !== undefined && m.admin ? `<a class="chip" id="kelajakChip" href="#/kelajak" title="Kelajak edu oxirgi yangilanishi (reestr davomati)">${ic("bank")}<span>Kelajak: ${m.kelajakSinx ? UI.vaqtN(m.kelajakSinx) : "hali yo'q"}</span></a>` : ""}
           <span class="chip" id="sinx" title="Ma'lumotlar Supabase bazasidan"><span class="dot"></span><span id="sinxT">Yangilandi</span></span>
           ${f.rol === "admin" ? `<label class="sifat ${m.sifatida ? "on" : ""}" title="O'qituvchi ko'rinishida tekshirish">${ic("eye")}<select id="sifat"><option value="">Admin</option>${m.oqituvchilar.map(o => `<option ${o === m.sifatida ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>` : ""}
+          ${m.admin && !API.MINI ? `<a class="ibtn qongiroq" id="qongiroq" href="#/xabarlar" title="Xabarlar" aria-label="Xabarlar">${ic("bell")}<span class="nishon" ${m.bildirishnoma ? "" : "hidden"}>${m.bildirishnoma > 99 ? "99+" : m.bildirishnoma || ""}</span></a>` : ""}
           <button class="ibtn" id="yanBtn" title="Yangilash" aria-label="Yangilash">${ic("refresh")}</button>
           <button class="ibtn hide-m" id="temaBtn" title="Tun / kun" aria-label="Mavzu">${ic(tema() === "dark" ? "sun" : "moon")}</button>
         </header>

@@ -15,6 +15,7 @@
 | Rollar (0013) | superadmin, o'qituvchi, **kassir** (faqat to'lov qabul qiladi: bugungi sana, Naqd/Karta/Click/Payme/O'tkazma). Admin o'zi ham o'qituvchi bo'lsa — menyuda «Admin / O'qituvchi» almashtirgichi |
 | O'qituvchi logini, to'lov cheki (0014) | Admin o'zi ham dars bersa — Xodimlar → O'qituvchi → o'z ismi: alohida login (oqt_uchun). To'lov cheki ota-onaga har doim boradi |
 | Reestr tarifi (0015) | Har o'quvchiga alohida (yozilishlar.reestr_tarif); bo'sh — umumiy 659 200; yangi qo'shilganlarga avtomatik 560 000 (REESTR_NARX_YANGI). Reestr → Davomat jadvali → ism → tarif |
+| Reestr xabarlari, qo'ng'iroqcha (0037–0038) | Ertalab 07:00 — bugun Kelajak edu grafigida darsi bor reestr bolalar (soat, ism, telefon); kechqurun 19:00 dan keyingi birinchi Kelajak edu sinxronidan so'ng — kelmaganlar, belgilanmaganlar, ketma-ket 2+ kelmaganlar (sinxron bo'lmasa 23:00 da ogohlantirish bilan). Saytda: yuqorida 🔔 → «Xabarlar»; Telegram'ga ham. Kelajak edu sahifasida «1 / 14» bosilsa — kunma-kun keldi / kelmadi. Sinov: `tests/09_reestr_xabar.sql` |
 | Ruxsatlar (0009) | anon faqat `mini_*` ni chaqiradi; xodim — sayt sahifalari va PIN; ichki funksiyalar (hisobla, oyni_yop, ledger...) faqat baza ichidan |
 
 ## Keyingi ishlar (tartib bilan)

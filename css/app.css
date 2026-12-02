@@ -299,3 +299,33 @@ html.pwa-mumkin .btn.pwa-ornat { display: inline-flex !important; justify-conten
 .oflayn, .yangiver { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); }
 .oflayn { position: fixed; left: 0; right: 0; top: 0; z-index: 300; background: var(--amber-bg); color: var(--amber); border-bottom: 1px solid var(--amber-line); padding: 8px 16px; padding-top: max(8px, env(safe-area-inset-top)); font-size: 13px; font-weight: 600; text-align: center; }
 .yangiver { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 300; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 8px 16px; box-shadow: 0 10px 30px rgba(16,24,40,.18); font-size: 14px; font-weight: 600; max-width: calc(100vw - 32px); }
+
+/* Qo'ng'iroqcha (xabarlar) */
+.ibtn.qongiroq { position: relative; }
+.qongiroq .nishon { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; border: 2px solid var(--panel); }
+.qongiroq .nishon[hidden] { display: none; }
+.xab { padding: 16px 20px; border-top: 1px solid var(--line2); }
+.xab:first-child { border-top: 0; }
+.xab.yangi { background: color-mix(in srgb, var(--blue-bg) 55%, transparent); }
+.xab-h { display: flex; gap: 12px; align-items: flex-start; }
+.xab-h .tx { flex: 1; min-width: 0; } .xab-h .tx b { display: block; } .xab-h .tx span { color: var(--muted); font-size: 12.5px; }
+.xab .matn { white-space: pre-line; color: var(--muted); font-size: 13px; margin: 8px 0 0 44px; }
+.xab-bo { margin: 12px 0 0 44px; } .xab-bo h4 { margin: 10px 0 6px; font-size: 13px; }
+.xab-q { display: grid; grid-template-columns: 52px 1fr auto; gap: 4px 12px; align-items: baseline; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 13px; }
+.xab-q:first-of-type { border-top: 0; }
+.xab-q .v { font-weight: 700; font-variant-numeric: tabular-nums; } .xab-q .g { color: var(--muted); font-size: 12px; } .xab-q .t { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .xab .matn, .xab-bo { margin-left: 0; } .xab-q { grid-template-columns: 44px 1fr; } .xab-q a.t, .xab-q .t { grid-column: 2; } }
+/* Kelajak edu: kunlar jadvali */
+.kun-tg { cursor: pointer; border: 0; background: none; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; color: inherit; font: inherit; text-align: left; }
+.kun-tg:hover { background: var(--line2); }
+.kunlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.kunlar .k { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.kunlar .k b { display: block; font-size: 15px; } .kunlar .k small { color: var(--muted); }
+.kunlar .k .h { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; }
+.kunlar .k.t2 { background: var(--green-bg); border-color: transparent; } .kunlar .k.t2 .h { color: var(--green); }
+.kunlar .k.t1 { background: var(--red-bg); border-color: transparent; } .kunlar .k.t1 .h { color: var(--red); }
+.kunlar .k.t0 .h { color: var(--amber); } .kunlar .k.t3 .h { color: var(--faint); }
+.kunlar .k.bugun { box-shadow: 0 0 0 2px var(--blue) inset; }
+.seg a { padding: 6px 12px; border-radius: 8px; font-weight: 600; color: var(--muted); text-decoration: none; } .seg a.on { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
+@media (max-width: 1440px) { .top #sinx { display: none; } }   /* qo'ng'iroqcha uchun joy */
+@media (max-width: 1000px) { .top #kelajakChip { display: none; } }
