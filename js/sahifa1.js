@@ -201,8 +201,13 @@
 
     const kelajakR = r => d.kelajak && r.reestr;   // bu oydan reestr davomati Kelajak edu'dan
     const kelajakT = r => `<button class="tg" disabled title="Reestr davomati Kelajak edu'dan olinadi">K ${r.K && r.K[1] ? `${r.K[0]}/${r.K[1]}` : "—"}</button>`;
+    // reestr: Kelajak edu'dan ketma-ket tushgan belgi (o'zgartirib bo'lmaydi)
+    const kelajakD = (qat, i) => { const v = qat.D[i];
+      return v === 1 ? `<button class="tg on d kj" disabled title="Kelajak edu'dan: keldi">${ic("check")}<span class="tl"> Keldi</span><small>K</small></button>`
+        : v === 0 ? `<button class="tg off d kj" disabled title="Kelajak edu'dan: kelmadi"><span class="tm">${ic("x")}</span><span class="tl">Kelmadi</span><small>K</small></button>`
+        : `<button class="tg kj" disabled title="Kelajak edu'da hali belgilanmagan">K</button>`; };
     function holatD(qat, i, otdi) {
-      if (kelajakR(qat)) return kelajakT(qat);
+      if (kelajakR(qat)) return kelajakD(qat, i);
       const v = qat.D[i];
       if (v === null) return `<button class="tg" disabled title="Bu kuni guruhda emas">—</button>`;
       // telefonda faqat belgi (✓ / ✕ / bo'sh), kompyuterda yozuv bilan
@@ -223,7 +228,7 @@
         <span class="save-st" id="saveSt"></span>
         ${d.oylar.length > 1 ? `<select class="inp" id="oySel" style="width:auto">${d.oylar.map(o => `<option value="${o}" ${o === d.oy ? "selected" : ""}>${oyNomi(o)}</option>`).join("")}</select>` : ""}</div>
         <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${t}</button>`).join("")}</div>
-        ${d.kelajak && d.qatorlar.some(r => r.reestr) ? `<div class="note blue" style="margin-bottom:14px">${ic("bank")}<div><b>Reestr o'quvchilar davomati Kelajak edu'dan olinadi</b><p>Ular uchun «Keldi» belgilanmaydi — «K 9/13» Kelajak edu'dagi kelgan / umumiy darslar. Vazifa va test ballari saytda belgilanadi.</p></div></div>` : ""}
+        ${d.kelajak && d.qatorlar.some(r => r.reestr) ? `<div class="note blue" style="margin-bottom:14px">${ic("bank")}<div><b>Reestr o'quvchilar davomati Kelajak edu'dan olinadi</b><p>Ularning «Keldi» belgisi Kelajak edu'dan ketma-ket tushadi (K): Kelajak'dagi 1-dars — guruhning 1-darsiga, 2-dars — 2-darsiga…, sanalar mos kelmasa ham. Saytda o'zgartirilmaydi. Vazifa va test ballari saytda belgilanadi.</p></div></div>` : ""}
         ${d.yopiq ? `<div class="note" style="margin-bottom:14px">${ic("lock")}<div><b>${oyNomi(d.oy)} yopilgan — faqat ko'rish</b><p>Davomat, vazifa va test ballarini o'zgartirib bo'lmaydi. Zarur bo'lsa admin «Oyni yopish» sahifasida oyni qayta ochadi.</p></div></div>` : ""}`;
       if (!d.darslar.length && !d.testlar.length) { el.innerHTML = h + `<div class="card empty">Bu oyda dars yo'q. Guruhning dars kunlari yozilganini tekshiring.</div>`; bog(); return; }
       if (tab === "dav") {
@@ -260,7 +265,7 @@
           <tr><th class="nm"></th>${d.darslar.map(() => `<th class="faint">D</th><th class="faint">V</th>`).join("")}</tr></thead><tbody>
           ${d.qatorlar.map(r => `<tr data-id="${esc(r.id)}" class="${r.faol ? "" : "soya"}"><td class="nm">${esc(r.ism)}${!r.faol ? `<br><span class="faint small">${esc(r.belgi || "ketgan")}</span>` : ""}</td>${d.darslar.map((s, i) => {
             const a = r.D[i], b = r.V[i];
-            return (kelajakR(r) ? `<td class="na" title="Kelajak edu'dan">K</td>` : a === null ? `<td class="na">·</td>` : `<td class="cl t${a}" data-c="${s.d}" data-k="D" data-i="${i}">${a ? "✓" : otdiF(i) ? "✗" : "○"}</td>`) +
+            return (kelajakR(r) ? (a === null ? `<td class="na" title="Kelajak edu'da hali yo'q">K</td>` : `<td class="cl t${a} kj" title="Kelajak edu'dan">${a ? "✓" : "✗"}</td>`) : a === null ? `<td class="na">·</td>` : `<td class="cl t${a}" data-c="${s.d}" data-k="D" data-i="${i}">${a ? "✓" : otdiF(i) ? "✗" : "○"}</td>`) +
               (b === null ? `<td class="na">·</td>` : `<td class="cl v${b}" data-c="${s.v}" data-k="V" data-i="${i}">${b ? "✓" : "○"}</td>`); }).join("")}</tr>`).join("")}
           </tbody></table></div></div><p class="small muted">D — davomat, V — uyga vazifa. Katakni bosing: belgi qo'yiladi / olinadi. Kulrang nuqta — o'sha kuni guruhda emas yoki dars hali ochilmagan.</p>`;
       }
