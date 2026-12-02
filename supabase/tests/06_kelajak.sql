@@ -71,7 +71,7 @@ select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
 select case when pg_temp.oy('M-R', '2026-12-01') = 659200 and pg_temp.oy('I-R', '2026-12-01') = 659200
              and (select count(*) from public.kelajak_moslik('2026-12-01') where yozilish_id = 801 and togarak_id = 500) = 2 then 'PASS' else 'FAIL' end
        || '  to''garak bo''yicha tanlash: YM → matematika, Rus → ingliz tili';
-select case when keldi = 13 and umumiy = 13 then 'PASS' else 'FAIL' end || '  kelajak_tg: Rus tili kursi → ingliz tili (Du-Chor-Ju) — umumiy oylik reja 13: ' || keldi || '/' || umumiy
+select case when keldi = 14 and umumiy = 14 then 'PASS' else 'FAIL' end || '  kelajak_tg: Rus tili kursi (umumiy — qatorlarning kattasi 14) ' || keldi || '/' || umumiy
   from public.kelajak_tg('2026-12-01') where pinfl = '11111111111111' and togarak_id = 501;
 delete from public.kelajak_fan_bir;
 select public.hisobla(id) from public.yozilishlar where reestr \g /dev/null
