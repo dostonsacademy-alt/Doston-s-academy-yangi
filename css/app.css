@@ -325,6 +325,7 @@ html.pwa-mumkin .btn.pwa-ornat { display: inline-flex !important; justify-conten
 .kunlar .k.t2 { background: var(--green-bg); border-color: transparent; } .kunlar .k.t2 .h { color: var(--green); }
 .kunlar .k.t1 { background: var(--red-bg); border-color: transparent; } .kunlar .k.t1 .h { color: var(--red); }
 .kunlar .k.t0 .h { color: var(--amber); } .kunlar .k.t3 .h { color: var(--faint); }
+.kunlar .k.ortiq { opacity: .55; }
 .kunlar .k.bugun { box-shadow: 0 0 0 2px var(--blue) inset; }
 .seg a { padding: 6px 12px; border-radius: 8px; font-weight: 600; color: var(--muted); text-decoration: none; } .seg a.on { background: var(--panel); color: var(--text); box-shadow: var(--shadow); }
 @media (max-width: 1440px) { .top #sinx { display: none; } }   /* qo'ng'iroqcha uchun joy */

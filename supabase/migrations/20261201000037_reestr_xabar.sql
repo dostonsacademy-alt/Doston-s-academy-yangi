@@ -7,6 +7,8 @@
 --   • hammasi bildirishnomalar jadvaliga (saytdagi 🔔) + superadmin Telegram'iga (mavjud «bot» trigger)
 --   • Kelajak edu sahifasi: har qatorning kunma-kun holati (hl) — «0 / 14» bosilganda ko'rinadi
 --   • sayt_men: sorovSoni — kutilayotgan so'rovlar (menyudagi «So'rovlar» soni)
+--   • oylik reja: guruh dars kunlari (toq / juft) bo'yicha oydagi darslar soni (13 / 14). Kelajak edu har kuni dars qo'ysa ham
+--     hisobga olinadigan kelgan darslar shundan oshmaydi; «davomat to'ldi» va «rejani to'ldira olmaydi» xabarlari (faqat adminga)
 -- =====================================================================
 alter table public.bildirishnomalar add column if not exists malumot jsonb;
 
@@ -47,6 +49,79 @@ language sql stable security definer set search_path = public as $$
     left join lateral (select g2.nom, g2.dars_vaqti from public.azolik a join public.guruhlar g2 on g2.id = a.guruh_id
                         where a.yozilish_id = o.yid and a.boshlanish <= b and (a.tugash is null or a.tugash >= b)
                         order by a.boshlanish desc, a.id desc limit 1) g on true
+$$;
+
+-- ---------------------------------------------------------------- Oylik reja
+-- Guruh dars kunlari bo'yicha oydagi darslar soni (masalan, Se-Pay-Sha dekabrda 14, Du-Chor-Ju 13)
+create or replace function public.reestr_reja(p_yoz int, m date) returns int
+language sql stable security definer set search_path = public as $$
+  select nullif((select count(*) from generate_series(m, public.oy_oxiri(m), interval '1 day') d
+                  where extract(dow from d)::smallint = any (g.dars_kunlari)), 0)::int
+    from public.azolik a join public.guruhlar g on g.id = a.guruh_id
+   where a.yozilish_id = p_yoz and a.boshlanish <= public.oy_oxiri(m) and (a.tugash is null or a.tugash >= m)
+   order by a.boshlanish desc, a.id desc limit 1
+$$;
+
+CREATE OR REPLACE FUNCTION public.kelajak_yozilish(m date)
+ RETURNS TABLE(yozilish_id integer, umumiy integer, keldi integer, kelmadi integer, otilgan integer)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  with k as (select coalesce(public.soz('KELAJAK_HOLAT'), '{"keldi":[2],"kelmadi":[1],"rejada":[0,3]}') j),
+       r as (select km.yozilish_id, km.umumiy, d.holatlar from public.kelajak_moslik(m) km
+               join public.kelajak_davomat d on d.oy = m and d.pinfl = km.pinfl and d.togarak_id = km.togarak_id and d.kelajak_id = km.kelajak_id
+              where km.yozilish_id is not null),
+       e as (select r.yozilish_id, (x ->> 's')::int s, x ->> 'k' kun from r cross join lateral jsonb_array_elements(r.holatlar) x),
+       kun as (select e.yozilish_id,
+                      count(distinct e.kun) filter (where e.s in (select jsonb_array_elements_text(j -> 'keldi')::int from k)) kel,
+                      count(distinct e.kun) filter (where e.s in (select jsonb_array_elements_text(j -> 'kelmadi')::int from k)
+                                                      and not exists (select 1 from e e2 where e2.yozilish_id = e.yozilish_id and e2.kun = e.kun
+                                                                       and e2.s in (select jsonb_array_elements_text(j -> 'keldi')::int from k))) kelm
+                 from e group by 1),
+       -- 39-qism: umumiy — oylik reja (guruh dars kunlari: toq / juft); Kelajak edu har kuni dars qo'ysa ham shundan oshmaydi
+       u as (select r.yozilish_id, coalesce(public.reestr_reja(r.yozilish_id, m), max(r.umumiy)) umumiy from r group by 1)
+  select u.yozilish_id, u.umumiy, least(coalesce(kun.kel, 0), u.umumiy)::int,
+         least(coalesce(kun.kelm, 0), u.umumiy - least(coalesce(kun.kel, 0), u.umumiy))::int,
+         (least(coalesce(kun.kel, 0), u.umumiy) + least(coalesce(kun.kelm, 0), u.umumiy - least(coalesce(kun.kel, 0), u.umumiy)))::int
+    from u left join kun on kun.yozilish_id = u.yozilish_id
+$function$;
+
+CREATE OR REPLACE FUNCTION public.kelajak_tg(m date)
+ RETURNS TABLE(pinfl text, togarak_id bigint, umumiy integer, keldi integer, kelmadi integer)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  with k as (select coalesce(public.soz('KELAJAK_HOLAT'), '{"keldi":[2],"kelmadi":[1],"rejada":[0,3]}') j),
+       d as (select d.pinfl, d.togarak_id, s.umumiy, d.holatlar from public.kelajak_davomat d cross join lateral public.kelajak_son(d.holatlar) s where d.oy = m),
+       e as (select d.pinfl, d.togarak_id, (x ->> 's')::int s, x ->> 'k' kun from d cross join lateral jsonb_array_elements(d.holatlar) x),
+       kel as (select e.pinfl, e.togarak_id, e.kun from e where e.s in (select jsonb_array_elements_text(j -> 'keldi')::int from k) group by 1, 2, 3),
+       kelm as (select e.pinfl, e.togarak_id, e.kun from e where e.s in (select jsonb_array_elements_text(j -> 'kelmadi')::int from k) group by 1, 2, 3 except select * from kel),
+       -- 39-qism: biriktirilgan bo'lsa — bizdagi fanning oylik rejasi
+       mm as (select km.pinfl, km.togarak_id, max(public.reestr_reja(km.yozilish_id, m)) reja from public.kelajak_moslik(m) km where km.yozilish_id is not null group by 1, 2),
+       u as (select d.pinfl, d.togarak_id, coalesce(max(mm.reja), max(d.umumiy)) umumiy from d left join mm on mm.pinfl = d.pinfl and mm.togarak_id = d.togarak_id group by 1, 2)
+  select u.pinfl, u.togarak_id, u.umumiy,
+         least((select count(*) from kel where kel.pinfl = u.pinfl and kel.togarak_id = u.togarak_id), u.umumiy)::int,
+         least((select count(*) from kelm where kelm.pinfl = u.pinfl and kelm.togarak_id = u.togarak_id),
+               u.umumiy - least((select count(*) from kel where kel.pinfl = u.pinfl and kel.togarak_id = u.togarak_id), u.umumiy))::int
+    from u
+$function$;
+
+-- Har reestr yozilish (Kelajak edu'ga biriktirilgan): oylik reja, kelgan kunlar (cheklanmagan), kelmagan, b dan keyin qolgan dars kunlari
+create or replace function public.reestr_holat(m date, b date)
+returns table (yozilish_id int, pinfl text, reja int, keldi int, kelmadi int, qolgan int)
+language sql stable security definer set search_path = public as $$
+  with mm as (select * from public.kelajak_moslik(m) where yozilish_id is not null),
+       e as (select mm.yozilish_id, d.pinfl, left(x ->> 'k', 10)::date kun, public.kelajak_h((x ->> 's')::int) h
+               from public.kelajak_davomat d
+               join mm on mm.pinfl = d.pinfl and mm.togarak_id = d.togarak_id and mm.kelajak_id = d.kelajak_id
+               cross join lateral jsonb_array_elements(d.holatlar) x
+              where d.oy = m),
+       k as (select e.yozilish_id, min(e.pinfl) pinfl, e.kun, max(e.h) h from e where e.h is not null group by e.yozilish_id, e.kun)
+  select k.yozilish_id, min(k.pinfl), coalesce(public.reestr_reja(k.yozilish_id, m), count(*))::int,
+         count(*) filter (where k.h = 2)::int, count(*) filter (where k.h = 1)::int, count(*) filter (where k.h = 0 and k.kun > b)::int
+    from k group by k.yozilish_id
 $$;
 
 -- Bir kun: Kelajak edu grafigida darsi bor reestr bolalar va holati (bola + bizdagi fan bo'yicha bitta qator)
@@ -103,11 +178,18 @@ language sql immutable set search_path = public as $$
   select jsonb_strip_nulls(jsonb_build_object('kod', kod, 'ism', ism, 'tel', tel, 'tel2', tel2, 'fan', fan, 'guruh', guruh,
                                               'vaqt', to_char(vaqt, 'HH24:MI'), 'togarak', togarak))
 $$;
+create or replace function public.reestr_qator_holat(p_yoz int, m date, b date) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('keldi', least(h.keldi, h.reja), 'reja', h.reja, 'qoldi', greatest(h.reja - h.keldi, 0),
+                                             'ortiq', greatest(h.keldi - h.reja, 0), 'imkon', h.qolgan)
+                     from public.reestr_holat(m, b) h where h.yozilish_id = p_yoz), '{}')
+$$;
 create or replace function public.reestr_qator_matn(r jsonb) returns text
 language sql immutable set search_path = public as $$
-  select coalesce(r ->> 'vaqt', '--:--') || ' · ' || (r ->> 'ism') || ' · ' || coalesce(r ->> 'tel', 'tel. yo''q')
+  select coalesce(r ->> 'vaqt', '--:--') || ' · ' || (r ->> 'ism') || coalesce(' (' || (r ->> 'keldi') || '/' || (r ->> 'reja') || ')', '') || ' · ' || coalesce(r ->> 'tel', 'tel. yo''q')
          || ' · ' || coalesce((r ->> 'guruh') || ' (' || (r ->> 'fan') || ')', coalesce(r ->> 'togarak', '') || ' — bizda biriktirilmagan')
          || coalesce(' — ' || (r ->> 'soni') || ' dars: ' || (r ->> 'sanalar'), '')
+         || coalesce(' — ' || (r ->> 'yetmaydi') || ' dars yetmaydi', '')
 $$;
 
 -- ---------------------------------------------------------------- Ertalab
@@ -125,7 +207,8 @@ begin
             jsonb_build_object('tur', 'ertalab', 'kun', b, 'qatorlar', '[]'::jsonb));
     return 1;
   end if;
-  select jsonb_agg(public.reestr_qator_json(r.kod, r.ism, r.tel, r.tel2, r.fan, r.guruh, r.vaqt, r.togarak) order by r.vaqt nulls last, r.ism), count(*)
+  select jsonb_agg(public.reestr_qator_json(r.kod, r.ism, r.tel, r.tel2, r.fan, r.guruh, r.vaqt, r.togarak) || public.reestr_qator_holat(r.yozilish_id, public.oy_boshi(b), b)
+                   order by r.vaqt nulls last, r.ism), count(*)
     into q, n from public.reestr_kun(b) r;
   if coalesce(n, 0) = 0 then return 0; end if;
   insert into public.bildirishnomalar (turi, sarlavha, matn, havola, malumot)
@@ -143,7 +226,7 @@ declare
   b date := coalesce(p_kun, public.bugun());
   soat int := coalesce(nullif(current_setting('app.soat', true), '')::int, extract(hour from now() at time zone 'Asia/Tashkent')::int);
   sinx timestamptz := (select max(vaqt) from public.kelajak_sinx where oy = public.oy_boshi(b));
-  jami int; keldi int; kelm jsonb; belg jsonb; ketma jsonb; m text; sarl text; ogoh text;
+  jami int; keldi int; kelm jsonb; belg jsonb; ketma jsonb; yetm jsonb; m text; sarl text; ogoh text; oy date := public.oy_boshi(b);
 begin
   if exists (select 1 from public.bot_ish where kun = b and turi = 'reestr_kechki') then return 0; end if;
   if not p_majbur and soat < coalesce(public.soz_son('REESTR_KECHKI_SOAT', 19)::int, 19) then return 0; end if;
@@ -151,13 +234,22 @@ begin
   insert into public.bot_ish (kun, turi) values (b, 'reestr_kechki');
 
   select count(*), count(*) filter (where r.holat = 2),
-         jsonb_agg(public.reestr_qator_json(r.kod, r.ism, r.tel, r.tel2, r.fan, r.guruh, r.vaqt, r.togarak) order by r.vaqt nulls last, r.ism) filter (where r.holat = 1),
-         jsonb_agg(public.reestr_qator_json(r.kod, r.ism, r.tel, r.tel2, r.fan, r.guruh, r.vaqt, r.togarak) order by r.vaqt nulls last, r.ism) filter (where r.holat = 0)
+         jsonb_agg(public.reestr_qator_json(r.kod, r.ism, r.tel, r.tel2, r.fan, r.guruh, r.vaqt, r.togarak) || public.reestr_qator_holat(r.yozilish_id, oy, b)
+                   order by r.vaqt nulls last, r.ism) filter (where r.holat = 1),
+         jsonb_agg(public.reestr_qator_json(r.kod, r.ism, r.tel, r.tel2, r.fan, r.guruh, r.vaqt, r.togarak) || public.reestr_qator_holat(r.yozilish_id, oy, b)
+                   order by r.vaqt nulls last, r.ism) filter (where r.holat = 0)
     into jami, keldi, kelm, belg from public.reestr_kun(b) r;
   if coalesce(jami, 0) = 0 then return 0; end if;   -- bugun reestr darsi yo'q
   select jsonb_agg(public.reestr_qator_json(r.kod, r.ism, r.tel, r.tel2, r.fan, r.guruh, r.vaqt, r.togarak)
                    || jsonb_build_object('soni', r.soni, 'sanalar', r.sanalar) order by r.soni desc, r.ism)
     into ketma from public.reestr_ketma(b) r;
+  -- oy oxirigacha qolgan darslarga hammasiga kelsa ham rejani to'ldira olmaydiganlar
+  select jsonb_agg(public.reestr_qator_json(i.kod, i.ism, i.tel, i.tel2, i.fan, i.guruh, i.vaqt, null)
+                   || jsonb_build_object('keldi', h.keldi, 'reja', h.reja, 'qoldi', h.reja - h.keldi, 'imkon', h.qolgan, 'yetmaydi', h.reja - h.keldi - h.qolgan)
+                   order by h.reja - h.keldi - h.qolgan desc, i.ism)
+    into yetm from public.reestr_holat(oy, b) h cross join lateral public.reestr_bola(h.pinfl, h.yozilish_id, b) i
+   where h.keldi < h.reja and h.keldi + h.qolgan < h.reja
+     and exists (select 1 from public.yozilishlar y where y.id = h.yozilish_id and y.holat = 'Faol');
 
   if p_majbur and (sinx is null or (sinx at time zone 'Asia/Tashkent') < b + make_time(coalesce(public.soz_son('REESTR_KECHKI_SOAT', 19)::int, 19), 0, 0)) then
     ogoh := 'Kelajak edu kechqurun yangilanmadi (oxirgi: ' || coalesce(to_char(sinx at time zone 'Asia/Tashkent', 'DD.MM HH24:MI'), 'yo''q')
@@ -170,11 +262,37 @@ begin
          format('Keldi: %s / %s', keldi, jami),
          'Kelmadi:' || E'\n' || (select string_agg(public.reestr_qator_matn(x), E'\n') from jsonb_array_elements(kelm) x),
          'Kelajak edu''da hali belgilanmagan:' || E'\n' || (select string_agg(public.reestr_qator_matn(x), E'\n') from jsonb_array_elements(belg) x),
-         'Ketma-ket 2 va undan ko''p dars kelmagan:' || E'\n' || (select string_agg(public.reestr_qator_matn(x), E'\n') from jsonb_array_elements(ketma) x));
+         'Ketma-ket 2 va undan ko''p dars kelmagan:' || E'\n' || (select string_agg(public.reestr_qator_matn(x), E'\n') from jsonb_array_elements(ketma) x),
+         'Oylik rejani to''ldira olmaydi (qolgan darslarning hammasiga kelsa ham):' || E'\n' || (select string_agg(public.reestr_qator_matn(x), E'\n') from jsonb_array_elements(yetm) x));
   insert into public.bildirishnomalar (turi, sarlavha, matn, havola, malumot)
   values ('reestr_kechki', sarl, left(m, 3500), '#/kelajak',
           jsonb_strip_nulls(jsonb_build_object('tur', 'kechki', 'kun', b, 'jami', jami, 'keldi', keldi, 'sinx', sinx, 'ogoh', ogoh,
-                                               'kelmadi', kelm, 'belgilanmagan', belg, 'ketma', ketma)));
+                                               'kelmadi', kelm, 'belgilanmagan', belg, 'ketma', ketma, 'yetmaydi', yetm)));
+  return 1;
+end $$;
+
+-- «Davomat to'ldi»: oylik rejaga yetganlar — har bola + fan uchun oyda bir marta (sinxrondan keyin darhol)
+create or replace function public.reestr_toldi(p_kun date default null) returns int
+language plpgsql security definer set search_path = public as $$
+declare b date := coalesce(p_kun, public.bugun()); oy date := public.oy_boshi(b); q jsonb; n int;
+begin
+  if b < coalesce((public.soz('KELAJAK_PUL_OYI') #>> '{}')::date, date '2099-01-01') then return 0; end if;
+  with yangi as (
+    select h.*, i.* from public.reestr_holat(oy, b) h cross join lateral public.reestr_bola(h.pinfl, h.yozilish_id, b) i
+     where h.keldi >= h.reja
+       and not exists (select 1 from public.bot_ish w where w.kun = oy and w.turi = 'reestr_toldi:' || h.yozilish_id)),
+       yoz as (insert into public.bot_ish (kun, turi) select oy, 'reestr_toldi:' || yozilish_id from yangi returning 1)
+  select jsonb_agg(public.reestr_qator_json(y.kod, y.ism, y.tel, y.tel2, y.fan, y.guruh, y.vaqt, null)
+                   || jsonb_build_object('keldi', y.reja, 'reja', y.reja, 'qoldi', 0, 'ortiq', y.keldi - y.reja, 'imkon', y.qolgan) order by y.ism),
+         count(*) + 0 * (select count(*) from yoz)
+    into q, n from yangi y;
+  if coalesce(n, 0) = 0 then return 0; end if;
+  insert into public.bildirishnomalar (turi, sarlavha, matn, havola, malumot)
+  values ('reestr_toldi', format('Reestr: %s ta bolaning %s oylik davomati to''ldi', n, lower(public.oy_nomi(oy))),
+          left('Bu oyda keyingi darslar pulga qo''shilmaydi (reja to''ldi):' || E'\n'
+               || (select string_agg(public.reestr_qator_matn(x) || case when (x ->> 'imkon')::int > 0 then ' — oyda yana ' || (x ->> 'imkon') || ' dars bor' else '' end, E'\n')
+                     from jsonb_array_elements(q) x), 3500), '#/kelajak',
+          jsonb_build_object('tur', 'toldi', 'kun', b, 'qatorlar', q));
   return 1;
 end $$;
 
@@ -183,6 +301,8 @@ create or replace function public.kelajak_sinx_xabar() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if new.oy = public.oy_boshi(public.bugun()) then
+    begin perform public.reestr_toldi(null);
+    exception when others then raise warning 'reestr_toldi: %', sqlerrm; end;
     begin perform public.reestr_kechki(null, false);
     exception when others then raise warning 'reestr_kechki: %', sqlerrm; end;
   end if;
@@ -310,5 +430,6 @@ end $function$;
 
 revoke execute on function public.tel_chiroy(text), public.kelajak_h(int), public.reestr_bola(text, int, date), public.reestr_kun(date),
   public.reestr_ketma(date, int), public.reestr_qator_json(text, text, text, text, text, text, time, text), public.reestr_qator_matn(jsonb),
-  public.reestr_ertalab(date), public.reestr_kechki(date, boolean), public.kelajak_sinx_xabar(), public.reestr_soatlik() from public, anon, authenticated;
+  public.reestr_ertalab(date), public.reestr_kechki(date, boolean), public.reestr_reja(int, date), public.reestr_holat(date, date),
+  public.reestr_qator_holat(int, date, date), public.reestr_toldi(date), public.kelajak_yozilish(date), public.kelajak_tg(date), public.kelajak_sinx_xabar(), public.reestr_soatlik() from public, anon, authenticated;
 grant execute on function public.sayt_bildirishnomalar(jsonb), public.sayt_men(jsonb), public.sayt_kelajak(jsonb) to authenticated;

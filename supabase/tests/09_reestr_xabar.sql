@@ -22,9 +22,9 @@ create or replace function pg_temp.kun(m date, dow int[], s int[]) returns jsonb
        t as (select sana, case when extract(isodow from sana)::int = any (dow) then
                                  (select count(*) from k k2 where k2.sana <= k.sana and extract(isodow from k2.sana)::int = any (dow)) end n from k)
   select jsonb_agg(jsonb_build_object('attendanceStatus', coalesce(case when t.n is not null then s[t.n] end, 4), 'markedAt', t.sana || 'T00:00:00') order by t.sana) from t $$;
-create or replace function pg_temp.yukla(v int[], l int[], s int[]) returns void language sql as $$
+create or replace function pg_temp.yukla(v int[], l int[], s int[], vdow int[] default '{2,4,6}') returns void language sql as $$
   select public.kelajak_yukla('k9', '2026-12', jsonb_build_array(
-    jsonb_build_object('id', 1, 'fullName', 'ALIYEV VALI', 'pinfl', '10000000000001', 'extraActivityId', 900, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun('2026-12-01', '{2,4,6}', v)),
+    jsonb_build_object('id', 1, 'fullName', 'ALIYEV VALI', 'pinfl', '10000000000001', 'extraActivityId', 900, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun('2026-12-01', vdow, v)),
     jsonb_build_object('id', 2, 'fullName', 'KARIMOVA LAYLO', 'pinfl', '10000000000002', 'extraActivityId', 900, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun('2026-12-01', '{2,4,6}', l)),
     jsonb_build_object('id', 3, 'fullName', 'SOLIYEV SOBIR', 'pinfl', '10000000000003', 'extraActivityId', 900, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs', pg_temp.kun('2026-12-01', '{2,4,6}', s))))
 $$;
@@ -68,18 +68,41 @@ select public.reestr_soatlik() \g /dev/null
 select case when b.malumot ->> 'ogoh' like 'Kelajak edu kechqurun yangilanmadi%' then 'PASS' else 'FAIL' end || '  23:00: sinxronsiz — ogohlantirish bilan'
   from public.bildirishnomalar b where turi = 'reestr_kechki' and b.malumot ->> 'kun' = '2026-12-10';
 
+
+-- Oylik reja: Kelajak edu har kuni dars qo'ysa ham (1–20.12 har kuni keldi) — reja 14 (Se-Pay-Sha), hisobga 14 dan oshmaydi
+select set_config('app.bugun', '2026-12-20', true), set_config('app.soat', '12', true) \g /dev/null
+select pg_temp.yukla('{2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3}', '{2,2,2,2,2,2,1,1,3,3,3,3,3,3}', '{1,1,1,1,1,1,1,1,3,3,3,3,3,3}', '{1,2,3,4,5,6,7}') \g /dev/null
+select case when k.umumiy = 14 and k.keldi = 14 then 'PASS' else 'FAIL' end || '  har kuni dars: umumiy — oylik reja 14, keldi 14 dan oshmaydi: ' || k.keldi || '/' || k.umumiy
+  from public.kelajak_yozilish('2026-12-01') k where k.yozilish_id = 961;
+select case when h.summa = coalesce(y.reestr_tarif, 659200) then 'PASS' else 'FAIL' end || '  reja to''ldi — to''liq tarif: ' || h.summa
+  from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where h.yozilish_id = 961 and h.oy = '2026-12-01';
+select case when (h.keldi, h.reja) = (20, 14) then 'PASS' else 'FAIL' end || '  reestr_holat: kelgan 20 (cheklanmagan), reja 14'
+  from public.reestr_holat('2026-12-01', '2026-12-20') h where h.yozilish_id = 961;
+select case when b.malumot -> 'qatorlar' -> 0 ->> 'ism' = 'Aliyev Vali' and (b.malumot -> 'qatorlar' -> 0 ->> 'ortiq')::int = 6
+             and jsonb_array_length(b.malumot -> 'qatorlar') = 1 and b.sarlavha like '%davomati to''ldi%' then 'PASS' else 'FAIL' end
+       || '  «davomat to''ldi» xabari (sinxrondan keyin darhol), ortiqcha 6'
+  from public.bildirishnomalar b where b.turi = 'reestr_toldi';
+select pg_temp.yukla('{2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3}', '{2,2,2,2,2,2,1,1,3,3,3,3,3,3}', '{1,1,1,1,1,1,1,1,3,3,3,3,3,3}', '{1,2,3,4,5,6,7}') \g /dev/null
+select case when count(*) = 1 then 'PASS' else 'FAIL' end || '  «to''ldi» bir bola uchun oyda bir marta' from public.bildirishnomalar where turi = 'reestr_toldi';
+-- Kechqurun 19.12: Sobir 8 ta kelmadi, 19.12 dan keyin 5 dars → 9 yetmaydi; Laylo 6 + 5 = 11 < 14 → 3 yetmaydi
+select set_config('app.bugun', '2026-12-19', true), set_config('app.soat', '20', true) \g /dev/null
+select public.reestr_kechki() \g /dev/null
+select case when jsonb_array_length(b.malumot -> 'yetmaydi') = 2 and b.malumot -> 'yetmaydi' -> 0 ->> 'ism' = 'Soliyev Sobir'
+             and (b.malumot -> 'yetmaydi' -> 0 ->> 'yetmaydi')::int = 9 and b.matn like '%rejani to''ldira olmaydi%' then 'PASS' else 'FAIL' end
+       || '  kechqurun: oylik rejani to''ldira olmaydiganlar (Sobir: 0 keldi, 5 dars qoldi — 9 yetmaydi)'
+  from public.bildirishnomalar b where b.turi = 'reestr_kechki' and b.malumot ->> 'kun' = '2026-12-19';
 -- Kunlar jadvali (sayt): Kelajak edu sahifasida har qatorning kunlari
 select case when jsonb_array_length(x -> 'hl') = 14 and x -> 'hl' -> 0 ->> 0 = '2026-12-01' and (x -> 'hl' -> 0 ->> 1)::int = 2 then 'PASS' else 'FAIL' end
        || '  hl: 14 ta dars kuni, sana va holat'
   from (select (select q from jsonb_array_elements(
           (select jsonb_agg(jsonb_build_object('hl', (select coalesce(jsonb_agg(jsonb_build_array(left(e ->> 'k', 10), (e ->> 's')::int) order by e ->> 'k'), '[]')
                                                         from jsonb_array_elements(d.holatlar) e where public.kelajak_h((e ->> 's')::int) is not null)))
-             from public.kelajak_davomat d where d.pinfl = '10000000000001' and d.oy = '2026-12-01')) q limit 1) x) z;
+             from public.kelajak_davomat d where d.pinfl = '10000000000002' and d.oy = '2026-12-01')) q limit 1) x) z;
 -- Sayt funksiyalari (kirish soxta: superadmin)
 create or replace function public.sayt_ctx(p jsonb) returns jsonb language sql as $$
   select '{"rol":"superadmin","admin":true,"xodim":"72000000-0000-0000-0000-000000000001","login":"admin9","ism":"Admin"}'::jsonb $$;
 select case when jsonb_array_length(q -> 'hl') = 14 and q -> 'hl' -> 1 ->> 0 = '2026-12-03' then 'PASS' else 'FAIL' end || '  sayt_kelajak: hl (kunlar jadvali)'
-  from jsonb_array_elements(public.sayt_kelajak('{"oy":"2026-12"}') -> 'qatorlar') q where q ->> 'pinfl' = '10000000000001';
+  from jsonb_array_elements(public.sayt_kelajak('{"oy":"2026-12"}') -> 'qatorlar') q where q ->> 'pinfl' = '10000000000002';
 select case when (public.sayt_men('{}') ->> 'sorovSoni')::int = 0 and (public.sayt_men('{}') ->> 'bildirishnoma')::int >= 3 then 'PASS' else 'FAIL' end || '  sayt_men: sorovSoni va bildirishnoma';
 select case when (j ->> 'oqilmagan')::int >= 3 and j -> 'royxat' -> 0 -> 'malumot' ->> 'tur' = 'kechki'
              and (select count(*) from jsonb_array_elements(public.sayt_bildirishnomalar('{"turi":"reestr_ertalab"}') -> 'royxat')) = 1 then 'PASS' else 'FAIL' end

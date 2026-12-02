@@ -563,7 +563,7 @@
 
   // ============================================================ XABARLAR (qo'ng'iroqcha)
   // Reestr xabarlari (ertalab — bugun darsi borlar, kechqurun — kelmaganlar) va boshqa bildirishnomalar
-  const XAB_TUR = { reestr_ertalab: ["cal", "blue", "Reestr · ertalab"], reestr_kechki: ["alert", "red", "Reestr · kechqurun"],
+  const XAB_TUR = { reestr_ertalab: ["cal", "blue", "Reestr · ertalab"], reestr_kechki: ["alert", "red", "Reestr · kechqurun"], reestr_toldi: ["check", "green", "Reestr · oylik reja"],
     ota_ona_sorov: ["users", "amber", "So'rov"], xodim_sorov: ["users", "amber", "So'rov"], ota_ona_matn: ["users", "amber", "So'rov"],
     ota_ona_ulandi: ["check", "green", "Ota-ona"], xodim_ulandi: ["check", "green", "Xodim"] };
   S.xabarlar = async (el, arg, q) => {
@@ -572,22 +572,24 @@
       const vaqt = x => { const d = new Date(x), z = n => String(n).padStart(2, "0"); return `${z(d.getDate())}.${z(d.getMonth() + 1)} ${z(d.getHours())}:${z(d.getMinutes())}`; };
       const telA = t => t ? `<a class="t" href="tel:${esc(t.replace(/\s/g, ""))}">${esc(t)}</a>` : `<span class="t faint">tel. yo'q</span>`;
       const qator = (r, qosh) => `<div class="xab-q"><span class="v">${esc(r.vaqt || "—")}</span>
-          <div>${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}"><b>${esc(r.ism)}</b></a>` : `<b>${esc(r.ism)}</b>`}
+          <div>${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}"><b>${esc(r.ism)}</b></a>` : `<b>${esc(r.ism)}</b>`}${r.reja ? ` <span class="pill ${r.keldi >= r.reja ? "green" : "gray"}" style="font-size:11px;padding:0 7px" title="Hisobga / oylik reja">${r.keldi} / ${r.reja}</span>` : ""}
             <div class="g">${r.guruh ? `${esc(r.guruh)} · ${esc(r.fan || "")}` : `${esc(r.togarak || "")} — <span style="color:var(--amber)">bizda biriktirilmagan</span>`}${qosh ? " · " + qosh : ""}</div></div>
           <div>${telA(r.tel)}${r.tel2 ? `<br>${telA(r.tel2)}` : ""}</div></div>`;
       const bolim = (sarl, ro, rang, qosh) => ro && ro.length ? `<h4 style="color:var(--${rang})">${sarl} — ${ro.length} ta</h4>${ro.map(r => qator(r, qosh && qosh(r))).join("")}` : "";
       const tana = x => {
         const m = x.malumot;
         if (!m || !m.tur) return x.matn ? `<div class="matn">${esc(x.matn)}</div>` : "";
+        if (m.tur === "toldi") return `<div class="xab-bo">${bolim("Oylik reja bajarildi — keyingi darslar pulga qo'shilmaydi", m.qatorlar, "green", r => (r.ortiq ? `ortiqcha: ${r.ortiq} dars` : "") + (r.imkon ? `${r.ortiq ? " · " : ""}oyda yana ${r.imkon} dars bor` : ""))}</div>`;
         if (m.tur === "ertalab") return m.qatorlar && m.qatorlar.length ? `<div class="xab-bo">${m.qatorlar.map(r => qator(r)).join("")}</div>` : `<div class="matn">${esc(x.matn)}</div>`;
         return `<div class="xab-bo">${m.ogoh ? `<div class="note" style="margin-bottom:8px">${ic("alert")}<div><b>${esc(m.ogoh)}</b></div></div>` : ""}
           <div class="small muted">Keldi: <b>${m.keldi} / ${m.jami}</b>${m.sinx ? ` · Kelajak edu: ${vaqt(m.sinx)}` : ""}</div>
           ${bolim("Bugun kelmadi", m.kelmadi, "red")}
           ${bolim("Kelajak edu'da hali belgilanmagan", m.belgilanmagan, "amber")}
-          ${bolim("Ketma-ket 2 va undan ko'p dars kelmagan", m.ketma, "red", r => `<b style="color:var(--red)">${r.soni} dars</b>: ${esc(r.sanalar || "")}`)}</div>`;
+          ${bolim("Ketma-ket 2 va undan ko'p dars kelmagan", m.ketma, "red", r => `<b style="color:var(--red)">${r.soni} dars</b>: ${esc(r.sanalar || "")}`)}
+          ${bolim("Oylik rejani to'ldira olmaydi", m.yetmaydi, "red", r => `<b style="color:var(--red)">${r.yetmaydi} dars yetmaydi</b> (kerak ${r.qoldi}, oyda ${r.imkon} dars qoldi)`)}</div>`;
       };
-      const F = [["", "Hammasi"], ["reestr", "Reestr"], ["reestr_kechki", "Kelmaganlar"], ["ota_ona", "Ota-onalar"]];
-      el.innerHTML = `<div class="head-row"><div><h1 class="page">Xabarlar</h1><p class="sub" style="margin:0">Reestr: ertalab — bugun darsi borlar, kechqurun (Kelajak edu sinxronidan keyin) — kelmaganlar. Telegram'ga ham boradi.</p></div>
+      const F = [["", "Hammasi"], ["reestr", "Reestr"], ["reestr_kechki", "Kelmaganlar"], ["reestr_toldi", "Reja to'ldi"], ["ota_ona", "Ota-onalar"]];
+      el.innerHTML = `<div class="head-row"><div><h1 class="page">Xabarlar</h1><p class="sub" style="margin:0">Reestr: ertalab — bugun darsi borlar, kechqurun (Kelajak edu sinxronidan keyin) — kelmaganlar va oylik reja holati, reja to'lganda — darhol. Faqat adminlarga (Telegram'ga ham).</p></div>
           <a class="btn" href="#/sorovlar">${ic("users")} So'rovlar${App.men.sorovSoni ? ` <span class="pill red" style="padding:0 7px">${App.men.sorovSoni}</span>` : ""}</a></div>
         <div class="seg" style="margin-bottom:14px">${F.map(([k, l]) => `<a class="${k === filtr ? "on" : ""}" href="#/xabarlar${k ? "?f=" + k : ""}">${l}</a>`).join("")}</div>
         <div class="card">${d.royxat.map(x => { const t = XAB_TUR[x.turi] || ["bell", "gray", "Xabar"];
@@ -696,16 +698,27 @@
       // Kunlar: [sana, holat] — bir kun bir marta, kelgan bo'lsa «keldi» (2 > 1 > 0/3)
       const KH = s => s === 2 ? 3 : s === 1 ? 2 : 1;
       const kunQosh = (m, hl) => { m = m || {}; (hl || []).forEach(([k, st]) => { if (m[k] === undefined || KH(st) > KH(m[k])) m[k] = st; }); return m; };
-      const kunlarOch = (sarl, kichik, m, hisob) => {
+      // Kunlar oynasi: har dars kuni keldi / kelmadi; oylik reja (13 / 14) — kelganlar shundan oshmaydi, ortig'i pulga qo'shilmaydi
+      const kunlarOch = (sarl, kichik, m, reja) => {
         const bugun = UI.bugunK(), kn = Object.keys(m || {}).sort();
-        const hol = (k, st) => st === 2 ? ["t2", "✓ Keldi"] : st === 1 ? ["t1", "✕ Kelmadi"] : k < bugun ? ["t0", "Belgilanmagan"] : k === bugun ? ["t0", "Bugun"] : ["t3", "Rejada"];
-        const kel = kn.filter(k => m[k] === 2).length, yoq = kn.filter(k => m[k] === 1).length;
+        const kel = kn.filter(k => m[k] === 2).length, yoq = kn.filter(k => m[k] === 1).length, qolgan = kn.filter(k => k > bugun && m[k] !== 2 && m[k] !== 1).length;
+        reja = reja || kn.length;
+        let n = 0;
+        const hol = (k, st) => st === 2 ? (++n > reja ? ["t2 ortiq", "✓ Ortiqcha"] : ["t2", `✓ Keldi · ${n}`]) : st === 1 ? ["t1", "✕ Kelmadi"] : k < bugun ? ["t0", "Belgilanmagan"] : k === bugun ? ["t0", "Bugun"] : ["t3", "Rejada"];
+        const hisob = Math.min(kel, reja), kerak = Math.max(reja - kel, 0);
+        const izoh = kel >= reja
+          ? `<div class="note" style="background:var(--green-bg);border-color:transparent">${ic("check")}<div><b style="color:var(--green)">Davomat to'ldi — ${reja} / ${reja}</b><p>Oylik reja bajarildi. Bu oyda keyingi darslar reestr puliga qo'shilmaydi${kel > reja ? ` (ortiqcha: ${kel - reja} ta dars)` : ""}.</p></div></div>`
+          : kel + qolgan < reja
+          ? `<div class="note" style="background:var(--red-bg);border-color:transparent">${ic("alert")}<div><b style="color:var(--red)">Rejani to'ldira olmaydi — ${reja - kel - qolgan} ta dars yetmaydi</b><p>Kerak: yana ${kerak} ta dars, oyda esa ${qolgan} ta dars qoldi. Qo'shimcha dars o'tilsa — o'qituvchi Kelajak edu'da ✕ ni ✓ ga o'zgartiradi.</p></div></div>`
+          : `<div class="note blue">${ic("bank")}<div><b>Yana ${kerak} ta dars kerak</b><p>Oyda ${qolgan} ta dars qoldi. Hammasi kelsa — reja to'ladi.</p></div></div>`;
         modal({ cls: "keng", sarl, html: `<p class="muted" style="margin:0 0 12px">${esc(kichik)}</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><span class="pill green">Keldi: ${kel}</span><span class="pill red">Kelmadi: ${yoq}</span>
-            <span class="pill gray">Qolgan: ${kn.length - kel - yoq}</span><span class="pill blue">Oylik darslar: ${kn.length}</span>${hisob ? `<span class="pill violet">Hisobga: ${hisob}</span>` : ""}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="pill blue">Oylik reja: ${reja} dars</span><span class="pill violet">Hisobga: ${hisob} / ${reja}</span>
+            <span class="pill green">Keldi: ${kel}</span><span class="pill red">Kelmadi: ${yoq}</span><span class="pill gray">Oyda qolgan darslar: ${qolgan}</span></div>
+          <div style="margin-bottom:14px">${izoh}</div>
           <div class="kunlar">${kn.map(k => { const d = new Date(k + "T00:00:00"), h = hol(k, m[k]);
-            return `<div class="k ${h[0]} ${k === bugun ? "bugun" : ""}"><b>${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}</b><small>${UI.KUN[d.getDay()]}</small><span class="h">${h[1]}</span></div>`; }).join("") || `<div class="empty">Kunlar yo'q</div>`}</div>
-          <div class="note blue" style="margin-top:14px">${ic("bank")}<div><b>Qo'shimcha yoki keyingi darsda qoplasa</b><p>O'qituvchi Kelajak edu'da o'sha ✕ ni ✓ ga o'zgartiradi — keyingi sinxronda shu yerda ham ✓ bo'ladi va reestr puli qayta hisoblanadi. Kelgan darslar oylik darslar sonidan oshmaydi.</p></div></div>`,
+            return `<div class="k ${h[0]} ${k === bugun ? "bugun" : ""}"><b>${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}</b><small>${UI.KUN[d.getDay()]}</small><span class="h">${h[1]}</span></div>`; }).join("")}</div>
+          ${kn.length ? "" : `<div class="empty">Kunlar hali kelmagan — Kelajak edu sinxronini kuting</div>`}
+          <p class="small muted" style="margin:14px 0 0">Oylik reja — guruh dars kunlari bo'yicha (toq: Du-Chor-Ju, juft: Se-Pay-Sha). Kelajak edu har kuni dars qo'ysa ham hisobga ko'pi bilan ${reja} ta dars olinadi; kelmagan kun o'rniga qo'shimcha darsda kelsa — o'sha ✕ o'rniga hisoblanadi.</p>`,
           tugmalar: [{ matn: "Yopish" }] });
       };
       // bolalar: har bola — Kelajak'dagi to'garaklari (fanlari) va bizdagi fanlari
@@ -726,7 +739,7 @@
             <button class="kun-tg" data-kt="${esc(b.pinfl)}|${t.id}" title="Kunlarni ko'rish"><span class="num" style="letter-spacing:1px;font-size:11px;color:var(--muted);word-break:break-all">${ketma(k.keldi, k.kelmadi, k.umumiy)}</span> <b class="small" style="color:var(--blue)">${k.keldi} / ${k.umumiy}</b></button></div>`; }).join("");
         const biz = Object.values(b.biz);
         const bizQ = biz.map(z => `<div style="margin-bottom:6px"><a href="#/oquvchi/${encodeURIComponent(z.kod)}">${esc(z.fan || "")} · ${esc(z.kod)}</a><span class="small faint"> · ${esc(z.guruh || "")}</span><br>
-            <span class="small">Hisobga: ${z.yoz ? `<button class="kun-tg" data-kb="${esc(b.pinfl)}|${esc(z.kod)}" title="Kunlarni ko'rish"><b style="color:var(--blue)">${z.yoz.keldi} / ${z.yoz.umumiy}</b></button>` : "<b>—</b>"} · saytda ${z.saytJami ? `${z.saytKel} / ${z.saytJami}` : "—"}</span></div>`).join("");
+            <span class="small">Hisobga: ${z.yoz ? `<button class="kun-tg" data-kb="${esc(b.pinfl)}|${esc(z.kod)}" title="Kunlarni ko'rish"><b style="color:var(--blue)">${z.yoz.keldi} / ${z.yoz.umumiy}</b></button>${z.yoz.umumiy && z.yoz.keldi >= z.yoz.umumiy ? ' <span class="pill green" style="font-size:11px;padding:0 7px">to\'ldi</span>' : ""}` : "<b>—</b>"} · saytda ${z.saytJami ? `${z.saytKel} / ${z.saytJami}` : "—"}</span></div>`).join("");
         const sumQ = (f, cls) => biz.map(z => `<div class="num ${cls || ""}" style="margin-bottom:6px;line-height:2.6">${z[f] == null ? "—" : som(z[f])}</div>`).join("");
         const kerak = b.holat === "jshshir" || Object.values(b.tg).some(t => !t.kodlar.size);
         return `<tr><td class="first"><a href="#" data-bola="${esc(b.pinfl)}" style="font-weight:700">${esc(b.fish)}</a><br>
@@ -846,9 +859,9 @@
       };
       el.querySelectorAll("[data-bola]").forEach(a => a.onclick = e => { e.preventDefault(); bolaOch(bolalar.find(x => x.pinfl === a.dataset.bola)); });
       el.querySelectorAll("[data-kt]").forEach(a => a.onclick = () => { const [pf, tid] = a.dataset.kt.split("|"), b = bolalar.find(x => x.pinfl === pf), t = b.tg[tid];
-        kunlarOch(b.fish, `Kelajak edu: ${t.nom} · ${[...t.kunlar].filter(Boolean).map(kunM).join(", ")} · ${oyNomi(d.oy)}`, t.hl, `${t.son.keldi} / ${t.son.umumiy}`); });
+        kunlarOch(b.fish, `Kelajak edu: ${t.nom} · ${[...t.kunlar].filter(Boolean).map(kunM).join(", ")} · ${oyNomi(d.oy)}`, t.hl, t.son.umumiy); });
       el.querySelectorAll("[data-kb]").forEach(a => a.onclick = () => { const [pf, kod] = a.dataset.kb.split("|"), b = bolalar.find(x => x.pinfl === pf), z = b.biz[kod];
-        kunlarOch(b.fish, `Bizda: ${z.fan || ""} · ${kod} · ${z.guruh || ""} (Kelajak edu: ${[...(z.tglar || [])].join(", ")}) · ${oyNomi(d.oy)}`, z.hl, z.yoz ? `${z.yoz.keldi} / ${z.yoz.umumiy}` : ""); });
+        kunlarOch(b.fish, `Bizda: ${z.fan || ""} · ${kod} · ${z.guruh || ""} (Kelajak edu: ${[...(z.tglar || [])].join(", ")}) · ${oyNomi(d.oy)}`, z.hl, z.yoz && z.yoz.umumiy); });
     });
   };
 })();
