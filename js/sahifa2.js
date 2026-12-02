@@ -108,7 +108,9 @@
     let d = null, guruhF = q.g || "", tanl = q.id || "";
     const KQ = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
     const yukla = async () => { d = await API.soro("reestrJadval", { oy: q.oy || App.oy }); chiz(); if (tanl) { const r = d.qatorlar.find(x => x.id === tanl); if (r) setTimeout(() => batafsil(r), 50); tanl = ""; } };
-    const holat = (r, k) => { const c = r.k[k]; if (!c) return null; return c[0] === true ? 1 : c[1] ? 0 : 2; };   // 1 keldi, 0 kelmadi (dars o'tilgan), 2 hali belgilanmagan
+    // 1 keldi, 0 kelmadi, 2 hali belgilanmagan. Kelajak edu oylarida — faqat Kelajak'dan tushgan belgi; kelajak kunlarda ✕ chiqmaydi
+    const holat = (r, k) => { const c = r.k[k]; if (!c) return null; const kel = `${d.oy}-${String(k).padStart(2, "0")}` > d.bugun;
+      return c[0] === true ? 1 : c[0] === false ? 0 : !d.kelajak && !kel && c[1] ? 0 : 2; };
     const katak = (r, k) => { const h = holat(r, k); if (h === null) return `<td class="na"></td>`;
       const kel = `${d.oy}-${String(k).padStart(2, "0")}` > d.bugun;
       return `<td class="cl ${h === 1 ? "t1" : h === 0 ? "t0" : "t2"} ${kel || d.yopiq || d.kelajak ? "qulf" : ""}" data-k="${k}">${h === 1 ? "✓" : h === 0 ? "✕" : "○"}</td>`; };
