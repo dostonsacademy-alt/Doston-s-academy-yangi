@@ -16,7 +16,8 @@
     return m.oylar.includes(v) ? v : m.joriy;
   } });
   // Kelajak edu oxirgi sinxron vaqti (yuqori panel) — sahifalar yangisini olganda yangilanadi
-  App.kelajakVaqt = v => { if (!App.men || v === undefined) return; App.men.kelajakSinx = v; const c = document.querySelector("#kelajakChip span"); if (c) c.textContent = "Kelajak: " + (v ? UI.vaqtN(v) : "hali yo'q"); };
+  App.kelajakVaqt = v => { if (!App.men || v === undefined) return; App.men.kelajakSinx = v; const c = document.querySelector("#kelajakChip span"); if (c) c.textContent = "Kelajak: " + (v ? UI.vaqtN(v) : "hali yo'q");
+    const b = document.querySelector(".kelajak-bosh .kv"); if (b) b.textContent = "Kelajak edu: " + (v ? UI.vaqtN(v) : "hali yo'q"); };
   // Qo'ng'iroqcha: o'qilmagan xabarlar soni (yuqori panel va menyu)
   App.qongiroq = n => {
     if (!App.men || n === undefined) return;

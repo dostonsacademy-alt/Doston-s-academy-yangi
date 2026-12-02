@@ -44,6 +44,7 @@
       let h = `<div class="card hero" style="margin-bottom:16px;background:linear-gradient(120deg,var(--blue-bg),var(--panel) 60%)">
         <h1 class="page" style="font-size:24px">${salom()}, ${esc((m.foy.ism || "").split(" ")[0])}!</h1>
         <p class="sub" style="margin-bottom:14px">${bugunMatn()}${m.sifatida ? ` · <b>${esc(m.sifatida)}</b> ko'rinishi` : ""}</p>
+        ${A && m.kelajakSinx !== undefined ? `<a class="chip kelajak-bosh ${!m.kelajakSinx || Date.now() - new Date(m.kelajakSinx) > 864e5 ? "warn" : ""}" href="#/kelajak" style="margin:-4px 0 14px;display:inline-flex">${ic("bank")}<span class="kv">Kelajak edu: ${m.kelajakSinx ? UI.vaqtN(m.kelajakSinx) : "hali yo'q"}</span></a>` : ""}
         <div style="display:flex;gap:8px;flex-wrap:wrap">${tez.map(([hh, i, t]) => `<a class="btn" href="${hh}">${ic(i)}${t}</a>`).join("")}</div></div>`;
       if (d.oy !== m.joriy) h += `<div class="note ${d.yopiq ? "" : "blue"}" style="margin-bottom:16px">${ic(d.yopiq ? "lock" : "cal")}<div style="flex:1"><b>${oyNomi(d.oy)} ko'rsatilmoqda${d.yopiq ? " — oy yopilgan" : ""}</b><p>Summalar, reestr va «Diqqat talab qiladi» shu oy bo'yicha. Bugungi darslar va qarzdorlar — bugungi holat.</p></div><a href="#" class="btn sm" onclick="App.oyQoy(App.men.joriy);return false">Joriy oyga qaytish</a></div>`;
       if (A) {
