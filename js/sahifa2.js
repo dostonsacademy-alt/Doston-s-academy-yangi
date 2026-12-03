@@ -735,10 +735,10 @@
       };
       // bolalar: har bola — Kelajak'dagi to'garaklari (fanlari) va bizdagi fanlari
       const bolalar = [], bor = {};
-      // Kelajak edu bir to'garak nomida bir nechta xil dars kunlari bersa (masalan, Fizika ham «Yosh matemtatiklar» nomida keladi) —
-      // har kunlar to'plami alohida fan bo'lib ko'rinadi va alohida biriktiriladi (kunlar bo'yicha)
+      // Bir to'garakda 2–3 guruh (xil dars kunlari) bo'lsa — bitta fan: bitta qator, kelgan kunlar bir martadan, umumiy (reja) dan oshmaydi.
+      // Faqat admin kunlar bo'yicha har xil fanimizga biriktirgan bo'lsa — alohida ko'rinadi (kunlar bo'yicha)
       const naqsh = {};
-      d.qatorlar.forEach(r => { const k = r.pinfl + "|" + r.togarakId; (naqsh[k] = naqsh[k] || new Set()).add(r.kunlar || ""); });
+      d.qatorlar.forEach(r => { const k = r.pinfl + "|" + r.togarakId; (naqsh[k] = naqsh[k] || new Set()); if (r.kod) naqsh[k].add(r.kod); });
       d.qatorlar.forEach(r => {
         const b = bor[r.pinfl] || (bor[r.pinfl] = (bolalar.push({ pinfl: r.pinfl, fish: r.fish, variant: r.variant || [], tg: {}, biz: {}, holat: r.holat }), bolalar[bolalar.length - 1]));
         if (r.holat !== "jshshir" && b.holat === "jshshir") b.holat = r.holat;

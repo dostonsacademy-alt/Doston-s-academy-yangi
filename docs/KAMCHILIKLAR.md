@@ -21,6 +21,9 @@
   2. Baza: `kelajak_guruh` (id, togarak_id, kunlar, vaqt), `kelajak_guruh_oquvchi` (guruh_id, pinfl). Davomat qatori → bolaning guruhi
      (`studentGroupId`, bo'lmasa kunlar bo'yicha) → to'garak guruhdan olinadi.
   3. Bir xil (bola, guruh) nusxalari tashlanadi; **bir to'garakda 2–3 guruh bo'lsa — saytda bitta qator** (jamlanadi).
+     ✅ 03.12 qilindi (sayt v50): Kelajak edu sahifasida bir to'garak — bitta qator; kelgan kunlar bir martadan, reja (13 / 14) dan oshmaydi.
+     Alohida ko'rinadi faqat admin kunlar bo'yicha har xil fanimizga biriktirgan bo'lsa. Pul (kelajak_yozilish) oldindan shunday edi.
+     Hali ochiq: Fizika (Gulira'no, 3-guruh Du-Chor-Ju) davomat API'sida umuman kelmaydi — guruhlar ro'yxati olinmaguncha ko'rinmaydi.
   4. Bizda yo'q to'garak (Fizika) — «Fanga qo'shish» taklifi.
 
 ### K2. Reestr kechki xabari qotib qoladi — keyingi sinxronda qayta hisoblanmaydi
