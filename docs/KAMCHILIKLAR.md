@@ -23,7 +23,9 @@
   3. Bir xil (bola, guruh) nusxalari tashlanadi; **bir to'garakda 2–3 guruh bo'lsa — saytda bitta qator** (jamlanadi).
      ✅ 03.12 qilindi (sayt v50): Kelajak edu sahifasida bir to'garak — bitta qator; kelgan kunlar bir martadan, reja (13 / 14) dan oshmaydi.
      Alohida ko'rinadi faqat admin kunlar bo'yicha har xil fanimizga biriktirgan bo'lsa. Pul (kelajak_yozilish) oldindan shunday edi.
-     Hali ochiq: Fizika (Gulira'no, 3-guruh Du-Chor-Ju) davomat API'sida umuman kelmaydi — guruhlar ro'yxati olinmaguncha ko'rinmaydi.
+     Hali ochiq: Fizika (Gulira'no, 3-guruh Du-Chor-Ju) davomat API'sida umuman kelmaydi. 03.12 tekshiruv: shu guruhdagi Farangizda ham yo'q,
+     boshqa Fizika guruhlaridagi bolalarda (Kalandarov Rustam, Sobirjonova Xayotxon) — bor (davomat olingan). Taxmin: Kelajak edu guruhni
+     davomat olingandan keyingina beradi. **Kutilmoqda**: 3-guruhda davomat olingach chiqmasa — guruhlar ro'yxatini olish (K1, 1–2-band).
   4. Bizda yo'q to'garak (Fizika) — «Fanga qo'shish» taklifi.
 
 ### K2. Reestr kechki xabari qotib qoladi — keyingi sinxronda qayta hisoblanmaydi
