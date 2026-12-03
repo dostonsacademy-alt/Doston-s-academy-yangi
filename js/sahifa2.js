@@ -472,7 +472,9 @@
             <option value="true" ${String(s.OTA_ONA_AVTO_TASDIQ) !== "false" ? "selected" : ""}>Raqami mos kelsa — darhol ulanadi</option>
             <option value="false" ${String(s.OTA_ONA_AVTO_TASDIQ) === "false" ? "selected" : ""}>Har birini admin tasdiqlaydi</option></select>
             <span class="small faint">Telegram tasdiqlagan raqam o'quvchining ota-ona raqamiga mos kelsa</span></div>
-          ${f("QARZ_ESLATMA_KUNLARI", "Qarz eslatma kunlari", "Masalan: 10, 20, 30")}${f("KUNLIK_SOAT", "Kechki xabarlar soati", "Toshkent vaqti, 0–23 (kelmadi, test, kun xulosasi)", "numeric")}</div></div></div></div>
+          ${f("QARZ_ESLATMA_KUNLARI", "Qarz eslatma kunlari", "Masalan: 10, 20, 30")}${f("KUNLIK_SOAT", "Kechki xabarlar soati", "Toshkent vaqti, 0–23 (kelmadi, test, kun xulosasi)", "numeric")}</div></div></div>
+        <div class="card"><div class="card-h"><h3>Bot orqali kursga yozilish</h3><p>Ota-ona botda kursni tanlaganda shu oylik narx ko'rinadi; qabulda o'quvchiga qo'yiladi (o'zgartirsa bo'ladi). Reestrdagilar — tekin</p></div><div class="card-b"><div class="form">
+          ${d.fanlar.map(x => f("KURS_NARX_" + x.id, esc(x.fan) + " — oylik narx (so'm)", "", "numeric")).join("")}</div></div></div></div>
         <div style="margin:16px 0"><button class="btn pri" id="sSaqla">Saqlash</button></div>
         <div class="grid g2"><div class="card"><div class="card-h"><h3>Fanlar</h3></div>${d.fanlar.map(x => `<div class="list-item"><span class="ic green">${ic("check")}</span><div class="tx"><b>${esc(x.fan)}</b><span>O'quvchi kodi: ${esc(x.harf)}-1001…</span></div></div>`).join("")}
           ${d.fanHolat.filter(x => !/^✅/.test(x.holat)).map(x => `<div class="list-item"><span class="ic red">${ic("alert")}</span><div class="tx"><b>${esc(x.holat)}</b><span>${esc(x.link.slice(0, 60))}</span></div></div>`).join("")}
@@ -531,14 +533,61 @@
   }
 
   // ============================================================ SO'ROVLAR (Mini App orqali ulanish)
+  // Kursga yozilish arizasi: qabul (guruh, reestr / oddiy, narx, xat → o'quvchi yaratiladi) yoki rad (xat)
+  function kursHal(x, ha, d) {
+    const fanG = (d.guruhlar || []).filter(g => g.fan === x.fanId);
+    const shablon = ha ? `Assalomu alaykum! ${x.fish} ${x.fan} kursiga qabul qilindi. Darslar: ` : `Assalomu alaykum! Afsuski, hozircha ${x.fan} kursida joy yo'q. `;
+    const m = modal({
+      sarl: (ha ? "Qabul qilish — " : "Rad etish — ") + x.fish,
+      html: `<div class="form">
+        ${ha ? `<div class="fld full"><label>FISH (familiya, ism)</label><input class="inp" id="kf" value="${esc(x.fish)}" autocomplete="off"></div>
+        <div class="fld full"><label>Guruh (${esc(x.fan)})</label><select class="inp" id="kg"><option value="">— tanlang —</option>${fanG.map(g => `<option value="${g.id}">${esc(g.nom)}${g.kunlar ? " · " + esc(g.kunlar) : ""}${g.vaqt ? " " + esc(g.vaqt) : ""}${g.oqt ? " · " + esc(g.oqt) : ""} · ${g.soni} o'quvchi</option>`).join("")}</select>
+          ${fanG.length ? "" : `<span class="small" style="color:var(--red)">Bu fanda faol guruh yo'q — avval guruh oching</span>`}</div>
+        <div class="fld"><label>Turi</label><select class="inp" id="kr"><option value="0" ${x.reestr ? "" : "selected"}>Oddiy (pullik)</option><option value="1" ${x.reestr ? "selected" : ""}>Reestr (davlat o'qitadi)</option></select>
+          <span class="small faint">${x.reestr ? "Ota-ona «reestrda turadi» deb belgilagan — hujjatini tekshiring" : "Ota-ona reestr belgisini qo'ymagan"}</span></div>
+        <div class="fld" id="knW"><label>Oylik narx (so'm)</label><input class="inp" id="kn" inputmode="numeric" value="${x.narx || ""}" placeholder="200000"></div>
+        <div class="fld" id="kjW"><label>JSHSHIR (14 ta raqam)</label><input class="inp num" id="kj" inputmode="numeric" maxlength="20" placeholder="12345678901234"></div>
+        <div class="fld"><label>Qo'shilgan sana</label><input class="inp" type="date" id="kq" value="${UI.bugunK()}"></div>` : ""}
+        <div class="fld full"><label>Ota-onaga xat (Telegram'ga boradi)</label><textarea class="inp" id="kx" rows="4" maxlength="3500">${esc(shablon)}</textarea>
+          <span class="small faint">${ha ? "Guruh, kunlar va vaqt xatga avtomatik qo'shiladi" : "Bir martalik javob — ariza yopiladi"}</span></div>
+      </div>`,
+      tugmalar: [{ matn: "Bekor" }, { matn: ha ? "Qabul qilish va yuborish" : "Rad etish va yuborish", cls: ha ? "ok" : "danger", f: async el => {
+        const p = { id: x.id, ha, xat: qiy(el, "#kx") };
+        if (ha) Object.assign(p, { fish: qiy(el, "#kf"), guruh: qiy(el, "#kg"), reestr: qiy(el, "#kr") === "1",
+          narx: qiy(el, "#kn").replace(/\s/g, ""), jshshir: qiy(el, "#kj"), qosh: qiy(el, "#kq") });
+        let r;
+        for (let i = 0; i < 3 && !r; i++) {   // bir xil ismli o'quvchi / bitta bolani birlashtirish — so'raydi
+          try { r = await API.soro("kursHal", p); }
+          catch (e) {
+            if (e.kod === "TAKROR" && !p.majbur) { if (!(await tasdiq(esc(e.message), "Ha, qo'shilsin"))) return false; p.majbur = true; continue; }
+            if (e.kod === "BIRLASHTIR" && !p.birlashtir) { if (!(await tasdiq(esc(e.message), "Ha, bitta bola — birlashtirish"))) return false; p.birlashtir = true; continue; }
+            throw e;
+          }
+        }
+        API.keshTozala();
+        toast(ha ? `Qabul qilindi: ${r.kod || ""} — xat yuborildi` : "Rad etildi — xat yuborildi", "ok");
+        App.route();
+      } }]
+    });
+    if (!ha) return;
+    const el = m.el, kr = el.querySelector("#kr");
+    const kor = () => { const re = kr.value === "1"; el.querySelector("#knW").style.display = re ? "none" : ""; el.querySelector("#kjW").style.display = re ? "" : "none"; };
+    kr.onchange = kor; kor();
+  }
+
   S.sorovlar = async el => {
     await App.yukla(el, "sorovlar", {}, d => {
       const v = x => new Date(x).toLocaleString("uz-UZ");
       const qator = (t, x, sarl, iz) => `<div class="list-item"><div class="tx"><b>${sarl}</b><span>${iz} · ${v(x.vaqt)}</span></div>
         <button class="btn sm ok" data-t="${t}" data-id="${x.id}" data-ha="1">${ic("check")} Tasdiqlash</button><button class="btn sm danger" data-t="${t}" data-id="${x.id}" data-ha="0">Rad etish</button></div>`;
-      const n = d.xodim.length + d.ota_ona.length + d.matn.length;
+      const kurs = d.kurs || [];
+      const n = d.xodim.length + d.ota_ona.length + d.matn.length + kurs.length;
       el.innerHTML = `<h1 class="page">So'rovlar</h1><p class="sub">Telegram Mini App orqali ulanmoqchi bo'lganlar. Tasdiqlangandan keyin o'z bo'limi ochiladi va unga xabar boradi.</p>
         ${!n ? `<div class="card empty">${ic("check")} Kutilayotgan so'rov yo'q</div>` : ""}
+        ${kurs.length ? `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Kursga yozilish arizalari</h3><p>Bot orqali. Qabul qilinsa o'quvchi yaratiladi va ota-ona ulanadi; javob xatingiz ota-onaga boradi</p></div>
+          ${kurs.map(x => `<div class="list-item"><div class="tx"><b>${esc(x.fish)}${x.yil ? ` <span class="faint">(${x.yil})</span>` : ""} — ${esc(x.fan)}</b>
+            <span>${x.reestr ? `<span class="pill violet" style="font-size:11px;padding:0 7px">reestrda (ota-ona belgisi)</span> · ` : ""}${x.narx ? som(x.narx) + " · " : ""}Telegram: ${esc(x.tg_ism || "—")}, +${esc(x.telefon || "")} · ${v(x.vaqt)}${x.izoh ? `<br>Izoh: ${esc(x.izoh)}` : ""}</span></div>
+            <button class="btn sm ok" data-k="${x.id}" data-ha="1">${ic("check")} Qabul qilish</button><button class="btn sm danger" data-k="${x.id}" data-ha="0">Rad etish</button></div>`).join("")}</div>` : ""}
         ${d.xodim.length ? `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Xodimlar</h3></div>${d.xodim.map(x => qator("xodim", x, `${esc(x.xodim)} (${x.rol === "oqituvchi" ? "o'qituvchi" : esc(x.rol)})`, `Telegram: ${esc(x.tg_ism || "—")}, +${esc(x.telefon || "")}`)).join("")}</div>` : ""}
         ${d.ota_ona.length ? `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>Ota-onalar</h3><p>Telefon raqami bazadagi ota-ona raqamiga mos kelgan</p></div>${d.ota_ona.map(x => qator("ota_ona", x, `${esc(x.fish)} ning ota-onasi`, `${esc(x.guruh || "—")} · Telegram: ${esc(x.tg_ism || "—")}, +${esc(x.telefon || "")}`)).join("")}</div>` : ""}
         ${d.matn.length ? `<div class="card"><div class="card-h"><h3>Raqami topilmagan ota-onalar</h3><p>Farzandini o'zi yozgan — tasdiqlashda o'quvchini tanlang</p></div>${d.matn.map(x => qator("matn", x, `"${esc(x.matn)}"`, `Telegram: ${esc(x.tg_ism || "—")}, +${esc(x.telefon || "")}`)).join("")}</div>` : ""}`;
@@ -556,10 +605,16 @@
             r.onclick = e => { const a = e.target.closest("[data-oid]"); if (!a) return; e.preventDefault(); res(a.dataset.oid); m.yop(); };
           });
           if (!oquvchi) return;
-        } else if (!(await tasdiq(ha ? "Tasdiqlaysizmi? Shundan keyin u ma'lumotlarni ko'ra boshlaydi." : "Rad etasizmi?", ha ? "Tasdiqlash" : "Rad etish"))) return;
-        try { await API.soro("sorovHal", { turi, id, ha, oquvchiKod: oquvchi }); toast(ha ? "Tasdiqlandi" : "Rad etildi", "ok"); API.keshTozala(); App.route(); }
-        catch (e) { toast(e.message, "err"); }
+        }
+        // tasdiq / rad — xohlasa xat yozadi (Telegram'ga boradi)
+        modal({ sarl: ha ? "Tasdiqlash" : "Rad etish", html: `<p style="margin:0 0 10px">${ha ? "Tasdiqlaysizmi? Shundan keyin u ma'lumotlarni ko'ra boshlaydi." : "Rad etasizmi?"}</p>
+            <div class="fld"><label>Xat <span class="faint">(ixtiyoriy — Telegram'ga boradi)</span></label><textarea class="inp" id="xt" rows="3" maxlength="3500"></textarea></div>`,
+          tugmalar: [{ matn: "Bekor" }, { matn: ha ? "Tasdiqlash" : "Rad etish", cls: ha ? "ok" : "danger", f: async m => {
+            await API.soro("sorovHal", { turi, id, ha, oquvchiKod: oquvchi, xat: qiy(m, "#xt") });
+            toast(ha ? "Tasdiqlandi" : "Rad etildi", "ok"); API.keshTozala(); App.route();
+          } }] });
       });
+      el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => kursHal(kurs.find(x => x.id === Number(b.dataset.k)), b.dataset.ha === "1", d));
     });
   };
 
@@ -567,7 +622,8 @@
   // Reestr xabarlari (ertalab — bugun darsi borlar, kechqurun — kelmaganlar) va boshqa bildirishnomalar
   const XAB_TUR = { reestr_ertalab: ["cal", "blue", "Reestr · ertalab"], reestr_kechki: ["alert", "red", "Reestr · kechqurun"], reestr_toldi: ["check", "green", "Reestr · oylik reja"],
     ota_ona_sorov: ["users", "amber", "So'rov"], xodim_sorov: ["users", "amber", "So'rov"], ota_ona_matn: ["users", "amber", "So'rov"],
-    ota_ona_ulandi: ["check", "green", "Ota-ona"], xodim_ulandi: ["check", "green", "Xodim"] };
+    ota_ona_ulandi: ["check", "green", "Ota-ona"], xodim_ulandi: ["check", "green", "Xodim"],
+    ota_ona_uzildi: ["alert", "amber", "Ota-ona"], kurs_ariza: ["grad", "blue", "Kurs arizasi"] };
   S.xabarlar = async (el, arg, q) => {
     const filtr = q.f || "";
     await App.yukla(el, "bildirishnomalar", { turi: filtr || undefined, oy: "-" }, d => {

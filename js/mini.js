@@ -51,8 +51,9 @@
     if (tasdiqlangan().length) return rol("ota");
     const kut = (m.farzandlar || []).filter(f => f.holat === "kutilmoqda");
     const matn = (m.matnSorov || []).filter(s => s.holat === "kutilmoqda");
-    if (kut.length || matn.length) return kutish(kut, matn);
-    return farzandYoz(true);
+    const kurs = (m.kursAriza || []).filter(a => a.holat === "kutilmoqda");
+    if (kut.length || matn.length || kurs.length) return kutish(kut, matn, kurs);
+    return tanlov(true);
   }
 
   async function rol(r) {
@@ -161,13 +162,65 @@
       try {
         M.men = await API.mini("farzand_tasdiq", { p_oquvchilar: tanlangan });
         haptic("success");
-        if (!tanlangan.length && !M.men.xodim && !tasdiqlangan().length) return farzandYoz(true);
+        if (!tanlangan.length && !M.men.xodim && !tasdiqlangan().length) return tanlov(true);
         if (tasdiqlangan().length && tanlangan.length) toast("Xush kelibsiz! Farzandingiz ma'lumotlari ochildi", "ok");
         keyingi();
       } catch (x) { e.textContent = x.message; el.querySelectorAll("button").forEach(b => b.disabled = false); }
     };
     el.querySelector("#ha").onclick = () => yubor(bitta ? [nz[0].oquvchi_id] : Array.from(el.querySelectorAll("[data-o]:checked")).map(c => Number(c.dataset.o)));
     el.querySelector("#yoq").onclick = () => yubor([]);
+  }
+
+  // ---------------------------------------------------------------- Raqam topilmadi — 2 tanlov: raqamni biriktirish yoki kursga yozilish
+  function tanlov(topilmadi) {
+    const javob = ((M.men && M.men.kursAriza) || []).filter(a => a.holat !== "kutilmoqda" && a.javob).slice(0, 3);
+    const el = ekran(`<div class="auth"><div class="box">
+      ${logo(1)}<h2>${topilmadi ? "Raqamingiz topilmadi" : "Farzand qo'shish"}</h2>
+      <p class="s">${topilmadi ? "Markazda bu raqam bilan o'quvchi yozilmagan. " : ""}Nima qilmoqchisiz?</p>
+      ${javob.length ? `<div class="kut-list">${javob.map(a => `<div class="kut">${ic(a.holat === "qabul" ? "check" : "bell")}<div><b>${esc(a.fish)} · ${esc(a.fan)} — ${a.holat === "qabul" ? "qabul qilindi" : "javob"}</b><span>${esc(a.javob)}</span></div></div>`).join("")}</div>` : ""}
+      <div class="stack">
+        <button class="btn katta" id="biri" style="white-space:normal;height:auto;min-height:48px;padding:10px 14px">${ic("user")} Farzandim markazda o'qiydi — biriktirish</button>
+        <button class="btn pri katta" id="kurs">${ic("grad")} Kursga yozilish</button>
+      </div>
+    </div></div>`);
+    if (!topilmadi || tasdiqlangan().length) orqa(() => tasdiqlangan().length ? rol("ota") : keyingi());
+    el.querySelector("#biri").onclick = () => farzandYoz(topilmadi);
+    el.querySelector("#kurs").onclick = () => kursYoz(topilmadi);
+  }
+
+  // ---------------------------------------------------------------- Kursga yozilish arizasi (admin qabul qiladi, javob xat bilan keladi)
+  function kursYoz(topilmadi) {
+    const kurslar = (M.men && M.men.kurslar) || [];
+    const yil = new Date().getFullYear();
+    const el = ekran(`<div class="auth"><form class="box">
+      ${logo(1)}<h2>Kursga yozilish</h2>
+      <p class="s">Arizani administrator ko'rib chiqadi va javobni shu botga yuboradi.</p>
+      <div class="stack">
+        <div class="fld"><label for="fi">Farzandingizning familiyasi va ismi</label><input class="inp" id="fi" required autocomplete="off" placeholder="Masalan: Karimov Akmal"></div>
+        <div class="fld"><label for="yi">Tug'ilgan yili <span class="faint">(ixtiyoriy)</span></label><input class="inp" id="yi" type="number" inputmode="numeric" min="${yil - 25}" max="${yil - 3}" placeholder="${yil - 10}"></div>
+        <div class="fld"><label>Kurs</label><div class="kut-list" style="margin:0">
+          ${kurslar.map((k, i) => `<label class="kut tanla"><input type="radio" name="kr" value="${k.id}" ${i === 0 ? "checked" : ""}><div><b>${esc(k.nom)}</b><span>${k.narx ? som(k.narx) + " / oy" : "narxini administrator aytadi"}</span></div></label>`).join("") || `<p class="small muted">Hozircha kurslar yo'q</p>`}
+        </div></div>
+        <label class="kut tanla"><input type="checkbox" id="re"><div><b>Farzandim reestrda turadi</b><span>Reestrda turgan bo'lsangiz — tekin o'qitamiz (davlat hisobidan). Hujjatlar qabulda tekshiriladi.</span></div></label>
+        <div class="fld"><label for="iz">Izoh <span class="faint">(ixtiyoriy)</span></label><textarea class="inp" id="iz" rows="2" maxlength="300" placeholder="Masalan: maktabdan keyin, 15:00 dan so'ng"></textarea></div>
+        <div class="err-t" id="e"></div>
+        <button class="btn pri katta" type="submit" ${kurslar.length ? "" : "disabled"}>Ariza yuborish</button>
+      </div>
+    </form></div>`);
+    orqa(() => tasdiqlangan().length && topilmadi === undefined ? rol("ota") : tanlov(!!topilmadi));
+    const f = el.querySelector("form");
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const b = f.querySelector("button[type=submit]"), e = f.querySelector("#e"), kr = f.querySelector("[name=kr]:checked");
+      if (!kr) { e.textContent = "Kursni tanlang"; return; }
+      b.disabled = true; b.innerHTML = '<span class="spin"></span>'; e.textContent = "";
+      try {
+        M.men = await API.mini("kurs_ariza", { p_fish: f.fi.value.trim(), p_fan: Number(kr.value), p_yil: f.yi.value ? Number(f.yi.value) : null,
+                                              p_reestr: f.re.checked, p_izoh: f.iz.value.trim() || null });
+        haptic("success"); toast("Ariza yuborildi — javob botga keladi", "ok");
+        tasdiqlangan().length ? rol("ota") : keyingi();
+      } catch (x) { e.textContent = x.message; b.disabled = false; b.textContent = "Ariza yuborish"; }
+    };
   }
 
   // ---------------------------------------------------------------- Raqam topilmadi — farzand ismini yozadi (admin tasdiqlaydi)
@@ -182,7 +235,7 @@
         <button class="btn pri katta" type="submit">Yuborish</button>
       </div>
     </form></div>`);
-    if (!topilmadi || tasdiqlangan().length) orqa(() => tasdiqlangan().length ? rol("ota") : keyingi());
+    orqa(() => tanlov(topilmadi));
     const f = el.querySelector("form");
     f.onsubmit = async ev => {
       ev.preventDefault();
@@ -196,19 +249,20 @@
     };
   }
 
-  function kutish(kut, matn) {
+  function kutish(kut, matn, kurs) {
     const el = ekran(`<div class="auth"><div class="box">
       ${logo(1)}<h2>Tasdiq kutilmoqda</h2>
       <p class="s">So'rovingiz administratorga yuborildi. Tasdiqlangach botga xabar keladi va shu yerda bo'limingiz ochiladi.</p>
       <div class="kut-list">
         ${kut.map(f => `<div class="kut">${ic("grad")}<div><b>${esc(f.fish)}</b><span>${esc((f.fanlar || []).join(", ") || "o'quvchi")} · kutilmoqda</span></div></div>`).join("")}
         ${matn.map(s => `<div class="kut">${ic("search")}<div><b>${esc(s.matn)}</b><span>qidirilmoqda · ${sana(s.vaqt)}</span></div></div>`).join("")}
+        ${(kurs || []).map(a => `<div class="kut">${ic("test")}<div><b>${esc(a.fish)}</b><span>${esc(a.fan)} kursiga ariza · ${sana(a.vaqt)}</span></div></div>`).join("")}
       </div>
       <button class="btn pri katta" id="yan">${ic("refresh")} Yangilash</button>
-      <p class="small muted" style="margin:16px 0 0"><a href="#" id="yana">Boshqa farzandni qo'shish</a></p>
+      <p class="small muted" style="margin:16px 0 0"><a href="#" id="yana">Boshqa farzandni qo'shish yoki kursga yozilish</a></p>
     </div></div>`);
     el.querySelector("#yan").onclick = () => boshla();
-    el.querySelector("#yana").onclick = e => { e.preventDefault(); farzandYoz(false); };
+    el.querySelector("#yana").onclick = e => { e.preventDefault(); tanlov(false); };
   }
 
   // ---------------------------------------------------------------- Ota-ona: farzand sahifasi
@@ -283,11 +337,12 @@
         <select class="inp oy" id="oy">${(j.oylar || []).map(o => `<option value="${o}" ${o === j.oy ? "selected" : ""}>${esc(oyNomi(o))}</option>`).join("")}</select>
       </section>
       ${(j.fanlar || []).length ? j.fanlar.map(x => fanKarta(x, j.oy)).join("") : `<div class="card"><div class="empty">Bu oyda ma'lumot yo'q.</div></div>`}
-      <p class="small muted m-foot">${j.markazTel ? `Savollar bo'lsa: <a href="tel:${esc(j.markazTel)}">${esc(j.markazTel)}</a> · ` : ""}<a href="#" id="yana">Farzand qo'shish</a></p>`);
+      <p class="small muted m-foot">${j.markazTel ? `Savollar bo'lsa: <a href="tel:${esc(j.markazTel)}">${esc(j.markazTel)}</a> · ` : ""}<a href="#" id="yana">Farzand qo'shish</a> · <a href="#" id="kursY">Kursga yozilish</a></p>`);
     el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => farzand(Number(b.dataset.f), ""));
     el.querySelector("#oy").onchange = e => farzand(j.id, e.target.value === j.joriy ? "" : e.target.value);
     el.querySelector("#sozB").onclick = sozlama;
-    el.querySelector("#yana").onclick = e => { e.preventDefault(); farzandYoz(false); };
+    el.querySelector("#yana").onclick = e => { e.preventDefault(); tanlov(false); };
+    el.querySelector("#kursY").onclick = e => { e.preventDefault(); kursYoz(); };
     const xb = el.querySelector("#xodimB"); if (xb) xb.onclick = () => rol("xodim");
   }
 
