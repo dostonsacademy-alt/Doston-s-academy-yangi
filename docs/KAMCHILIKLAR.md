@@ -1,5 +1,38 @@
 # Kamchiliklar va tavsiyalar
 
+## 🔴 Kelajak edu — navbatdagi tuzatish (03.12)
+
+### K1. Davomat API to'garakni noto'g'ri beradi — bir fandagi guruhlar bo'linib, Fizika yo'qoladi
+* Kuzatildi (dekabr):
+  * **Javlonbayeva Gulira'no** (Kelajak edu'da: Yosh matematiklar + Fizika kursi) — `GetAllStudentAttendances` 2 qator beradi,
+    **ikkalasi ham «Yosh matemtatiklar»** (Se-Pay-Sha va Du-Chor-Ju). Fizika umuman kelmaydi.
+    Kelajak edu → Guruhlar → Fizika: u **3-guruhda** («Fizika kursi», Chor-Ju-Du 17:30, 2 o'quvchi) — demak Du-Chor-Ju qatori aslida Fizika.
+    Noyabrda 5 qator (3 YM + 2 Fizika) kelgan edi.
+  * **Atamuratov Shohruzbek** — 4 qator: YM ×2 + Rus tili ×2 (Se-Pay-Sha / Du-Chor-Ju). Bir xil kunli qatorlarning davomati **aynan bir xil**
+    → API bolaning guruhlarini to'garaklariga ko'paytirib (2 × 2) beradi.
+  * Shu sabab saytda bir fan 2–3 qatorga bo'linadi («kunlar bo'yicha»), reestr xabarlarida bir bola ikki marta chiqadi
+    (Mirjonov Bunyodbek / Behruz — Rus tili ham, YM ham).
+* Sabab (bizda): kengaytma (`kengaytma/ichki.js`) `studentGroupId` ni olmaydi; `kelajak_yukla` to'garakni qatordagi `extraActivityId` dan oladi —
+  u esa ishonchsiz.
+* Tuzatish rejasi:
+  1. Kengaytma Kelajak edu **Guruhlar** ro'yxatini (guruh → to'garak → dars kunlari → vaqt) va har guruh **o'quvchilarini** ham oladi
+     (sahifa: `kelajak.uzedu.uz/admin/group?first=0&rows=10&extraActivityId=…`; ichki so'rov nomlari — foydalanuvchidan DevTools rasmi kutilmoqda).
+     Davomat qatoridagi `studentGroupId` ham yuboriladi.
+  2. Baza: `kelajak_guruh` (id, togarak_id, kunlar, vaqt), `kelajak_guruh_oquvchi` (guruh_id, pinfl). Davomat qatori → bolaning guruhi
+     (`studentGroupId`, bo'lmasa kunlar bo'yicha) → to'garak guruhdan olinadi.
+  3. Bir xil (bola, guruh) nusxalari tashlanadi; **bir to'garakda 2–3 guruh bo'lsa — saytda bitta qator** (jamlanadi).
+  4. Bizda yo'q to'garak (Fizika) — «Fanga qo'shish» taklifi.
+
+### K2. Reestr kechki xabari qotib qoladi — keyingi sinxronda qayta hisoblanmaydi
+* Kuzatildi: 02.12 23:01 xabari — «Kelajak edu kechqurun yangilanmadi (oxirgi: 02.12 18:17)». 03.12 10:28 da Kelajak edu yangilandi,
+  lekin xabar (Bugun kelmadi — 5 ta, Ketma-ket 2+ kelmagan — 13 ta) o'sha eski ma'lumot bilan qolgan.
+* Sabab: `reestr_kechki` (37-qism) 23:00 da sinxron bo'lmasa oxirgi ma'lumot bilan bir marta yozadi; keyingi sinxronda qayta ko'rilmaydi.
+* Tuzatish: ogohlantirish bilan yozilgan kechki xabar — keyingi Kelajak edu sinxronidan so'ng (`kelajak_yukla` oxirida) **o'sha kun uchun qayta
+  hisoblanib, xabar yangilansin** (yangi bildirishnoma emas — eskisi almashtiriladi, ogohlantirish olib tashlanadi; Telegram'ga «yangilandi» qisqa xabari).
+  «Bugun kelmadi» sarlavhasida sana ko'rsatilsin (ertasi kuni ko'rilganda «bugun» chalkashtirmasin).
+  Ketma-ket ro'yxatida K1 tuzatilgach takrorlar (bitta bola ikki to'garakda) yo'qoladi.
+
+
 ## Qolgan ishlar (01.12 kechqurun holati)
 1. ✅ **Telegram bot** (33–34-qism): xodim qismi olib tashlandi — botda faqat bildirishnomalar (ish saytda).
    Har kuni 20:00 — ota-onaga «bugun kelmadi» va test natijasi, o'qituvchiga guruhlari xulosasi (ketma-ket 2 dars qoldirganlar), adminga kun xulosasi;
