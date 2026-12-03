@@ -575,7 +575,7 @@
       const telA = t => t ? `<a class="t" href="tel:${esc(t.replace(/\s/g, ""))}">${esc(t)}</a>` : `<span class="t faint">tel. yo'q</span>`;
       const qator = (r, qosh) => `<div class="xab-q"><span class="v">${esc(r.vaqt || "—")}</span>
           <div>${r.kod ? `<a href="#/oquvchi/${encodeURIComponent(r.kod)}"><b>${esc(r.ism)}</b></a>` : `<b>${esc(r.ism)}</b>`}${r.reja ? ` <span class="pill ${r.keldi >= r.reja ? "green" : "gray"}" style="font-size:11px;padding:0 7px" title="Hisobga / oylik reja">${r.keldi} / ${r.reja}</span>` : ""}
-            <div class="g">${r.guruh ? `${esc(r.guruh)} · ${esc(r.fan || "")}` : `${esc(r.togarak || "")} — <span style="color:var(--amber)">bizda biriktirilmagan</span>`}${qosh ? " · " + qosh : ""}</div></div>
+            <div class="g">${r.guruh ? `${esc(r.guruh)} · ${r.togarak ? `${esc(r.togarak)} (${esc(r.fan || "")})` : esc(r.fan || "")}` :`${esc(r.togarak || "")} — <span style="color:var(--amber)">bizda biriktirilmagan</span>`}${qosh ? " · " + qosh : ""}</div></div>
           <div>${telA(r.tel)}${r.tel2 ? `<br>${telA(r.tel2)}` : ""}</div></div>`;
       const bolim = (sarl, ro, rang, qosh) => ro && ro.length ? `<h4 style="color:var(--${rang})">${sarl} — ${ro.length} ta</h4>${ro.map(r => qator(r, qosh && qosh(r))).join("")}` : "";
       const tana = x => {
