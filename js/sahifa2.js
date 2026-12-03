@@ -583,9 +583,11 @@
         if (!m || !m.tur) return x.matn ? `<div class="matn">${esc(x.matn)}</div>` : "";
         if (m.tur === "toldi") return `<div class="xab-bo">${bolim("Oylik reja bajarildi — keyingi darslar pulga qo'shilmaydi", m.qatorlar, "green", r => (r.ortiq ? `ortiqcha: ${r.ortiq} dars` : "") + (r.imkon ? `${r.ortiq ? " · " : ""}oyda yana ${r.imkon} dars bor` : ""))}</div>`;
         if (m.tur === "ertalab") return m.qatorlar && m.qatorlar.length ? `<div class="xab-bo">${m.qatorlar.map(r => qator(r)).join("")}</div>` : `<div class="matn">${esc(x.matn)}</div>`;
+        const kun = m.kun ? String(m.kun).slice(8, 10) + "." + String(m.kun).slice(5, 7) : "";
         return `<div class="xab-bo">${m.ogoh ? `<div class="note" style="margin-bottom:8px">${ic("alert")}<div><b>${esc(m.ogoh)}</b></div></div>` : ""}
+          ${m.yangilandi ? `<div class="note" style="margin-bottom:8px;background:var(--green-bg);border-color:transparent">${ic("check")}<div><b style="color:var(--green)">Kelajak edu yangilangach qayta hisoblandi · ${vaqt(m.yangilandi)}</b></div></div>` : ""}
           <div class="small muted">Keldi: <b>${m.keldi} / ${m.jami}</b>${m.sinx ? ` · Kelajak edu: ${vaqt(m.sinx)}` : ""}</div>
-          ${bolim("Bugun kelmadi", m.kelmadi, "red")}
+          ${bolim(kun ? `${kun} kuni kelmadi` : "Kelmadi", m.kelmadi, "red")}
           ${bolim("Kelajak edu'da hali belgilanmagan", m.belgilanmagan, "amber")}
           ${bolim("Ketma-ket 2 va undan ko'p dars kelmagan", m.ketma, "red", r => `<b style="color:var(--red)">${r.soni} dars</b>: ${esc(r.sanalar || "")}`)}
           ${bolim("Oylik rejani to'ldira olmaydi", m.yetmaydi, "red", r => `<b style="color:var(--red)">${r.yetmaydi} dars yetmaydi</b> (kerak ${r.qoldi}, oyda ${r.imkon} dars qoldi)`)}</div>`;

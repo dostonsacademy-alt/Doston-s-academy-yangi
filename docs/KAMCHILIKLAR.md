@@ -28,7 +28,10 @@
      davomat olingandan keyingina beradi. **Kutilmoqda**: 3-guruhda davomat olingach chiqmasa — guruhlar ro'yxatini olish (K1, 1–2-band).
   4. Bizda yo'q to'garak (Fizika) — «Fanga qo'shish» taklifi.
 
-### K2. Reestr kechki xabari qotib qoladi — keyingi sinxronda qayta hisoblanmaydi
+### ✅ K2. Reestr kechki xabari qotib qoladi — tuzatildi 03.12 (43-qism, sayt v50)
+* Endi: ogohlantirish bilan yozilgan kechki xabar keyingi Kelajak edu sinxronida (o'sha kun 19:00 dan keyin, oxirgi 7 kun) qayta hisoblanadi —
+  eskisi almashtiriladi («Reestr: 02.12 — … · yangilandi»), ogohlantirish o'rniga yashil «qayta hisoblandi» belgisi, Telegram'ga 🔄 bilan.
+  Saytda «Bugun kelmadi» o'rniga «02.12 kuni kelmadi». 02.12 xabari qo'lda yangilandi: 11/16 → 14/21, kelmadi 5 → 7. Sinov: `tests/09_reestr_xabar.sql`.
 * Kuzatildi: 02.12 23:01 xabari — «Kelajak edu kechqurun yangilanmadi (oxirgi: 02.12 18:17)». 03.12 10:28 da Kelajak edu yangilandi,
   lekin xabar (Bugun kelmadi — 5 ta, Ketma-ket 2+ kelmagan — 13 ta) o'sha eski ma'lumot bilan qolgan.
 * Sabab: `reestr_kechki` (37-qism) 23:00 da sinxron bo'lmasa oxirgi ma'lumot bilan bir marta yozadi; keyingi sinxronda qayta ko'rilmaydi.

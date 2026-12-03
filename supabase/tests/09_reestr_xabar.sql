@@ -67,6 +67,18 @@ select set_config('app.soat', '23', true) \g /dev/null
 select public.reestr_soatlik() \g /dev/null
 select case when b.malumot ->> 'ogoh' like 'Kelajak edu kechqurun yangilanmadi%' then 'PASS' else 'FAIL' end || '  23:00: sinxronsiz — ogohlantirish bilan'
   from public.bildirishnomalar b where turi = 'reestr_kechki' and b.malumot ->> 'kun' = '2026-12-10';
+-- 43-qism: ertasi kuni Kelajak edu yangilandi — 10.12 xabari qayta hisoblanadi (yangi xabar emas), ogohlantirish olib tashlanadi
+select set_config('app.bugun', '2026-12-11', true), set_config('app.soat', '10', true) \g /dev/null
+select count(*) eski_n from public.bildirishnomalar where turi = 'reestr_kechki' \gset
+insert into public.kelajak_sinx (oy, soni, vaqt) values ('2026-12-01', 3, '2026-12-11 05:00+00');
+select case when not b.malumot ? 'ogoh' and b.malumot ? 'yangilandi' and b.sarlavha like 'Reestr: 10.12 —%yangilandi'
+             and b.matn like 'Yangilandi: Kelajak edu 11.12 10:00%' and not b.oqildi
+             and (select count(*) from public.bildirishnomalar where turi = 'reestr_kechki') = :eski_n then 'PASS' else 'FAIL' end
+       || '  ertasi sinxron: 10.12 kechki xabari almashtirildi, ogohlantirishsiz'
+  from public.bildirishnomalar b where turi = 'reestr_kechki' and b.malumot ->> 'kun' = '2026-12-10';
+insert into public.kelajak_sinx (oy, soni, vaqt) values ('2026-12-01', 3, '2026-12-11 05:10+00');
+select case when count(*) = 1 then 'PASS' else 'FAIL' end || '  yangilangan xabar Telegram''ga bir marta (keyingi sinxronda qayta emas)'
+  from public.xabar_navbat where chat_id = 9001 and matn like '🔄 Reestr: 10.12 —%';
 
 
 -- Oylik reja: Kelajak edu har kuni dars qo'ysa ham (1–20.12 har kuni keldi) — reja 14 (Se-Pay-Sha), hisobga 14 dan oshmaydi
