@@ -333,6 +333,8 @@
   // ============================================================ O'QUVCHILAR
   const holatPill = t => t.och ? `<span class="pill gray">O'chirilgan</span>` : t.ketgan ? `<span class="pill gray">Ketgan${t.ketganSana ? " · " + sana(t.ketganSana) : ""}</span>` : `<span class="pill green">Faol</span>`;
   App.holatPill = holatPill;
+  // 45-qism: ota-ona botga ulangan bo'lsa — telefon yonida Telegram belgisi
+  const botB = t => t.bot > 0 ? ` <span class="pill blue" title="Ota-ona botga ulangan${t.bot > 1 ? " (" + t.bot + " kishi)" : ""}" style="padding:2px 6px;vertical-align:middle">${ic("bot")}${t.bot > 1 ? " " + t.bot : ""}</span>` : "";
 
   function oquvchiModal(d, t, tayyor) {
     const yangi = !t;
@@ -417,7 +419,7 @@
         <div class="card"><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>FISH</th><th>Fan · guruh</th><th>Holat</th><th>Telefon</th><th>To'lov</th>${d.admin ? `<th class="r">Qarz / avans</th>` : ""}<th class="r">Davomat (${UI.OYLAR[Number(App.oy.slice(5)) - 1].slice(0, 3)})</th></tr></thead><tbody>
         ${tal.map(t => `<tr class="click ${t.ketgan ? "ketgan" : ""}" data-id="${esc(t.id)}"><td class="first"><b>${esc(t.ism)}</b> <span class="faint small">${esc(t.id)}</span></td>
           <td data-l="Guruh">${esc(t.guruh)} · ${esc(t.fan)}</td><td data-l="Holat">${holatPill(t)}</td>
-          <td data-l="Telefon">${t.tel ? `<a href="tel:${esc(t.tel)}" onclick="event.stopPropagation()">${esc(t.tel)}</a>` : "—"}</td>
+          <td data-l="Telefon">${t.tel ? `<a href="tel:${esc(t.tel)}" onclick="event.stopPropagation()">${esc(t.tel)}</a>` : "—"}${botB(t)}</td>
           <td data-l="To'lov">${tolovPill(t.tolov)}</td>
           ${d.admin ? `<td class="r num" data-l="Qarz / avans">${t.qarz > 0 ? `<b style="color:var(--red)">${som(t.qarz)}</b>` : t.avans > 0 ? `<span style="color:var(--green)">+${som(t.avans)}</span>` : "—"}</td>` : ""}
           <td class="r num" data-l="Davomat">${davK(t)}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">Topilmadi</td></tr>`}
@@ -445,7 +447,7 @@
         <div class="sp"></div>${A ? `<button class="btn" id="tTah">${ic("edit")} Tahrirlash</button><button class="btn" id="tMol">${ic("wallet")} Moliya</button><button class="btn ok" id="tTol">${ic("plus")} To'lov</button>` : ""}</div>
         <div class="grid g2"><div class="card"><div class="card-h"><h3>Ma'lumot</h3></div><div class="card-b">
           <table class="tbl"><tbody>
-          <tr><td class="muted">ID</td><td>${esc(t.id)}</td></tr><tr><td class="muted">Ota-ona telefoni</td><td>${t.tel ? `<a href="tel:${esc(t.tel)}">${ic("phone")} ${esc(t.tel)}</a>` : "—"}</td></tr>
+          <tr><td class="muted">ID</td><td>${esc(t.id)}</td></tr><tr><td class="muted">Ota-ona telefoni</td><td>${t.tel ? `<a href="tel:${esc(t.tel)}">${ic("phone")} ${esc(t.tel)}</a>` : "—"}${botB(t)}</td></tr>
           <tr><td class="muted">Qo'shilgan</td><td>${sana(t.qosh)}</td></tr>${A && t.reestr ? `<tr><td class="muted">JSHSHIR</td><td>${t.jshshir ? esc(t.jshshir) : '<span style="color:var(--red)">yozilmagan</span>'}</td></tr>` : ""}${t.ketgan ? `<tr><td class="muted">Ketgan</td><td>${sana(t.ketganSana)}</td></tr>` : ""}
           ${A ? `<tr><td class="muted">Boshlang'ich narx</td><td>${t.reestr ? "Reestr — davomatga qarab" : som(t.narx0)}</td></tr><tr><td class="muted">Chegirma</td><td>${t.cheg === "" ? "—" : t.cheg + "%"}</td></tr>` : ""}
           </tbody></table>
