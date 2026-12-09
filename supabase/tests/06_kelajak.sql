@@ -38,6 +38,7 @@ exception when others then raise notice 'PASS  xato kalit rad etildi'; end $$;
 select public.kelajak_yukla('sinov-kalit', '2026-11', jsonb_build_array(
   jsonb_build_object('id', 1, 'fullName', 'RAHIMOV SARDOR', 'pinfl', '11111111111111', 'extraActivityId', 500, 'extraActivityName', 'Yosh matematiklar',
                      'dayAttendanceDTOs', pg_temp.kun('2026-11-01', '{2,4,6}', '{2,2,2,2,2,1,1,1,1,1,1,1}')))) \g /dev/null
+select public.kelajak_hisobla() \g /dev/null   -- 49-qism: pul hisobi alohida
 select case when pg_temp.oy('M-R', '2026-11-01') = :eski_noyabr then 'PASS' else 'FAIL' end || '  noyabr — faqat hisobot, pul o''zgarmadi: ' || pg_temp.oy('M-R', '2026-11-01');
 
 -- Dekabr: Kelajak edu bir kunni ikki to'garakda yozadi; to'garak nomi fanni bildirmaydi — dars kunlari bildiradi.
@@ -54,6 +55,7 @@ select public.kelajak_yukla('sinov-kalit', '2026-12', jsonb_build_array(
                      'dayAttendanceDTOs', pg_temp.kun('2026-12-01', '{1,3,5}', '{2,2,0,0,0,0,0,0,0,0,0,0,0}')),
   jsonb_build_object('id', 3, 'fullName', 'BEGONA BOLA', 'pinfl', '99999999999999', 'extraActivityId', 502, 'extraActivityName', 'Fizika',
                      'dayAttendanceDTOs', pg_temp.kun('2026-12-01', '{1,3,5}', '{2,2}')))) \g /dev/null
+select public.kelajak_hisobla() \g /dev/null   -- 49-qism: pul hisobi alohida
 select case when count(*) = 5 then 'PASS' else 'FAIL' end || '  har qator saqlandi (id bir xil bo''lsa ham): ' || count(*) from public.kelajak_davomat where oy = '2026-12-01';
 -- matematika: 12 / 14 → 659200 × 12 / 14 = 565 029 → 565 000; ingliz tili: 13 / 13 → to'liq
 select case when pg_temp.oy('M-R', '2026-12-01') = 565000 then 'PASS' else 'FAIL' end || '  dekabr matematika (Se-Pay-Sha, ikki to''garak — bir kun bir marta) 12/14: ' || pg_temp.oy('M-R', '2026-12-01');

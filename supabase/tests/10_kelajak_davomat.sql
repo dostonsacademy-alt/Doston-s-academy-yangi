@@ -20,7 +20,8 @@ create or replace function pg_temp.yukla(h jsonb) returns void language sql as $
     'extraActivityId', 950, 'extraActivityName', 'Yosh matematiklar', 'dayAttendanceDTOs',
     (select jsonb_agg(jsonb_build_object('attendanceStatus', coalesce((h ->> k::date::text)::int, case when extract(isodow from k) in (1, 3, 5) then 3 else 4 end),
                                          'markedAt', k::date || 'T00:00:00') order by k)
-       from generate_series('2026-12-01'::date, '2026-12-31', '1 day') k))))
+       from generate_series('2026-12-01'::date, '2026-12-31', '1 day') k))));
+  select public.kelajak_hisobla()   -- 49-qism: pul hisobi alohida
 $$;
 create or replace function pg_temp.jurnal() returns text language sql as $$
   select string_agg(to_char(d.sana, 'DD') || ':' || case when v.keldi then '✓' when v.keldi = false then '✗' else '·' end, ' ' order by d.sana)
