@@ -333,9 +333,9 @@
       // Belgi: faqat bosilgan tugma almashtiriladi (sahifa qayta chizilmaydi — telefonda ekran sakramaydi)
       const tgBos = b => {
         const row = b.closest(".jrow"), id = row.dataset.id, r = d.qatorlar.find(x => x.id === id), x = d.darslar[darsI], D = b.dataset.t === "D";
-        const arr = D ? r.D : r.V, v = arr[darsI] === 1 ? 0 : 1, oldin = otdiF(darsI);
+        const arr = D ? r.D : r.V, v = arr[darsI] === 1 ? 0 : 1, oldin = otdiF(darsI), hechEdi = !!x.olindi;
         arr[darsI] = v; tegildi.add(darsI); if (D && v === 1) x.olindi = false; qoy(id, D ? x.d : x.v, v === 1);
-        if (otdiF(darsI) !== oldin) { chiz(); st("O'zgarish bor…"); return; }   // dars "o'tilgan" bo'ldi/bo'lmadi — boshqa qatorlar ham o'zgaradi
+        if (otdiF(darsI) !== oldin || hechEdi !== !!x.olindi) { chiz(); st("O'zgarish bor…"); return; }   // dars "o'tilgan" bo'ldi/bo'lmadi — boshqa qatorlar ham o'zgaradi
         const t = document.createElement("div"); t.innerHTML = D ? holatD(r, darsI, otdiF(darsI)) : holatV(r, darsI);
         const nb = t.firstElementChild; b.replaceWith(nb); nb.onclick = () => tgBos(nb);
         const ks = el.querySelector("#kelSoni"); if (ks) ks.innerHTML = holatMatn(darsI);
