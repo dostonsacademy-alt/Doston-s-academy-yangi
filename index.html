@@ -7,35 +7,82 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Doston Academy — tuzatish kiritilyapti</title>
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="preload" as="image" href="img/tamir/qorbobo.webp">
   <script>if (/tgWebApp/.test(location.hash + location.search)) location.replace('mini/' + location.search + location.hash);</script>
   <style>
-    :root { --bg: #f5f6f8; --karta: #fff; --matn: #111827; --xira: #6b7280; --chiz: #e5e7eb; --kok: #2563eb; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #0b1220; --karta: #111a2c; --matn: #e5e7eb; --xira: #9ca3af; --chiz: #1f2a40; --kok: #3b82f6; } }
+    :root { --bg1: #dbe8ff; --bg2: #f5f8fd; --qor: #ffffff; --karta: #fff; --matn: #111827; --xira: #5b6472; --chiz: #e2e8f2; --kok: #2563eb; --uchqun: #a9c3ee; }
+    @media (prefers-color-scheme: dark) { :root { --bg1: #0a1428; --bg2: #13233f; --qor: #22365a; --karta: #111a2c; --matn: #e8edf6; --xira: #a3adbd; --chiz: #26344f; --kok: #3b82f6; --uchqun: #dbe8ff; } }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(900px 420px at 15% -10%, rgba(37, 99, 235, .13), transparent), var(--bg);
-      color: var(--matn); font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { width: 100%; max-width: 420px; background: var(--karta); border: 1px solid var(--chiz); border-radius: 18px; padding: 30px 26px; text-align: center; box-shadow: 0 18px 50px rgba(15, 23, 42, .08); }
-    img { width: 112px; height: 112px; border-radius: 24px; background: #fff; border: 1px solid var(--chiz); object-fit: contain; }
-    h1 { font-size: 22px; line-height: 1.3; margin: 18px 0 8px; }
-    p { margin: 0 0 8px; color: var(--xira); }
-    .yol { height: 6px; border-radius: 6px; background: var(--chiz); overflow: hidden; margin: 22px 0 20px; }
-    .yol i { display: block; width: 35%; height: 100%; border-radius: 6px; background: var(--kok); animation: yur 1.6s ease-in-out infinite alternate; }
-    @keyframes yur { from { transform: translateX(0); } to { transform: translateX(186%); } }
-    @media (prefers-reduced-motion: reduce) { .yol i { animation: none; width: 100%; } }
-    button { width: 100%; height: 44px; border: 0; border-radius: 10px; background: var(--kok); color: #fff; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    html, body { margin: 0; }
+    body { position: relative; min-height: 100vh; min-height: 100svh; overflow-x: hidden; display: grid; place-items: center; padding: 16px 16px 28px;
+      background: linear-gradient(var(--bg1), var(--bg2) 72%); color: var(--matn); font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    /* yerdagi qor */
+    body::before { content: ""; position: fixed; left: -10vw; right: -10vw; bottom: 0; height: max(110px, calc(50vh - 165px)); border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: var(--qor); }
+    .qorlar { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+    .qorlar i { position: absolute; top: -12px; border-radius: 50%; background: var(--uchqun); animation: yog linear infinite; }
+    @keyframes yog { to { transform: translate3d(34px, 106vh, 0); } }
+    .sahna { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 28px; width: 100%; max-width: 860px; }
+
+    /* Qorbobo: .kel — kirib keladi, .yur — qadam tashlaydi, .tur — turganda sekin tebranadi */
+    .kel { flex: none; width: 300px; animation: kel 3.2s cubic-bezier(.25, .6, .35, 1) both; }
+    .yur { transform-origin: 50% 100%; animation: yur .4s ease-in-out 8 alternate; }
+    .tur { position: relative; aspect-ratio: 348 / 501; transform-origin: 50% 100%; animation: tur 3.4s ease-in-out 3.3s infinite alternate; }
+    .tana { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .qol { position: absolute; left: 57.2%; top: 10.2%; width: 36.5%; transform-origin: 4% 87%; animation: silkit .7s ease-in-out infinite alternate; }
+    .nur { position: absolute; left: -4%; top: -4%; width: 40%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 205, 255, .75), transparent); animation: nur 1.8s ease-in-out infinite alternate; }
+    @keyframes kel { from { transform: translateX(-75vw); } to { transform: none; } }
+    @keyframes yur { from { transform: translateY(0) rotate(-2.4deg); } to { transform: translateY(-9px) rotate(2.4deg); } }
+    @keyframes tur { from { transform: rotate(-.9deg); } to { transform: rotate(1.1deg); } }
+    @keyframes silkit { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+    @keyframes nur { from { opacity: .25; transform: scale(.85); } to { opacity: 1; transform: scale(1.12); } }
+
+    .karta { position: relative; width: 100%; max-width: 420px; margin-bottom: 34px; background: var(--karta); border: 1px solid var(--chiz); border-radius: 18px; padding: 26px; text-align: center; box-shadow: 0 18px 50px rgba(15, 23, 42, .12); }
+    .karta::before { content: ""; position: absolute; left: -10px; top: 74px; width: 18px; height: 18px; background: var(--karta); border: solid var(--chiz); border-width: 0 0 1px 1px; transform: rotate(45deg); }
+    .logo { width: 92px; height: 92px; border-radius: 20px; background: #fff; border: 1px solid var(--chiz); object-fit: contain; }
+    h1 { font-size: 24px; line-height: 1.25; margin: 14px 0 8px; text-wrap: balance; }
+    p { margin: 0; color: var(--xira); text-wrap: balance; }
+    .yol { height: 6px; border-radius: 6px; background: var(--chiz); overflow: hidden; margin: 18px 0; }
+    .yol i { display: block; width: 35%; height: 100%; border-radius: 6px; background: var(--kok); animation: suril 1.6s ease-in-out infinite alternate; }
+    @keyframes suril { to { transform: translateX(186%); } }
+    button { width: 100%; height: 46px; border: 0; border-radius: 10px; background: var(--kok); color: #fff; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button:focus-visible { outline: 3px solid var(--kok); outline-offset: 3px; }
+    .izoh { margin-top: 12px; font-size: 13px; }
+
+    @media (max-width: 719px) {
+      body::before { bottom: -90px; height: 210px; }
+      .sahna { flex-direction: column; align-items: center; gap: 14px; }
+      .kel { width: min(54vw, 36vh, 250px); }
+      .karta { margin-bottom: 0; padding: 20px 18px; }
+      .karta::before { left: 50%; top: -10px; margin-left: -9px; border-width: 1px 0 0 1px; }
+      .logo { display: none; }
+      h1 { font-size: 21px; margin-top: 0; }
+      .yol { margin: 14px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before { animation: none !important; }
+      .yol i { width: 100%; }
+      .qorlar i { top: var(--joy); }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <img src="img/logo.png" alt="Doston's Academy">
-    <h1>Saytga tuzatish kiritilyapti</h1>
-    <p>Birozdan keyin qaytib kiring. Kiritilgan ma'lumotlaringiz joyida.</p>
-    <div class="yol" role="presentation"><i></i></div>
-    <button type="button" onclick="location.reload()">Qayta tekshirish</button>
-    <p style="margin-top:14px;font-size:13px">Sayt tayyor bo'lgach, bu sahifa o'zi ochiladi.</p>
-  </main>
+  <div class="qorlar" aria-hidden="true"><i style="left:1.2%;width:6px;height:6px;opacity:0.47;animation-duration:18.5s;animation-delay:-15.2s;--joy:15%"></i><i style="left:6.6%;width:6px;height:6px;opacity:0.56;animation-duration:14.8s;animation-delay:-1.3s;--joy:56%"></i><i style="left:9.4%;width:4px;height:4px;opacity:0.48;animation-duration:11.4s;animation-delay:-6.4s;--joy:31%"></i><i style="left:12.7%;width:4px;height:4px;opacity:0.94;animation-duration:14.8s;animation-delay:-0.7s;--joy:20%"></i><i style="left:17.0%;width:6px;height:6px;opacity:0.74;animation-duration:13.2s;animation-delay:-7.4s;--joy:90%"></i><i style="left:21.0%;width:5px;height:5px;opacity:0.54;animation-duration:10.0s;animation-delay:-1.0s;--joy:11%"></i><i style="left:24.6%;width:4px;height:4px;opacity:0.72;animation-duration:15.2s;animation-delay:-11.8s;--joy:62%"></i><i style="left:27.7%;width:8px;height:8px;opacity:0.54;animation-duration:12.6s;animation-delay:-9.8s;--joy:13%"></i><i style="left:33.4%;width:6px;height:6px;opacity:0.81;animation-duration:14.3s;animation-delay:-4.1s;--joy:12%"></i><i style="left:35.1%;width:4px;height:4px;opacity:0.62;animation-duration:14.1s;animation-delay:-13.2s;--joy:56%"></i><i style="left:38.7%;width:4px;height:4px;opacity:0.73;animation-duration:18.6s;animation-delay:-14.7s;--joy:43%"></i><i style="left:44.1%;width:6px;height:6px;opacity:0.74;animation-duration:16.0s;animation-delay:-7.3s;--joy:14%"></i><i style="left:48.2%;width:6px;height:6px;opacity:0.48;animation-duration:13.7s;animation-delay:-9.6s;--joy:85%"></i><i style="left:51.2%;width:8px;height:8px;opacity:0.78;animation-duration:11.8s;animation-delay:-0.3s;--joy:62%"></i><i style="left:54.3%;width:6px;height:6px;opacity:0.48;animation-duration:10.7s;animation-delay:-8.2s;--joy:19%"></i><i style="left:60.5%;width:5px;height:5px;opacity:0.70;animation-duration:13.0s;animation-delay:-2.2s;--joy:54%"></i><i style="left:64.1%;width:6px;height:6px;opacity:0.88;animation-duration:17.8s;animation-delay:-5.0s;--joy:56%"></i><i style="left:66.6%;width:6px;height:6px;opacity:0.57;animation-duration:15.8s;animation-delay:-1.3s;--joy:22%"></i><i style="left:69.3%;width:5px;height:5px;opacity:0.87;animation-duration:15.6s;animation-delay:-2.8s;--joy:39%"></i><i style="left:74.8%;width:4px;height:4px;opacity:0.75;animation-duration:10.5s;animation-delay:-3.3s;--joy:19%"></i><i style="left:79.6%;width:4px;height:4px;opacity:0.93;animation-duration:13.6s;animation-delay:-9.2s;--joy:74%"></i><i style="left:82.0%;width:8px;height:8px;opacity:0.69;animation-duration:13.0s;animation-delay:-5.2s;--joy:27%"></i><i style="left:86.0%;width:4px;height:4px;opacity:0.50;animation-duration:18.8s;animation-delay:-11.3s;--joy:16%"></i><i style="left:90.2%;width:4px;height:4px;opacity:0.92;animation-duration:14.7s;animation-delay:-9.0s;--joy:12%"></i><i style="left:92.8%;width:5px;height:5px;opacity:0.58;animation-duration:15.1s;animation-delay:-5.3s;--joy:49%"></i><i style="left:98.8%;width:8px;height:8px;opacity:0.95;animation-duration:10.2s;animation-delay:-4.8s;--joy:64%"></i></div>
+  <div class="sahna">
+    <div class="kel"><div class="yur"><div class="tur">
+      <span class="nur"></span>
+      <img class="qol" src="img/tamir/qorbobo-qol.webp" alt="">
+      <img class="tana" src="img/tamir/qorbobo.webp" alt="Qo'l silkitayotgan Qorbobo">
+    </div></div></div>
+    <main class="karta">
+      <img class="logo" src="img/logo.png" alt="Doston's Academy">
+      <h1>Saytga tuzatish kiritilyapti</h1>
+      <p>Keyinroq qaytib kiring. Kiritilgan ma'lumotlaringiz joyida.</p>
+      <div class="yol" role="presentation"><i></i></div>
+      <button type="button" onclick="location.reload()">Qayta tekshirish</button>
+      <p class="izoh">Sayt tayyor bo'lgach, bu sahifa o'zi ochiladi.</p>
+    </main>
+  </div>
   <script>
-    
     // mini/tamir.json o'chirilgach — sayt ochilgan, sahifa o'zi yangilanadi
     setInterval(async () => {
       try { const r = await fetch("mini/tamir.json?t=" + Date.now(), { cache: "no-store" }); if (r.status === 404) location.reload(); } catch (e) { }

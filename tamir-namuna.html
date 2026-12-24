@@ -11,13 +11,13 @@
   
   <style>
     :root { --bg1: #dbe8ff; --bg2: #f5f8fd; --qor: #ffffff; --karta: #fff; --matn: #111827; --xira: #5b6472; --chiz: #e2e8f2; --kok: #2563eb; --uchqun: #a9c3ee; }
-    @media (prefers-color-scheme: dark) { :root { --bg1: #0a1428; --bg2: #13233f; --qor: #22365a; --karta: #111a2c; --matn: #e8edf6; --xira: #a3adbd; --chiz: #26344f; --kok: #3b82f6; --uchqun: #dbe8ff; } }
+    @media all { :root { --bg1: #0a1428; --bg2: #13233f; --qor: #22365a; --karta: #111a2c; --matn: #e8edf6; --xira: #a3adbd; --chiz: #26344f; --kok: #3b82f6; --uchqun: #dbe8ff; } }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
     body { position: relative; min-height: 100vh; min-height: 100svh; overflow-x: hidden; display: grid; place-items: center; padding: 16px 16px 28px;
       background: linear-gradient(var(--bg1), var(--bg2) 72%); color: var(--matn); font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
     /* yerdagi qor */
-    body::before { content: ""; position: fixed; left: -10vw; right: -10vw; bottom: -90px; height: 210px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: var(--qor); }
+    body::before { content: ""; position: fixed; left: -10vw; right: -10vw; bottom: 0; height: max(110px, calc(50vh - 165px)); border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: var(--qor); }
     .qorlar { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
     .qorlar i { position: absolute; top: -12px; border-radius: 50%; background: var(--uchqun); animation: yog linear infinite; }
     @keyframes yog { to { transform: translate3d(34px, 106vh, 0); } }
@@ -49,6 +49,7 @@
     .izoh { margin-top: 12px; font-size: 13px; }
 
     @media (max-width: 719px) {
+      body::before { bottom: -90px; height: 210px; }
       .sahna { flex-direction: column; align-items: center; gap: 14px; }
       .kel { width: min(54vw, 36vh, 250px); }
       .karta { margin-bottom: 0; padding: 20px 18px; }
@@ -57,7 +58,7 @@
       h1 { font-size: 21px; margin-top: 0; }
       .yol { margin: 14px 0; }
     }
-    @media (prefers-reduced-motion: reduce) {
+    @media all {
       *, *::before { animation: none !important; }
       .yol i { width: 100%; }
       .qorlar i { top: var(--joy); }
