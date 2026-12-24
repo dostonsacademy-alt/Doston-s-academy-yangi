@@ -21,6 +21,7 @@
 | Davomat olindi / olinmadi (0054) | Oddiy o'quvchisi bor guruhda dars faqat ustoz kimnidir «Keldi» desa yoki «Hech kim kelmadi» ni bossa olingan (dars_otildi, darslar.davomat_olindi). Kelajak edu'dan tushgan reestr belgisi, vazifa yoki qo'yib olingan belgi yetarli emas; shu paytgacha hech kim «kelmadi» emas va dars belgilanmaganlar ro'yxatida turadi |
 | Yopiq oy narxini tuzatish (0055) | Oyni yopish → «Narxlarni tuzatish» (`#/oynarx`) yoki o'quvchi kartasi → Moliya. Oy yopiqligicha qoladi, faqat tanlangan o'quvchilar qayta hisoblanadi; saqlashdan oldin farq ko'rinadi, PIN serverda shu amalning ichida tekshiriladi (`amal_pin`). Eski va yangi qiymat amallar_jurnali'da |
 | Ruxsatlar (0009) | anon faqat `mini_*` ni chaqiradi; xodim — sayt sahifalari va PIN; ichki funksiyalar (hisobla, oyni_yop, ledger...) faqat baza ichidan |
+| Ob-havo (yuqori panel) | `js/obhavo.js`: Urganch tumani (41.557 / 60.591), manba MET Norway (kalitsiz, CC BY 4.0, manbasi oynada ko'rsatiladi). Brauzer to'g'ridan-to'g'ri so'raydi, faqat shu nuqta yuboriladi; javob brauzerda saqlanadi, Expires vaqtigacha qayta so'ralmaydi. Javob bo'lmasa yoki 6 soatdan eski bo'lsa — ko'rinmaydi. `mini/` da yo'q |
 
 ## Keyingi ishlar (tartib bilan)
 1. ~~Telegram Mini App sahifasi~~ — tayyor.

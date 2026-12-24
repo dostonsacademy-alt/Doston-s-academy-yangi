@@ -198,6 +198,7 @@
     const sc = document.getElementById("sifatChiq");
     if (sc) sc.onclick = e => { e.preventDefault(); sifatQoy(""); };
     sinxYoz();
+    if (window.Obhavo) Obhavo.qobiq();
     if (window.Bayram) Bayram.qobiq();
   }
 
