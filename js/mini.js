@@ -338,6 +338,7 @@
       </section>
       ${(j.fanlar || []).length ? j.fanlar.map(x => fanKarta(x, j.oy)).join("") : `<div class="card"><div class="empty">Bu oyda ma'lumot yo'q.</div></div>`}
       <p class="small muted m-foot">${j.markazTel ? `Savollar bo'lsa: <a href="tel:${esc(j.markazTel)}">${esc(j.markazTel)}</a> · ` : ""}<a href="#" id="yana">Farzand qo'shish</a> · <a href="#" id="kursY">Kursga yozilish</a></p>`);
+    if (window.Bayram) Bayram.mini(el);
     el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => farzand(Number(b.dataset.f), ""));
     el.querySelector("#oy").onchange = e => farzand(j.id, e.target.value === j.joriy ? "" : e.target.value);
     el.querySelector("#sozB").onclick = sozlama;
@@ -355,8 +356,10 @@
       <header class="m-top"><div class="brand">${logo(0)}<div><b>Xabarlar</b><small>Botga qaysi xabarlar kelsin</small></div></div></header>
       <section class="card"><div class="card-b">${OBUNA.map(([k, t, s]) => `<label class="sw-row"><div><b>${t}</b><span>${s}</span></div>
         <input type="checkbox" class="sw" data-k="${k}" ${o[k] !== false ? "checked" : ""}></label>`).join("")}</div></section>
+      ${window.Bayram ? `<section class="card"><div class="card-b"><label class="sw-row"><div><b>Bayram bezagi</b><span>Bayramlarda sahifa tepasidagi rasm</span></div><input type="checkbox" class="sw" id="bzk" ${Bayram.yoqiq() ? "checked" : ""}></label></div></section>` : ""}
       <section class="card"><div class="card-b small muted">Telegram: ${esc((M.men.tg && M.men.tg.ism) || "")}${M.men.tg && M.men.tg.telefon ? " · +" + esc(M.men.tg.telefon) : ""}</div></section>`);
     orqa(() => chizFarzand(M.farzand));
+    const bz = el.querySelector("#bzk"); if (bz) bz.onchange = () => Bayram.almashtir(bz.checked);
     el.querySelectorAll("[data-k]").forEach(c => c.onchange = async () => {
       try { M.men.obuna = await API.mini("obuna", { p_turi: c.dataset.k, p_yoq: c.checked }); haptic("success"); }
       catch (e) { c.checked = !c.checked; toast(e.message, "err"); }

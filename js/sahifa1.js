@@ -41,7 +41,7 @@
       const bugunlar = d.bugungi.length ? d.bugungi.map(g => `<a class="list-item" href="${jurnalH(g.fan, g.guruh)}"><span class="ic ${g.belgilandi ? "green" : "blue"}">${ic(g.belgilandi ? "check" : "clock")}</span>
           <div class="tx"><b>${esc(g.guruh)} · ${esc(g.fan)}</b><span>${esc(g.vaqt || "—")} · ${esc(g.oqt || "o'qituvchisiz")} · ${g.soni} o'quvchi${g.belgilandi ? " · belgilandi" : ""}</span></div><span class="chev">${ic("chev")}</span></a>`).join("")
         : `<div class="list-item"><div class="tx"><span>Bugun dars yo'q</span></div></div>`;
-      let h = `<div class="card hero" style="margin-bottom:16px;background:linear-gradient(120deg,var(--blue-bg),var(--panel) 60%)">
+      let h = `<div class="card hero salom" style="margin-bottom:16px;background:linear-gradient(120deg,var(--blue-bg),var(--panel) 60%)">
         <h1 class="page" style="font-size:24px">${salom()}, ${esc((m.foy.ism || "").split(" ")[0])}!</h1>
         <p class="sub" style="margin-bottom:14px">${bugunMatn()}${m.sifatida ? ` · <b>${esc(m.sifatida)}</b> ko'rinishi` : ""}</p>
         ${A && m.kelajakSinx !== undefined ? `<a class="chip kelajak-bosh ${!m.kelajakSinx || Date.now() - new Date(m.kelajakSinx) > 864e5 ? "warn" : ""}" href="#/kelajak" style="margin:-4px 0 14px;display:inline-flex">${ic("bank")}<span class="kv">Kelajak edu: ${m.kelajakSinx ? UI.vaqtN(m.kelajakSinx) : "hali yo'q"}</span></a>` : ""}
@@ -91,6 +91,7 @@
           <div class="card"><div class="card-h" style="padding-bottom:12px"><h3>Diqqat talab qiladi</h3><p>Belgilanmagan darslar</p></div>${diqqatHTML(d.diqqat)}</div></div>`;
       }
       el.innerHTML = h;
+      if (window.Bayram) Bayram.bosh(el);
     });
   };
 
