@@ -341,3 +341,5 @@ html.pwa-mumkin .btn.pwa-ornat { display: inline-flex !important; justify-conten
 @media (max-width: 640px) { .kut-q { flex-direction: column; } .kut-t { width: 100%; display: flex; align-items: center; justify-content: space-between; } }
 .list-item .tx .kut-h b { display: inline; }
 #kutB { scroll-margin-top: 84px; }
+.oy-t .num { white-space: nowrap; }
+@media (max-width: 640px) { .oy-t th, .oy-t td { padding-left: 6px; padding-right: 6px; } .oy-t th:first-child, .oy-t td:first-child { padding-left: 0; } }

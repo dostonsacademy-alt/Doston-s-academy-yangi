@@ -472,7 +472,7 @@
 
   // Oy hisobi yonidagi izoh: ketgan oyi qanday chiqqani, narx, yopilgan oy
   const hisobIzoh = (t, x) => x.oy === "ESKI" ? "tizimdan oldingi" : [x.jami ? `${x.kel} / ${x.jami} dars` : "", t.reestr ? "" : x.narx ? `narx ${ming(x.narx)}${Number(x.cheg) > 0 ? ` − ${Number(x.cheg)}%` : ""}` : "narx yozilmagan"].filter(Boolean).join(" · ");
-  const qolganB = x => x.qoldi > 0 ? `<b style="color:var(--red)">${som(x.qoldi)}</b>` : x.kut > 0 ? `<b style="color:var(--amber)">${som(x.kut)}</b>` : x.zarar > 0 ? `<span class="muted">zarar ${som(x.zarar)}</span>` : "—";
+  const qolganB = x => x.qoldi > 0 ? `<b style="color:var(--red)">${ming(x.qoldi)}</b>` : x.kut > 0 ? `<b style="color:var(--amber)">${ming(x.kut)}</b>` : x.zarar > 0 ? `<span class="muted">zarar ${ming(x.zarar)}</span>` : "—";
   App.hisobIzoh = hisobIzoh;
 
   // Ketganlar qarzini zararga o'tkazish — faqat admin tasdig'i bilan (bitta yoki bir nechta o'quvchi)
@@ -505,18 +505,18 @@
           </tbody></table>
           ${(t.tarix || []).length ? `<div class="small muted" style="margin:14px 0 6px">Guruh tarixi</div>${t.tarix.map(e => `<div style="display:flex;gap:10px;padding:5px 0"><span class="pill ${e[2] === "Faol" ? "green" : "gray"}">${sana(e[0])}</span><span>${esc(e[1] || "(guruhsiz)")} — ${esc(e[2])}</span></div>`).join("")}` : ""}
         </div></div>
-        <div class="card"><div class="card-h"><h3>Oylar bo'yicha</h3><p>${A ? "Hisob, to'langani va qolgani" : "Davomat"}</p></div><div class="card-b tbl-wrap"><table class="tbl"><thead><tr><th>Oy</th>${A ? `<th class="r">Hisob</th><th class="r">To'langan</th><th class="r">Qolgan</th>` : ""}<th class="r">Davomat</th></tr></thead><tbody>
+        <div class="card"><div class="card-h"><h3>Oylar bo'yicha</h3><p>${A ? "Hisob, to'langani va qolgani, so'mda" : "Davomat"}</p></div><div class="card-b tbl-wrap"><table class="tbl oy-t"><thead><tr><th>Oy</th>${A ? `<th class="r">Hisob</th><th class="r">To'langan</th><th class="r">Qolgan</th>` : ""}<th class="r">Davomat</th></tr></thead><tbody>
           ${A && t.oyHisob ? (t.oyHisob.map(x => `<tr><td>${x.oy === "ESKI" ? "Oldingi qarz" : oyNomi(x.oy)}${hisobIzoh(t, x) ? `<br><span class="small faint">${hisobIzoh(t, x)}</span>` : ""}</td>
-              <td class="r num">${som(x.hisob)}</td><td class="r num">${x.tol ? som(x.tol) : "—"}</td><td class="r num">${qolganB(x)}</td>
+              <td class="r num">${ming(x.hisob)}</td><td class="r num">${x.tol ? ming(x.tol) : "—"}</td><td class="r num">${qolganB(x)}</td>
               <td class="r num">${typeof (t.dav || {})[x.oy] === "number" ? foiz(t.dav[x.oy]) : "—"}</td></tr>`).join("") +
-            (t.ketgan ? "" : d.oylar.filter(o => o > d.joriy).map(o => `<tr class="faint"><td>${oyNomi(o)}</td><td class="r num">${som((t.ch || {})[o] || 0)}</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>`).join("")))
+            (t.ketgan ? "" : d.oylar.filter(o => o > d.joriy).map(o => `<tr class="faint"><td>${oyNomi(o)}</td><td class="r num">${ming((t.ch || {})[o] || 0)}</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>`).join("")))
           : d.oylar.map(o => `<tr><td>${oyNomi(o)}</td>${A ? `<td class="r num">${som((t.ch || {})[o] || 0)}</td><td></td><td></td>` : ""}<td class="r num">${typeof (t.dav || {})[o] === "number" ? foiz(t.dav[o]) : "—"}</td></tr>`).join("")}
-          </tbody>${A ? `<tfoot><tr><td>Jami</td><td class="r num">${som(t.hisob + Math.max(t.oldingi, 0))}</td><td class="r num">${som(t.tol)}</td><td class="r num">${som(t.qarz + (t.kut || 0))}</td><td></td></tr></tfoot>` : ""}</table>
+          </tbody>${A ? `<tfoot><tr><td>Jami</td><td class="r num">${ming(t.hisob + Math.max(t.oldingi, 0))}</td><td class="r num">${ming(t.tol)}</td><td class="r num">${ming(t.qarz + (t.kut || 0))}</td><td></td></tr></tfoot>` : ""}</table>
           ${A ? `<div class="grid g3 keep2" style="margin-top:14px"><div><div class="small muted">To'langan</div><b class="num">${som(t.tol)}</b></div>
             ${t.kut > 0 ? `<div><div class="small muted">Zarar tasdig'ini kutmoqda</div><b class="num" style="color:var(--amber)">${som(t.kut)}</b></div>`
               : `<div><div class="small muted">${t.qarz > 0 ? "Qarz" : "Avans"}</div><b class="num" style="color:${t.qarz > 0 ? "var(--red)" : "var(--green)"}">${som(t.qarz > 0 ? t.qarz : t.avans)}</b></div>`}
             ${t.zarar ? `<div><div class="small muted">Zarar</div><b class="num">${som(t.zarar)}</b></div>` : ""}</div>
-            ${t.kut > 0 ? `<div class="note" style="margin-top:12px">${ic("alert")}<div style="flex:1"><b>Ketgan, ${som(t.kut)} to'lamagan</b><p>Qarzdorlar ro'yxatida emas. Zararga faqat siz tasdiqlasangiz o'tadi.</p></div><button class="btn sm" id="tZar">Zararga o'tkazish</button></div>` : ""}
+            ${t.kut > 0 ? `<div class="note" style="margin-top:12px">${ic("alert")}<div style="flex:1"><b>Ketgan, ${som(t.kut)} to'lamagan</b><p>Qarzdorlar ro'yxatida emas. Zararga faqat siz tasdiqlasangiz o'tadi.</p></div><button class="btn sm" id="tZar" style="align-self:center;flex:none">Zararga o'tkazish</button></div>` : ""}
             ${t.qarz > 0 && t.qOylar.length ? `<p class="small muted">Qarz oylari: ${t.qOylar.map(o => o === "ESKI" ? "oldingi qarz" : oyNomi(o)).join(", ")}</p>` : ""}` :
             t.tolov === "qarz" && t.qOylar.length ? `<p class="small" style="color:var(--red)">To'lanmagan: ${t.qOylar.map(o => o === "ESKI" ? "oldingi qarz" : oyNomi(o)).join(", ")}</p>` : ""}
         </div></div></div>`;
