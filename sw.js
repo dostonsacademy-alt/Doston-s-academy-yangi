@@ -1,6 +1,6 @@
 /* Doston Academy — service worker: saytni ilova qilib o'rnatish (PWA), tez ochilish, internet yo'qligida xabar.
    Ma'lumotlar (Supabase) keshlanmaydi — har doim bazadan olinadi. Har yangilanishda VERSIYA o'zgaradi (index.html ?v= bilan birga). */
-const VERSIYA = "da-v58";
+const VERSIYA = "da-v58-tamir3";
 const OLDINDAN = ["./", "manifest.webmanifest", "img/icon.svg", "img/icon-192.png", "img/belgi.png", "img/logo.png", "img/favicon-32.png", "img/icon-512.png", "img/maskable-512.png", "img/apple-touch-icon.png", "js/vendor/supabase.js"];
 
 const OFLAYN_LOGO = new URL("img/logo.png", self.registration ? self.registration.scope : self.location.href).href;
@@ -13,6 +13,7 @@ button{margin-top:18px;height:44px;padding:0 22px;border:0;border-radius:12px;ba
 <button onclick="location.reload()">Qayta urinish</button></div></body></html>`;
 
 self.addEventListener("install", e => {
+  self.skipWaiting();   // sayt yopiq: ochiq oynalar kutmasdan «tuzatish kiritilyapti» sahifasiga o'tadi
   e.waitUntil(caches.open(VERSIYA).then(c => c.addAll(OLDINDAN)).catch(() => {}));
 });
 
@@ -20,6 +21,8 @@ self.addEventListener("activate", e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k !== VERSIYA) await caches.delete(k);
     await self.clients.claim();
+    for (const c of await self.clients.matchAll({ type: "window" }))
+      if (!c.url.includes("/mini/")) c.navigate(self.registration.scope + "?tamir=" + Date.now()).catch(() => {});
   })());
 });
 
