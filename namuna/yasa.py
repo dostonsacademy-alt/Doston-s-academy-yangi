@@ -6,7 +6,7 @@ for f in('api','ui','bayram','app','sahifa1','sahifa2','mini'): shutil.copy(f'{R
 for f in('app','mini','bayram'): shutil.copy(f'{R}/css/{f}.css',f'{O}/css/')
 for f in('logo.png','belgi.png'): shutil.copy(f'{R}/img/{f}',f'{O}/img/')
 for f in os.listdir(f'{R}/img/bayram'): shutil.copy(f'{R}/img/bayram/{f}',f'{O}/img/bayram/')
-for f in('soxta.js','panel.js','namuna.css'): shutil.copy(f'{R}/namuna/{f}',O)
+for f in('soxta.js','panel.js','namuna.css')+(('sinov.html',) if len(sys.argv)>2 else ()): shutil.copy(f'{R}/namuna/{f}',O)
 F='<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
 bosh=lambda t,css:f'<!doctype html>\n<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{t}</title>\n<meta name="claude:search" content="Doston Academy boshqaruv saytidagi bayram bezaklarining namunasi. Pastdagi paneldan bayram, payt va kim ko‘rayotgani tanlanadi. Ma’lumotlar o‘ylab topilgan.">\n{F}'+''.join(f'<link rel="stylesheet" href="{c}">' for c in css)+'</head><body>\n'
 S=lambda *a:''.join(f'<script src="{x}"></script>\n' for x in a)

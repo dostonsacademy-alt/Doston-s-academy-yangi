@@ -1,4 +1,5 @@
 /* NAMUNA: pastdagi boshqaruv paneli (bayram, payt, kim ko'rayapti). Saytga chiqmaydi. */
+if (window.top !== window && !window.DA_MINI) document.documentElement.classList.add("ichki");
 (function () {
   const T = [["yangiyil", "Yangi yil", [2027, 1, 1], [2026, 12, 24], [2027, 1, 10]], ["vatan", "Vatan himoyachilari", [2027, 1, 14], [2027, 1, 11], [2027, 1, 18]], ["ayollar", "8-mart", [2027, 3, 8], [2027, 3, 3]], ["navroz", "Navro'z", [2027, 3, 21], [2027, 3, 16]],
     ["xotira", "Xotira va qadrlash", [2027, 5, 9], [2027, 5, 4]], ["mustaqil", "Mustaqillik", [2027, 9, 1], [2027, 8, 27]], ["ustoz", "Ustozlar kuni", [2027, 10, 1], [2027, 9, 26]], ["konst", "Konstitutsiya", [2027, 12, 8], [2027, 12, 3]], ["oddiy", "Oddiy kun", [2027, 2, 10], [2027, 2, 10]]];

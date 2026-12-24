@@ -1,3 +1,4 @@
+html.ichki #npanel{display:none}html.ichki body{padding-bottom:0}
 #npanel{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:400;display:flex;gap:8px;align-items:center;background:#0f172a;color:#fff;font:600 13px/1.3 Inter,system-ui,sans-serif;padding:8px 10px 8px 14px;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.4);max-width:calc(100vw - 16px)}
 #npanel select,#npanel button{font:inherit;min-height:38px;border-radius:9px;border:1px solid #475569;background:#1e293b;color:#fff;padding:0 10px;cursor:pointer;min-width:0}
 #npanel .ng{display:flex}#npanel .ng button{border-radius:0;margin-left:-1px;white-space:nowrap}#npanel .ng button:first-child{border-radius:9px 0 0 9px}#npanel .ng button:last-child{border-radius:0 9px 9px 0}

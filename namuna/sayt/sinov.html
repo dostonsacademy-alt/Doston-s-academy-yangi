@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Sinov</title><style>body{margin:6px;font:12px system-ui;background:#999;display:flex;flex-wrap:wrap;gap:8px}figure{margin:0;overflow:hidden;background:#fff}figcaption{background:#000;color:#fff;padding:1px 6px}iframe{border:0;transform-origin:0 0;display:block}</style>
+<script>
+const q=new URLSearchParams(location.search),w=+q.get('w')||1366,h=+q.get('h')||560,s=+q.get('s')||.5,f=q.get('f')||'index.html',y=q.get('y')||'';
+(q.get('l')||'yangiyil-kuni,vatan-oldin,ayollar-kuni,navroz-oldin,xotira-kuni,mustaqil-kuni,ustoz-oldin,konst-kuni').split(',').forEach(k=>{const g=document.createElement('figure');g.style.cssText=`width:${w*s}px;height:${h*s+18}px`;const fr=document.createElement('iframe');fr.src=f+'?t='+Math.random()+'#'+k;fr.style.cssText=`width:${w}px;height:${h}px;transform:scale(${s})`;g.innerHTML=`<figcaption>${k} ${w}x${h}</figcaption>`;g.append(fr);document.body.append(g);
+fr.onload=()=>setTimeout(()=>{const W=fr.contentWindow;if(y)W.location.hash=y;setTimeout(()=>{if(q.get('p'))W.scrollTo(0,+q.get('p')<0?1e6:+q.get('p'));if(q.get('menu'))W.document.querySelector('.app').classList.add('menu')},1200)},1200)});
+</script>
