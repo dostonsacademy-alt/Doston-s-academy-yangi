@@ -359,12 +359,20 @@ details.card:not([open]) > summary.card-h { padding-bottom: 16px; border-bottom:
 .obh-oyna b { display: block; font-size: 32px; line-height: 1.15; } .obh-oyna span { color: var(--muted); }
 .obh-manba { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
 .obhavo small { display: none; }
-@media (min-width: 601px) and (max-width: 1360px) { .obhavo span { display: none; } }
+.obhavo span { overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+/* Ob-havo ko'ringanda qidiruv maydoni torayadi, boshqa tugmalar joyida qoladi */
+@media (min-width: 601px) {
+  .top.obh-bor .sp { display: none; } .obhavo { margin-left: auto; }
+  .top.obh-bor .search { flex: 0 1 280px; min-width: 0; overflow: hidden; } .top.obh-bor .search .lbl { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 601px) and (max-width: 1300px) { .obhavo { padding: 0 8px 0 6px; gap: 4px; } .obhavo span { display: none; } }
+@media (max-width: 1440px) { .top.obh-bor .search kbd { display: none; } }
+@media (max-width: 1100px) { .top.obh-bor #kelajakChip { display: none; } }
 /* Telefonda tugmalar qatorida joy yo'q: ob-havo eng tepada alohida qator, sahifa surilganda yuqoriga chiqib ketadi */
 @media (max-width: 600px) {
   .top.obh-bor { flex-wrap: wrap; top: -32px; } .top.obh-bor .sp { display: none; }
   .obhavo { order: -1; flex: 0 0 100%; min-width: 0; justify-content: center; height: 24px; padding: 0; border: 0; background: none; }
-  .obhavo span, .obhavo small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .obhavo span, .obhavo small { min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; }
   .obhavo small { display: block; font-size: 12px; flex-shrink: 1000; } .obhavo small::before { content: "·"; margin-right: 6px; }
 }
 @media (max-width: 350px) { .top.obh-bor { padding: 10px; gap: 8px 6px; } }
