@@ -1,0 +1,14 @@
+// 60-qism namunasi: o'ylab topilgan ustozlar
+(()=>{const asl=API.sb.rpc,c=x=>JSON.parse(JSON.stringify(x)),o=x=>new Promise(r=>setTimeout(()=>r({data:c(x)}),100));let id=10,xt=0;window.QYOZ=[];
+const U=[{ism:"Ustoz Birinchi",u:{"2026-11":600000,"2026-12":0},b:{"2026-11":1650000}},{ism:"Ustoz Ikkinchi",u:{"2026-11":1282000,"2026-12":200000},b:{}}];let X=[];
+const led=u=>{let q=0;return["2026-11","2026-12"].map(oy=>{const ul=u.u[oy]||0,be=u.b[oy]||0,qo=X.filter(x=>x.ism===u.ism&&x.oy===oy).reduce((s,x)=>s+x.summa,0),old=q;q+=ul+qo-be;return{oy,oldingi:old,ulush:ul,qosh:qo,uR:0,uO:ul,kO:0,kR:0,kech:0,berildi:be,qoldiq:q};});};
+API.sb.rpc=async(n,a)=>{const p=(a||{}).p||{};
+ if(n==="sayt_oqituvchilar")return o({joriy:"2026-12",oylar:["2026-11","2026-12","2027-01"],oqt:U.map(u=>{const l=led(u);return{ism:u.ism,login:"ustoz",rol:"oqituvchi",fan:"Ingliz tili",ulush:50,tel:"",tg:false,guruhlar:["G5 (Ingliz tili)"],ledger:l,qoldiq:l[1].qoldiq};}),qoshimcha:X,oyliklar:[{q:1,sana:"2026-12-16",ism:"Ustoz Birinchi",oy:"2026-11",summa:1650000,izoh:"",xabar:""}]});
+ if(n==="sayt_men"){const r=(await asl(n,a)).data;r.oqituvchilar=U.map(u=>u.ism);return o(r);}
+ if(n==="sayt_oyligim")return o({ism:U[0].ism,ulush:50,rUlush:30,ledger:led(U[0]),qoshimcha:X.filter(x=>x.ism===U[0].ism),oyliklar:[]});
+ if(n==="sayt_foyda"){const oy=p.oy||"2026-12",xs=X.filter(x=>x.oy===oy),j=xs.reduce((s,x)=>s+x.summa,0),t={hisob:8000000,zarar:0,kut:0,kutilma:8000000,tushgan:6000000,ulushK:4000000,ulushA:3000000},z={hisob:0,zarar:0,kut:0,kutilma:0,tushgan:0,ulushK:0,ulushA:0};return o({oy,yopiq:oy==="2026-11",oddiy:t,reestr:z,xarajat:j,foydaK:4000000-j,foydaA:3000000-j,turlar:["Ijara","Boshqa"],xarajatlar:xs.map(x=>({id:x.id,sana:x.sana,turi:"Ustozga qo'shimcha",summa:x.summa,izoh:x.izoh,kim:"Admin",oqt:x.ism,bekor:false,sabab:""})),kassa:{kirim:6000000,oyliklar:0,xarajat:0},reestrProg:0,oylikShuOy:0,dinamika:[{oy,foydaK:4000000-j,foydaA:3000000-j}]});}
+ if(n==="sayt_statistika"){const oy=p.oy||"2026-12";return o({oy,joriy:"2026-12",oylar:["2026-11","2026-12"],jami:{kutilma:8000000,tolandi:6000000,tolanmadi:2000000,foiz:75},J:{zarar:0,kut:0,eski:0,kassa:0},usul:{},oqt:[],fanlar:[],dinamika:[],rUlush:30,ledger:U.map(u=>Object.assign({nm:u.ism},led(u).find(l=>l.oy===oy)))});}
+ if(n==="sayt_qoshimchaqosh"||n==="sayt_xarajatbekor"){const oy=p.oy||X.find(x=>x.id===p.id).oy;if(oy==="2026-11"){if(!p.pin)return{error:{message:"PIN kerak",hint:"PIN_AMAL"}};if(p.pin!==NPIN)return o({pinXato:`PIN noto'g'ri (${4-xt++} ta urinish qoldi)`,kod:"PIN_XATO"});}
+  QYOZ.push([n,p]);if(n==="sayt_xarajatbekor"){X=X.filter(x=>x.id!==p.id);return o({ok:true});}
+  X=[{id:++id,sana:"2026-12-24",ism:p.ism,oy,summa:Number(p.summa),izoh:p.izoh,yopiq:oy==="2026-11"}].concat(X);return o({id,summa:Number(p.summa),qoldiq:led(U.find(u=>u.ism===p.ism))[1].qoldiq});}
+ return asl(n,a);};API.keshTozala();})();
