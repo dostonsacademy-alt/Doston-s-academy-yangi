@@ -14,7 +14,7 @@ html[data-bayram] body { background: var(--bg); }
 
 /* ---------- Bosh sahifa: sahna ---------- */
 .by-hero { position: relative; overflow: hidden; isolation: isolate; container: byhero / inline-size; min-height: 292px; background: rgb(var(--by-r)) !important; border-color: transparent; color: var(--by-m); --py: 22px; --px: 24px; }
-.by-hero > :not(.by-sahna) { position: relative; z-index: 1; max-width: min(54%, 660px); }
+.by-hero > :not(.by-sahna) { position: relative; z-index: 1; max-width: min(50%, 640px); }
 .by-hero h1.page { font-size: 26px !important; }
 .by-hero .sub { color: inherit; opacity: .88; margin-bottom: 10px !important; }
 .by-hero .btn, .by-hero .chip { box-shadow: 0 2px 8px rgba(0, 0, 0, .16); }
@@ -81,7 +81,7 @@ html[data-bayram="xotira"] .by-tasma { height: 3px; background: linear-gradient(
 html[data-bayram] .content { flex: 1 0 auto; }
 .by-etak { position: relative; flex: none; width: 100%; aspect-ratio: 2000 / 220; min-height: 112px; max-height: 240px; margin-top: 12px; background: var(--by-etak) 100% 100% / cover no-repeat; pointer-events: none; overflow: hidden; }
 
-html[data-bayram] .side .brand { margin: -18px -12px 6px; padding: 16px 20px 18px; color: var(--by-m); background: linear-gradient(90deg, rgba(var(--by-r), .92), rgba(var(--by-r), .72) 58%, rgba(var(--by-r), .18)), var(--by-kichik) 100% 78% / cover no-repeat; }
+html[data-bayram] .side .brand { margin: -18px -12px 6px; padding: 16px 20px 18px; color: var(--by-m); background: linear-gradient(90deg, rgba(var(--by-r), .96), rgba(var(--by-r), .84) 60%, rgba(var(--by-r), .3)), var(--by-kichik) 100% 78% / cover no-repeat; }
 html[data-bayram] .side .brand small { color: inherit; }
 html[data-bayram] .side .brand small:not(.by-brend) { display: none; }
 .by-brend { opacity: .95; line-height: 1.35; margin-top: 2px; } .by-brend b { color: var(--by-u); font-size: inherit !important; letter-spacing: 0 !important; }

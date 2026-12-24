@@ -148,7 +148,7 @@
     yangiyil: () => `<img class="by-chiroq" src="${rasm("archa-chiroq1")}" alt="" loading="lazy" style="${joyla(1650, -10, 300, 500)}"><img class="by-chiroq b" src="${rasm("archa-chiroq2")}" alt="" loading="lazy" style="${joyla(1650, -10, 300, 500)}">
       <img class="by-qol" src="${rasm("qorbobo-qol")}" alt="" loading="lazy" style="${joyla(1514.7, 189.2, 85.1, 115.2)}"><img src="${rasm("qorbobo")}" alt="" loading="lazy" style="${joyla(1381.4, 155, 233.2, 335.7)}"><i class="by-nur" style="${joyla(1347, 121, 140, 140)}"></i>`,
     vatan: () => `<img class="by-samolyot" src="${rasm("samolyot")}" alt="" loading="lazy" style="${joyla(430, 34, 560, 173)}">` + kadrli("bayroq", 12, 1.5, 1506, 72, 400, 264),
-    ayollar: () => kap(900, 120, 74, 0) + kap(1330, 60, 60, 3),
+    ayollar: () => kap(1330, 90, 74, 0) + kap(1560, 40, 60, 3),
     navroz: () => `<i class="by-olov" style="${joyla(1330, 410, 150, 90)}"></i><i class="by-bug" style="${joyla(1350, 250, 80, 120)}"></i><i class="by-bug b" style="${joyla(1400, 250, 80, 120)}"></i>` + qal(1130, 100, 66, 0) + qal(1050, 70, 46, 2) + qal(985, 140, 38, 4) + `<img class="by-shox" src="${rasm("shox")}" alt="" loading="lazy" style="${joyla(1100, -20, 900, 420)}">`,
     xotira: () => `<img class="by-turna" src="${rasm("turnalar")}" alt="" loading="lazy" style="${joyla(630, 6, 760, 240)}">` + kadrli("alanga", 16, 1.35, 1470, 166, 180, 250),
     mustaqil: () => kadrli("bayroq", 12, 1.5, 1461, 60, 470, 310),
