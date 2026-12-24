@@ -6,7 +6,7 @@ if (window.top !== window && !window.DA_MINI) document.documentElement.classList
   const S = { b: 0, payt: "oldin" };
   API.pinVaqt = () => Date.now();   // namunada PIN so'ralmaydi
   const qoy = () => { const t = T[S.b], d = S.payt === "kuni" ? t[2] : t[3]; NAMUNA.ot(d[0], d[1], d[2], 9, 20); };
-  const h = (location.hash.slice(1) || "").split("-"); if (h[0]) { const i = T.findIndex(t => t[0] === h[0]); if (i >= 0) S.b = i; if (h[1] === "kuni") S.payt = "kuni"; if (h[2]) NAMUNA.rol = h[2]; if (h[3] === "tun") localStorage.setItem("da_tema", "dark"); else localStorage.removeItem("da_tema"); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { } }
+  const h = (location.hash.slice(1) || "").split("-"); if (h[0]) { const i = T.findIndex(t => t[0] === h[0]); if (i >= 0) S.b = i; if (h[1] === "kuni") S.payt = "kuni"; if (h[2]) NAMUNA.rol = h[2]; try { if (h[3] === "tun") localStorage.setItem("da_tema", "dark"); else localStorage.removeItem("da_tema"); } catch (e) { } try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { } }
   qoy();
   const chiz = () => {
     let p = document.getElementById("npanel"); if (!p) { p = document.createElement("div"); p.id = "npanel"; document.documentElement.appendChild(p); }
