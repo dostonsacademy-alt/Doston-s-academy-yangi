@@ -4,6 +4,7 @@ if (window.top !== window && !window.DA_MINI) document.documentElement.classList
   const T = [["yangiyil", "Yangi yil", [2027, 1, 1], [2026, 12, 24], [2027, 1, 10]], ["vatan", "Vatan himoyachilari", [2027, 1, 14], [2027, 1, 11], [2027, 1, 18]], ["ayollar", "8-mart", [2027, 3, 8], [2027, 3, 3]], ["navroz", "Navro'z", [2027, 3, 21], [2027, 3, 16]],
     ["xotira", "Xotira va qadrlash", [2027, 5, 9], [2027, 5, 4]], ["mustaqil", "Mustaqillik", [2027, 9, 1], [2027, 8, 27]], ["ustoz", "Ustozlar kuni", [2027, 10, 1], [2027, 9, 26]], ["konst", "Konstitutsiya", [2027, 12, 8], [2027, 12, 3]], ["oddiy", "Oddiy kun", [2027, 2, 10], [2027, 2, 10]]];
   const S = { b: 0, payt: "oldin" };
+  API.pinVaqt = () => Date.now();   // namunada PIN so'ralmaydi
   const qoy = () => { const t = T[S.b], d = S.payt === "kuni" ? t[2] : t[3]; NAMUNA.ot(d[0], d[1], d[2], 9, 20); };
   const h = (location.hash.slice(1) || "").split("-"); if (h[0]) { const i = T.findIndex(t => t[0] === h[0]); if (i >= 0) S.b = i; if (h[1] === "kuni") S.payt = "kuni"; if (h[2]) NAMUNA.rol = h[2]; if (h[3] === "tun") localStorage.setItem("da_tema", "dark"); else localStorage.removeItem("da_tema"); history.replaceState(null, "", location.pathname + location.search); }
   qoy();
