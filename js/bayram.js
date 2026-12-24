@@ -15,11 +15,11 @@
   // ---------------------------------------------------------------- Bayramlar
   // kun: [oy, kun]. oyna: [[oy, kun], [oy, kun]] bo'lmasa — 7 kun oldindan bayram kunining oxirigacha
   const BAYRAMLAR = [
-    { k: "yangiyil", kun: [1, 1], oyna: [[12, 21], [1, 10]], sanoq: "Yangi yilga", soat: true, tabrik: y => `Yangi ${y}-yil muborak!`, tilak: "Yangi yil uyingizga baraka, ishingizga omad olib kelsin.", zarra: "qor", chaqnoq: true },
+    { k: "yangiyil", kun: [1, 1], oyna: [[12, 21], [1, 10]], sanoq: "Yangi yilga", soat: true, tabrik: y => `Yangi ${y}\u2011yil muborak!`, tilak: "Yangi yil uyingizga baraka, ishingizga omad olib kelsin.", zarra: "qor", chaqnoq: true },
     { k: "vatan", kun: [1, 14], oyna: [[1, 11], [1, 18]], sanoq: "Vatan himoyachilari kuniga", tabrik: () => "Vatan himoyachilari kuni muborak!", tilak: "Yurtimiz tinch, osmonimiz musaffo bo'lsin.", zarra: "qor", chaqnoq: true },
-    { k: "ayollar", kun: [3, 8], sanoq: "Xotin-qizlar bayramiga", tabrik: () => "8-mart muborak!", tilak: "Aziz opa-singillar, sizga sog'liq, mehr va baxt tilaymiz.", zarra: "gulbarg", chaqnoq: true },
+    { k: "ayollar", kun: [3, 8], sanoq: "Xotin-qizlar bayramiga", tabrik: () => "8\u2011mart muborak!", tilak: "Aziz opa-singillar, sizga sog'liq, mehr va baxt tilaymiz.", zarra: "gulbarg", chaqnoq: true },
     { k: "navroz", kun: [3, 21], sanoq: "Navro'z bayramiga", tabrik: () => "Navro'z muborak!", tilak: "Bahor bilan birga xonadoningizga fayz va quvonch kirsin.", zarra: "gulbarg", chaqnoq: true },
-    { k: "xotira", kun: [5, 9], sanoq: "", oldin: "9-may, Xotira va qadrlash kuni", tabrik: () => "Xotira va qadrlash kuni", tilak: "Inson xotirasi muqaddas, qadri ulug'.", zarra: "" },
+    { k: "xotira", kun: [5, 9], sanoq: "", oldin: "9\u2011may, Xotira va qadrlash kuni", tabrik: () => "Xotira va qadrlash kuni", tilak: "Inson xotirasi muqaddas, qadri ulug'.", zarra: "" },
     { k: "mustaqil", kun: [9, 1], sanoq: "Mustaqillik bayramiga", tabrik: y => `Mustaqillikning ${y - 1991} yilligi muborak!`, tilak: "Yurtimiz obod, xalqimiz farovon bo'lsin.", zarra: "mushak", chaqnoq: true },
     { k: "ustoz", kun: [10, 1], sanoq: "O'qituvchi va murabbiylar kuniga", tabrik: () => "Ustozlar bayrami muborak!", tilak: "Aziz ustozlar, mehnatingiz va sabringiz uchun rahmat.", zarra: "barg", chaqnoq: true },
     { k: "konst", kun: [12, 8], sanoq: "Konstitutsiya kuniga", tabrik: () => "Konstitutsiya kuni muborak!", tilak: "Qonun ustuvor, inson qadri baland bo'lsin.", zarra: "uchqun", chaqnoq: true }
