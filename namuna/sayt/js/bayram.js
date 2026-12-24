@@ -65,13 +65,13 @@
     if (joriy && yoqiq()) {
       const nom = window.DA_MINI ? "data-bayram-mini" : "data-bayram";
       R.setAttribute(nom, k);
-      for (const n of ["fon", "kichik", "etak"]) R.style.setProperty("--by-" + n, `url("${rasm(k + "-" + n)}")`);
+      for (const n of ["fon", "kichik", "etak", "kirish"]) R.style.setProperty("--by-" + n, `url("${rasm(k + "-" + n)}")`);
       if (!["xotira"].includes(k)) R.style.setProperty("--by-tasma", `url("${rasm("tasma-" + k)}")`); else R.style.removeProperty("--by-tasma");
       const bo = { yangiyil: "qor", vatan: "qor", navroz: "navroz", ayollar: "ayollar", ustoz: "ustoz" }[k];
       if (bo) R.style.setProperty("--by-bolim", `url("${rasm("bolim-" + bo)}")`); else R.style.removeProperty("--by-bolim");
     } else {
       R.removeAttribute("data-bayram"); R.removeAttribute("data-bayram-mini");
-      for (const n of ["fon", "kichik", "etak", "tasma", "bolim"]) R.style.removeProperty("--by-" + n);
+      for (const n of ["fon", "kichik", "etak", "kirish", "tasma", "bolim"]) R.style.removeProperty("--by-" + n);
     }
   }
   const faol = () => !!(joriy && yoqiq());
