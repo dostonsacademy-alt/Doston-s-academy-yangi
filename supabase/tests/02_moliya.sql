@@ -75,15 +75,15 @@ insert into kut values
 select case when h.summa = k.summa then 'PASS' else 'FAIL' end || '  oylik ' || k.kod || ' ' || to_char(k.oy, 'YYYY-MM') || ': ' || coalesce(h.summa::text, 'yo''q') || ' (kutilgan ' || k.summa || ')'
   from kut k join public.yozilishlar y on y.kod = k.kod left join public.oylik_hisob h on h.yozilish_id = y.id and h.oy = k.oy order by k.kod, k.oy;
 
-create temp table kutb (kod text, qarz bigint, avans bigint, zarar bigint, tolangan bigint);
-insert into kutb values
-  ('M-A', 50000, 0, 0, 350000),
-  ('M-D', 0, 0, 300000, 0),          -- 200k oktabr + 100k eski qarz — avtomatik zarar
-  ('M-E', 250000, 0, 0, 250000),     -- eski 100k + okt 150k yopildi; okt 50k + noy 200k qarz
-  ('M-F', 200000, 0, 0, 150000),     -- avans 50k + 150k = oktabr yopildi; noyabr 200k qarz
-  ('M-I', 0, 0, 300000, 100000);
-select case when b.qarz = k.qarz and b.avans = k.avans and b.zarar = k.zarar and b.tolangan = k.tolangan then 'PASS' else 'FAIL' end
-       || '  balans ' || k.kod || ': qarz ' || b.qarz || ', avans ' || b.avans || ', zarar ' || b.zarar || ', to''langan ' || b.tolangan
+create temp table kutb (kod text, qarz bigint, avans bigint, zarar bigint, tolangan bigint, kut bigint default 0);
+insert into kutb (kod, qarz, avans, zarar, tolangan, kut) values
+  ('M-A', 50000, 0, 0, 350000, 0),
+  ('M-D', 0, 0, 0, 0, 300000),          -- 200k oktabr + 100k eski qarz — tasdiq kutmoqda (53-qism)
+  ('M-E', 250000, 0, 0, 250000, 0),     -- eski 100k + okt 150k yopildi; okt 50k + noy 200k qarz
+  ('M-F', 200000, 0, 0, 150000, 0),     -- avans 50k + 150k = oktabr yopildi; noyabr 200k qarz
+  ('M-I', 0, 0, 300000, 100000, 0);
+select case when b.qarz = k.qarz and b.avans = k.avans and b.zarar = k.zarar and b.tolangan = k.tolangan and b.avto_zarar = k.kut then 'PASS' else 'FAIL' end
+       || '  balans ' || k.kod || ': qarz ' || b.qarz || ', avans ' || b.avans || ', zarar ' || b.zarar || ', kut ' || b.avto_zarar || ', to''langan ' || b.tolangan
        || ' (kutilgan ' || k.qarz || '/' || k.avans || '/' || k.zarar || '/' || k.tolangan || ')  oylar: ' || array_to_string(b.qarz_oylar, ',')
   from kutb k join public.yozilishlar y on y.kod = k.kod join public.balans b on b.yozilish_id = y.id order by k.kod;
 

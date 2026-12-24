@@ -331,3 +331,16 @@ html.pwa-mumkin .btn.pwa-ornat { display: inline-flex !important; justify-conten
 @media (max-width: 1440px) { .top #sinx { display: none; } }   /* qo'ng'iroqcha uchun joy */
 @media (max-width: 1000px) { .top #kelajakChip { display: none; } }
 .tg.kj { opacity: 1; cursor: default; } .tg.kj small { font-size: 9px; font-weight: 700; opacity: .7; margin-left: 2px; } .grid-j td.kj { cursor: default; box-shadow: inset 0 -2px 0 var(--blue-bg); }
+
+/* 53-qism: ketganlar — zarar tasdig'ini kutmoqda (Qarzdorlar sahifasi) */
+.kut-q { align-items: flex-start; }
+.kut-h { display: block; margin-top: 4px; }
+.kut-h i { font-style: normal; color: var(--faint, var(--muted)); }
+.kut-t { text-align: right; flex: none; display: grid; gap: 8px; justify-items: end; }
+.kut-t > div { display: flex; gap: 8px; }
+@media (max-width: 640px) { .kut-q { flex-direction: column; } .kut-t { width: 100%; display: flex; align-items: center; justify-content: space-between; } }
+.list-item .tx .kut-h b { display: inline; }
+#kutB { scroll-margin-top: 84px; }
+.oy-t .num { white-space: nowrap; }
+@media (max-width: 640px) { .oy-t th, .oy-t td { padding-left: 6px; padding-right: 6px; } .oy-t th:first-child, .oy-t td:first-child { padding-left: 0; } }
+details.card:not([open]) > summary.card-h { padding-bottom: 16px; border-bottom: 0; }

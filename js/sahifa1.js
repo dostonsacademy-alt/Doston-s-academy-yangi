@@ -6,7 +6,7 @@
   const jurnalH = (fan, guruh) => `#/jurnal/${encodeURIComponent(fan)}/${encodeURIComponent(guruh)}`;
   const salom = () => { const s = new Date().getHours(); return s < 5 ? "Xayrli tun" : s < 12 ? "Xayrli tong" : s < 18 ? "Xayrli kun" : "Xayrli kech"; };
   const bugunMatn = () => { const d = new Date(); return `${d.getDate()}-${UI.OYLAR[d.getMonth()].toLowerCase()}, ${KUN[d.getDay()].toLowerCase()}`; };
-  const DIQ = { davomat: ["cal", "amber"], xato: ["alert", "red"], guruh: ["teacher", "amber"], narx: ["wallet", "red"], tarix: ["log", "amber"], tolov: ["wallet", "red"], oqt: ["teacher", "amber"], takror: ["users", "blue"], oy: ["lock", "red"], jshshir: ["bank", "amber"], kelajak: ["bank", "amber"] };
+  const DIQ = { zarar: ["wallet", "red"], davomat: ["cal", "amber"], xato: ["alert", "red"], guruh: ["teacher", "amber"], narx: ["wallet", "red"], tarix: ["log", "amber"], tolov: ["wallet", "red"], oqt: ["teacher", "amber"], takror: ["users", "blue"], oy: ["lock", "red"], jshshir: ["bank", "amber"], kelajak: ["bank", "amber"] };
 
   function diqqatHTML(d) {
     if (!d.length) return `<div class="list-item">${`<span class="ic green">${ic("check")}</span>`}<div class="tx"><b>Hammasi joyida</b><span>Hozircha e'tibor talab qiladigan narsa yo'q</span></div></div>`;
@@ -51,7 +51,7 @@
         const M = d.moliya, k = Math.max(M.kutilma, 1), qol = Math.max(M.kutilma - M.tolandi, 0);
         h += `<div class="grid g-main" style="margin-bottom:16px">
           <div class="card hero">
-            <div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><div class="t">To'lovlar · ${oyNomi(d.oy)}</div><div class="s">Oddiy o'quvchilar (reestrsiz) · ketganlar zarari ayirilgan</div></div>
+            <div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><div class="t">To'lovlar · ${oyNomi(d.oy)}</div><div class="s">Oddiy o'quvchilar (reestrsiz) · ketganlar zarari ayirilgan${M.kut ? ` · <a href="#/qarzdorlar?b=kut" style="color:var(--amber)">tasdiq kutmoqda: ${som(M.kut)}</a>` : ""}</div></div>
             <span class="pill ${M.tolandi / k >= .8 ? "green" : M.tolandi / k >= .5 ? "amber" : "red"}">${Math.round(M.tolandi / k * 100)}% to'landi</span></div>
             <div class="big num">${som(M.tolandi)}</div>
             <div class="bar" style="height:12px"><i style="width:${Math.min(M.tolandi / k * 100, 100)}%;background:var(--green-2)"></i></div>
@@ -389,7 +389,7 @@
         <div class="fld" id="okW"><label>Ketgan sana (oxirgi kuni)</label><input class="inp" type="date" id="ok" value="${esc(t.ketganSana || UI.bugunK())}"></div>
         <div class="fld" id="osW"><label>Guruhga o'tgan sana</label><input class="inp" type="date" id="os" value="${UI.bugunK()}"><span class="small faint">Faqat guruh o'zgarsa kerak</span></div>`}
       </div>
-      ${yangi ? "" : `<p class="small muted" style="margin:14px 0 0">O'quvchi o'chirilmaydi: «Ketgan» qilinsa ro'yxat oxiriga tushadi, ketgan oyi uchun pul 0, qolgan qarzi zararga yoziladi.</p>`}`,
+      ${yangi ? "" : `<p class="small muted" style="margin:14px 0 0">O'quvchi o'chirilmaydi: «Ketgan» qilinsa ro'yxat oxiriga tushadi, ketgan oyi kelgan darslariga qarab hisoblanadi. To'lanmagan puli qarzdorlardan chiqib, «Tasdiq kutmoqda» ga tushadi: admin tasdiqlagandagina zararga o'tadi. Darslari, to'lovlari va hisobi o'chmaydi.</p>`}`,
       tugmalar: [{ matn: "Bekor" }, { matn: yangi ? "Qo'shish" : "Saqlash", cls: "pri", f: async el => {
         const p = { fan: yangi ? qiy(el, "#of") : t.fan, id: yangi ? undefined : t.id, fish: qiy(el, "#oi"), guruh: qiy(el, "#og"), tel: qiy(el, "#ot"),
           narx: yangi && !qiy(el, "#or") ? pul(qiy(el, "#on")) : "", reestr: qiy(el, "#or"), qosh: qiy(el, "#oq"), jshshir: qiy(el, "#oj") };
@@ -406,7 +406,7 @@
           }
         }
         API.keshTozala();
-        toast(`${yangi ? "Qo'shildi" : "Saqlandi"}: ${r.id}`, "ok");
+        toast(`${yangi ? "Qo'shildi" : "Saqlandi"}: ${r.id}${r.ketdi && r.kut > 0 ? ` · ${som(r.kut)} qarzi tasdiq kutmoqda` : r.qaytdi && r.zarar > 0 ? ` · ${som(r.zarar)} zararligicha qoldi (To'lovlar'da «Zarar» bekor qilinsa, qarzga qaytadi)` : ""}`, "ok");
         if (tayyor) tayyor(r); else App.route();
       } }]
     });
@@ -448,14 +448,14 @@
           <select class="inp" id="ff"><option value="">Barcha fanlar</option>${d.fanlar.map(x => `<option ${x.fan === f.fan ? "selected" : ""}>${esc(x.fan)}</option>`).join("")}</select>
           <select class="inp" id="fg"><option value="">Barcha guruhlar</option>${d.guruhlar.filter(g => !f.fan || g.fan === f.fan).map(g => `<option value="${esc(g.fan + "|" + g.guruh)}" ${g.fan + "|" + g.guruh === f.g ? "selected" : ""}>${esc(g.guruh)} · ${esc(g.fan)}</option>`).join("")}</select>
           <select class="inp" id="fh">${["Faol", "Ketgan", "Hammasi"].map(x => `<option ${x === f.holat ? "selected" : ""}>${x}</option>`).join("")}</select>
-          <select class="inp" id="ft"><option value="">To'lov: hammasi</option><option value="toladi" ${f.tolov === "toladi" ? "selected" : ""}>To'lagan</option><option value="qarz" ${f.tolov === "qarz" ? "selected" : ""}>Qarzdor</option><option value="reestr" ${f.tolov === "reestr" ? "selected" : ""}>Reestr</option></select>
+          <select class="inp" id="ft"><option value="">To'lov: hammasi</option><option value="toladi" ${f.tolov === "toladi" ? "selected" : ""}>To'lagan</option><option value="qarz" ${f.tolov === "qarz" ? "selected" : ""}>Qarzdor</option><option value="reestr" ${f.tolov === "reestr" ? "selected" : ""}>Reestr</option><option value="kut" ${f.tolov === "kut" ? "selected" : ""}>Ketgan: tasdiq kutmoqda</option><option value="zarar" ${f.tolov === "zarar" ? "selected" : ""}>Ketgan: zararga o'tgan</option></select>
         </div>
         <div class="card"><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>FISH</th><th>Fan · guruh</th><th>Holat</th><th>Telefon</th><th>To'lov</th>${d.admin ? `<th class="r">Qarz / avans</th>` : ""}<th class="r">Davomat (${UI.OYLAR[Number(App.oy.slice(5)) - 1].slice(0, 3)})</th></tr></thead><tbody>
         ${tal.map(t => `<tr class="click ${t.ketgan ? "ketgan" : ""}" data-id="${esc(t.id)}"><td class="first"><b>${esc(t.ism)}</b> <span class="faint small">${esc(t.id)}</span></td>
           <td data-l="Guruh">${esc(t.guruh)} · ${esc(t.fan)}</td><td data-l="Holat">${holatPill(t)}</td>
           <td data-l="Telefon">${t.tel ? `<a href="tel:${esc(t.tel)}" onclick="event.stopPropagation()">${esc(t.tel)}</a>` : "—"}${botB(t)}</td>
           <td data-l="To'lov">${tolovPill(t.tolov)}</td>
-          ${d.admin ? `<td class="r num" data-l="Qarz / avans">${t.qarz > 0 ? `<b style="color:var(--red)">${som(t.qarz)}</b>` : t.avans > 0 ? `<span style="color:var(--green)">+${som(t.avans)}</span>` : "—"}</td>` : ""}
+          ${d.admin ? `<td class="r num" data-l="Qarz / avans">${t.qarz > 0 ? `<b style="color:var(--red)">${som(t.qarz)}</b>` : t.kut > 0 ? `<b style="color:var(--amber)" title="Zarar tasdig'ini kutmoqda">${som(t.kut)}</b>` : t.avans > 0 ? `<span style="color:var(--green)">+${som(t.avans)}</span>` : "—"}</td>` : ""}
           <td class="r num" data-l="Davomat">${davK(t)}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">Topilmadi</td></tr>`}
         </tbody></table></div></div>`;
       const fs = el.querySelector("#fs");
@@ -463,11 +463,29 @@
       el.querySelector("#ff").onchange = e => { f.fan = e.target.value; f.g = ""; chiz(d); };
       el.querySelector("#fg").onchange = e => { f.g = e.target.value; chiz(d); };
       el.querySelector("#fh").onchange = e => { f.holat = e.target.value; chiz(d); };
-      el.querySelector("#ft").onchange = e => { f.tolov = e.target.value; chiz(d); };
+      el.querySelector("#ft").onchange = e => { f.tolov = e.target.value; if ((f.tolov === "kut" || f.tolov === "zarar") && f.holat === "Faol") f.holat = "Ketgan"; chiz(d); };
       el.querySelectorAll("tr[data-id]").forEach(r => r.onclick = () => { location.hash = "#/oquvchi/" + encodeURIComponent(r.dataset.id); });
       const y = el.querySelector("#oYangi");
       if (y) y.onclick = () => oquvchiModal(d);
     }
+  };
+
+  // Oy hisobi yonidagi izoh: ketgan oyi qanday chiqqani, narx, yopilgan oy
+  const hisobIzoh = (t, x) => x.oy === "ESKI" ? "tizimdan oldingi" : [x.jami ? `${x.kel} / ${x.jami} dars` : "", t.reestr ? "" : x.narx ? `narx\u00a0${ming(x.narx).replace(/\s/g, "\u00a0")}${Number(x.cheg) > 0 ? ` − ${Number(x.cheg)}%` : ""}` : "narx yozilmagan"].filter(Boolean).join(" · ");
+  const qolganB = x => x.qoldi > 0 ? `<b style="color:var(--red)">${ming(x.qoldi)}</b>` : x.kut > 0 ? `<b style="color:var(--amber)">${ming(x.kut)}</b>` : x.zarar > 0 ? `<span class="muted">zarar ${ming(x.zarar)}</span>` : "—";
+  App.hisobIzoh = hisobIzoh;
+
+  // Ketganlar qarzini zararga o'tkazish — faqat admin tasdig'i bilan (bitta yoki bir nechta o'quvchi)
+  App.zararTasdiq = async (tal, tayyor) => {
+    const jami = tal.reduce((a, t) => a + t.kut, 0);
+    const kim = tal.length === 1 ? `<b>${esc(tal[0].ism)}</b> qarzi <b>${som(jami)}</b>` : `<b>${tal.length} ta</b> ketgan o'quvchining jami <b>${som(jami)}</b> qarzi`;
+    if (!(await tasdiq(`${kim} zararga o'tkazilsinmi?<p class="small muted" style="margin:10px 0 0">Hisobotlarda zarar bo'lib ko'rinadi. Keyin to'lasa, zarar o'zi kamayadi. Xato bo'lsa «Qarzdorlar» sahifasi pastidagi «Qaytarish» tugmasi bilan ortga olasiz.</p>`, "Ha, zararga o'tkazilsin"))) return;
+    try {
+      const r = await API.soro("zararTasdiq", { royxat: tal.map(t => ({ id: t.id, summa: t.kut })) });
+      toast(`Zararga o'tdi: ${som(r.summa)}`, "ok");
+    } catch (e) { toast(e.message, "err"); if (e.kod !== "ESKIRGAN") return; }
+    API.keshTozala();
+    if (tayyor) tayyor(); else App.route();
   };
 
   // ============================================================ O'QUVCHI (bitta)
@@ -487,22 +505,29 @@
           </tbody></table>
           ${(t.tarix || []).length ? `<div class="small muted" style="margin:14px 0 6px">Guruh tarixi</div>${t.tarix.map(e => `<div style="display:flex;gap:10px;padding:5px 0"><span class="pill ${e[2] === "Faol" ? "green" : "gray"}">${sana(e[0])}</span><span>${esc(e[1] || "(guruhsiz)")} — ${esc(e[2])}</span></div>`).join("")}` : ""}
         </div></div>
-        <div class="card"><div class="card-h"><h3>Oylar bo'yicha</h3><p>${A ? "Hisoblangan summa, davomat" : "Davomat"}</p></div><div class="card-b tbl-wrap"><table class="tbl"><thead><tr><th>Oy</th>${A ? `<th class="r">Narx</th><th class="r">Hisob</th>` : ""}<th class="r">Davomat</th></tr></thead><tbody>
-          ${d.oylar.map(o => `<tr><td>${oyNomi(o)}</td>${A ? `<td class="r num">${t.reestr ? "reestr" : (t.narx || {})[o] === "" || (t.narx || {})[o] === undefined ? "—" : som((t.narx || {})[o])}</td><td class="r num">${som((t.ch || {})[o] || 0)}</td>` : ""}<td class="r num">${typeof (t.dav || {})[o] === "number" ? foiz(t.dav[o]) : "—"}</td></tr>`).join("")}
-          </tbody>${A ? `<tfoot><tr><td>Jami hisob</td><td></td><td class="r num">${som(t.hisob)}</td><td></td></tr></tfoot>` : ""}</table>
-          ${A ? `<div class="grid g3 keep2" style="margin-top:14px"><div><div class="small muted">To'langan</div><b class="num">${som(t.tol)}</b></div><div><div class="small muted">Oldingi qarz</div><b class="num">${som(t.oldingi)}</b></div>
-            <div><div class="small muted">${t.qarz > 0 ? "Qarz" : "Avans"}</div><b class="num" style="color:${t.qarz > 0 ? "var(--red)" : "var(--green)"}">${som(t.qarz > 0 ? t.qarz : t.avans)}</b></div>
+        <div class="card"><div class="card-h"><h3>Oylar bo'yicha</h3><p>${A ? "Hisob, to'langani va qolgani, so'mda" : "Davomat"}</p></div><div class="card-b tbl-wrap"><table class="tbl oy-t"><thead><tr><th>Oy</th>${A ? `<th class="r">Hisob</th><th class="r">To'langan</th><th class="r">Qolgan</th>` : ""}<th class="r">Davomat</th></tr></thead><tbody>
+          ${A && t.oyHisob ? (t.oyHisob.map(x => `<tr><td>${x.oy === "ESKI" ? "Oldingi qarz" : oyNomi(x.oy)}${hisobIzoh(t, x) ? `<br><span class="small faint">${hisobIzoh(t, x)}</span>` : ""}</td>
+              <td class="r num">${ming(x.hisob)}</td><td class="r num">${x.tol ? ming(x.tol) : "—"}</td><td class="r num">${qolganB(x)}</td>
+              <td class="r num">${typeof (t.dav || {})[x.oy] === "number" ? foiz(t.dav[x.oy]) : "—"}</td></tr>`).join("") +
+            (t.ketgan ? "" : d.oylar.filter(o => o > d.joriy).map(o => `<tr class="faint"><td>${oyNomi(o)}</td><td class="r num">${ming((t.ch || {})[o] || 0)}</td><td class="r">—</td><td class="r">—</td><td class="r">—</td></tr>`).join("")))
+          : d.oylar.map(o => `<tr><td>${oyNomi(o)}</td>${A ? `<td class="r num">${som((t.ch || {})[o] || 0)}</td><td></td><td></td>` : ""}<td class="r num">${typeof (t.dav || {})[o] === "number" ? foiz(t.dav[o]) : "—"}</td></tr>`).join("")}
+          </tbody>${A ? `<tfoot><tr><td>Jami</td><td class="r num">${ming(t.hisob + Math.max(t.oldingi, 0))}</td><td class="r num">${ming(t.tol)}</td><td class="r num">${ming(t.qarz + (t.kut || 0))}</td><td></td></tr></tfoot>` : ""}</table>
+          ${A ? `<div class="grid g3 keep2" style="margin-top:14px"><div><div class="small muted">To'langan</div><b class="num">${som(t.tol)}</b></div>
+            ${t.kut > 0 ? `<div><div class="small muted">Zarar tasdig'ini kutmoqda</div><b class="num" style="color:var(--amber)">${som(t.kut)}</b></div>`
+              : `<div><div class="small muted">${t.qarz > 0 ? "Qarz" : "Avans"}</div><b class="num" style="color:${t.qarz > 0 ? "var(--red)" : "var(--green)"}">${som(t.qarz > 0 ? t.qarz : t.avans)}</b></div>`}
             ${t.zarar ? `<div><div class="small muted">Zarar</div><b class="num">${som(t.zarar)}</b></div>` : ""}</div>
+            ${t.kut > 0 ? `<div class="note" style="margin-top:12px">${ic("alert")}<div style="flex:1"><b>Ketgan, ${som(t.kut)} to'lamagan</b><p>Qarzdorlar ro'yxatida emas. Zararga faqat siz tasdiqlasangiz o'tadi.</p></div><button class="btn sm" id="tZar" style="align-self:center;flex:none">Zararga o'tkazish</button></div>` : ""}
             ${t.qarz > 0 && t.qOylar.length ? `<p class="small muted">Qarz oylari: ${t.qOylar.map(o => o === "ESKI" ? "oldingi qarz" : oyNomi(o)).join(", ")}</p>` : ""}` :
             t.tolov === "qarz" && t.qOylar.length ? `<p class="small" style="color:var(--red)">To'lanmagan: ${t.qOylar.map(o => o === "ESKI" ? "oldingi qarz" : oyNomi(o)).join(", ")}</p>` : ""}
         </div></div></div>`;
       if (A) h += `<div class="card" style="margin-top:16px"><div class="card-h"><h3>To'lovlar</h3></div><div class="card-b tbl-wrap"><table class="tbl cards"><thead><tr><th>Sana</th><th class="r">Summa</th><th>Usul</th><th>Taqsimot</th><th>Izoh</th></tr></thead><tbody>
-        ${d.tolovlar.slice().reverse().map(p => `<tr><td class="first">${sana(p.sana)}</td><td class="r num bold" data-l="Summa">${som(p.summa)}</td><td data-l="Usul">${esc(p.usul)}</td><td data-l="Taqsimot" class="small">${esc(p.taq)}</td><td data-l="Izoh" class="small">${esc(p.izoh)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">To'lov yo'q</td></tr>`}
+        ${d.tolovlar.slice().reverse().map(p => `<tr><td class="first">${sana(p.sana)}</td><td class="r num bold" data-l="Summa">${som(p.summa)}</td><td data-l="Usul">${esc(p.usul)}${p.bekor ? ' <span class="pill gray">bekor</span>' : ""}</td><td data-l="Taqsimot" class="small">${esc(p.taq || "")}</td><td data-l="Izoh" class="small">${esc(p.izoh)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">To'lov yo'q</td></tr>`}
         </tbody></table></div></div>`;
       el.innerHTML = h;
       if (A) {
         el.querySelector("#tTol").onclick = () => App.tolovModal(t);
         el.querySelector("#tMol").onclick = () => moliyaModal(t, d);
+        const tz = el.querySelector("#tZar"); if (tz) tz.onclick = () => App.zararTasdiq([t]);
         el.querySelector("#tTah").onclick = async () => {
           const o = await API.soro("oquvchilar", {}, { kesh: "oquvchilar{}" + API.sifatida });
           oquvchiModal(o, t, () => App.route());
@@ -542,8 +567,8 @@
     const USUL = K ? ["Naqd", "Karta", "Click", "Payme", "O'tkazma"] : ["Naqd", "Karta", "Click", "Payme", "O'tkazma", "Davlat", "Zarar"];
     const m = modal({
       sarl: "To'lov qabul qilish",
-      html: `<div class="note blue" style="margin-bottom:16px"><div><b>${esc(t.ism)}</b><p>${esc(t.fan)} · ${esc(t.guruh)} · ${t.qarz > 0 ? `qarz: <b style="color:var(--red)">${som(t.qarz)}</b>` : t.avans > 0 ? `avans: ${som(t.avans)}` : "qarzi yo'q"}${t.reestr ? " · reestr" : ""}</p></div></div>
-        <div class="form"><div class="fld full"><label>Summa (so'm)</label><input class="inp num" id="ps" inputmode="numeric" style="font-size:20px;font-weight:700" placeholder="${t.qarz > 0 ? t.qarz : 200000}"><span class="small faint" id="psH"></span></div>
+      html: `<div class="note blue" style="margin-bottom:16px"><div><b>${esc(t.ism)}</b><p>${esc(t.fan)} · ${esc(t.guruh)} · ${t.qarz > 0 ? `qarz: <b style="color:var(--red)">${som(t.qarz)}</b>` : t.kut > 0 ? `ketgan, to'lanmagani: <b style="color:var(--amber)">${som(t.kut)}</b>` : t.avans > 0 ? `avans: ${som(t.avans)}` : "qarzi yo'q"}${t.reestr ? " · reestr" : ""}</p></div></div>
+        <div class="form"><div class="fld full"><label>Summa (so'm)</label><input class="inp num" id="ps" inputmode="numeric" style="font-size:20px;font-weight:700" placeholder="${t.qarz || t.kut || 200000}"><span class="small faint" id="psH"></span></div>
         <div class="fld full"><label>Usul</label><div class="seg" id="pu" style="flex-wrap:wrap">${USUL.map((u, i) => `<button type="button" class="${(t.reestr && !K ? u === "Davlat" : i === 0) ? "on" : ""}">${u}</button>`).join("")}</div></div>
         <div class="fld"><label>Sana</label><input class="inp" type="date" id="pd" value="${UI.bugunK()}" ${K ? "disabled" : ""}></div>
         <div class="fld"><label>Izoh</label><input class="inp" id="pi" placeholder="ixtiyoriy"></div></div>

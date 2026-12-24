@@ -74,10 +74,10 @@ insert into public.tolovlar (yozilish_id, sana, summa, usul) select id, '2026-12
 select case when t.summa = 130000 then 'PASS' else 'FAIL' end || '  kech to''lov yopilgan noyabrga tushdi: ' || t.summa
   from public.tolov_taqsimot t join public.yozilishlar y on y.id = t.yozilish_id where y.kod = 'I-K' and t.oy = '2026-11-01';
 
--- 5) Zarar ustma-ust qo'shilmaydi: Z noyabr qarzi (200 000) — zarar; qayta-qayta hisoblash o'zgartirmaydi
+-- 5) Tasdiq kutayotgan zarar ustma-ust qo'shilmaydi: Z noyabr qarzi (200 000); qayta-qayta hisoblash o'zgartirmaydi
 select public.hammasini_hisobla() \g /dev/null
 select public.hammasini_hisobla() \g /dev/null
-select case when h.zarar = 200000 then 'PASS' else 'FAIL' end || '  yopilgan oyda zarar o''zgarmadi: ' || h.zarar
+select case when h.kut_zarar = 200000 and h.zarar = 0 then 'PASS' else 'FAIL' end || '  yopilgan oyda kutayotgan zarar o''zgarmadi: ' || h.kut_zarar
   from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where y.kod = 'I-Z' and h.oy = '2026-11-01';
 -- 6) Xarajatlar va foyda: dekabr — oddiy 400 000 (ulush 50%), reestr 659 200 + 355 000 (ulush 30%), xarajat 100 000
 insert into public.xarajatlar (oy, turi, summa) values ('2026-12-01', 'Ijara', 100000);
