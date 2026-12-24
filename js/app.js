@@ -119,7 +119,7 @@
   }
   App.pinEkran = pinEkran;
   API.pinKerak = kod => pinEkran(kod);
-  API.onChiqdi = () => kirishEkran();
+  API.onChiqdi = () => { App.esdaTozala(); kirishEkran(); };
 
   // Faolsiz turganda ham PIN muddati o'tsa — qulf
   setInterval(() => {
@@ -227,10 +227,44 @@
     const qism = p.split("/").filter(Boolean).map(decodeURIComponent);
     return { nom: qism[0] || "bosh", arg: qism.slice(1), q, h: "#/" + (qism[0] || "") };
   }
+  // Filtr va joy eslab qolinadi (59-qism). Har tarix yozuvi («orqaga» / «oldinga», telefon tugmasi ham) o'z filtri va joyini saqlaydi,
+  // menyudan qayta kirilganda esa sahifaning oxirgi filtri turadi. Filtr faqat foydalanuvchi o'zgartirsa yoki «Tozalash» ni bossa o'zgaradi.
+  const ESDA = "da_yol", bosh0 = () => ({ e: {}, p: {} });
+  let esda = bosh0(), joriyE = null, oldNom = "";
+  try { esda = Object.assign(bosh0(), JSON.parse(sessionStorage.getItem(ESDA) || "{}")); } catch (e) { }
+  const esdaYoz = () => { try {
+    const k = Object.keys(esda.e); k.slice(0, Math.max(k.length - 60, 0)).forEach(x => { if (esda.e[x] !== joriyE) delete esda.e[x]; });
+    sessionStorage.setItem(ESDA, JSON.stringify(esda)); } catch (e) { } };
+  App.esdaTozala = () => { esda = bosh0(); joriyE = null; oldNom = ""; try { sessionStorage.removeItem(ESDA); } catch (e) { } };
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.addEventListener("scroll", () => { if (joriyE && joriyE.kut === undefined) joriyE.y = Math.round(window.scrollY); }, { passive: true });
+  window.addEventListener("pagehide", esdaYoz);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) esdaYoz(); });
+  function yozuv(nom) {
+    let s = history.state;
+    if (!s || !s.k) { s = { k: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), old: oldNom }; history.replaceState(s, "", location.href); }
+    oldNom = nom;
+    const e = esda.e[s.k] && esda.e[s.k].sf === API.sifatida ? esda.e[s.k] : { y: 0, oy: App.oy, sf: API.sifatida };
+    esda.e[s.k] = e;
+    return e;
+  }
+  // Sahifa filtri: bosh — boshlang'ich qiymatlar; havola — filtr havolaning o'zida kelgan (?g=…): u holda sahifaning oxirgi filtri qo'llanmaydi
+  App.filtr = (bosh, havola, nom) => {
+    const e = joriyE || {}, k = (nom || yol().nom) + "|" + API.sifatida, eski = e.f || (havola ? null : esda.p[k]), f = Object.assign({}, bosh, eski || {});
+    if (eski && eski.oyT !== App.oy && "oy" in bosh) f.oy = bosh.oy;   // yuqoridagi oy almashgan
+    f.oyT = App.oy; e.f = f; if (!havola) esda.p[k] = f;
+    return f;
+  };
+  App.filtrUnut = () => { delete esda.p[yol().nom + "|" + API.sifatida]; };
+  // Kartadagi «orqaga» havolasi: qaysi ro'yxatdan kelingan bo'lsa, o'shanga (filtri va joyi bilan)
+  const ORQA = { oquvchilar: "O'quvchilar", qarzdorlar: "Qarzdorlar", tolovlar: "To'lovlar", oynarx: "Oylik narxlar", kelajak: "Kelajak edu", xabarlar: "Xabarlar", jurnal: "Jurnal", reestrjadval: "Reestr davomati", sorovlar: "So'rovlar" };
+  App.orqaga = (h, matn) => { const o = ORQA[(history.state || {}).old]; return `<a href="${h}" class="small" ${o ? "data-orqa" : ""}>${ic("left")} ${o || matn}</a>`; };
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-orqa]"); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); history.back(); } });
+
   async function route() {
     const el = document.getElementById("sahifa");
     if (!el || !App.men) return;
-    const y = yol();
+    const y = yol(), yz = yozuv(y.nom);
     App.qadam = (App.qadam || 0) + 1;   // har o'tishda oshadi: eski (sekin kelgan) javob yangi sahifa / oy ustiga chizilmasin
     App.joriyYol = location.hash;
     document.querySelectorAll(".nav a[data-h]").forEach(a => a.classList.toggle("on", a.dataset.h === (y.nom === "bosh" ? "#/" : y.h) || (y.nom === "jurnal" && a.dataset.h === "#/davomat") || (y.nom === "oquvchi" && a.dataset.h === "#/oquvchilar")));
@@ -243,10 +277,18 @@
     }
     const f = App.sahifalar[y.nom];
     if (!f) { el.innerHTML = `<div class="empty">Sahifa topilmadi. <a href="#/">Bosh sahifa</a></div>`; return; }
-    window.scrollTo(0, 0);
-    const q0 = App.qadam;
-    try { await f(el, y.arg, y.q); }
-    catch (e) {
+    // qaytganda yoki saqlagandan keyin sahifa joyida qoladi; oy almashsa — boshidan
+    const y0 = yz.oy === App.oy ? (yz.kut !== undefined ? yz.kut : yz.y) : 0;
+    yz.oy = App.oy; yz.kut = y0; joriyE = yz; App.qaytdi = y0 > 0;
+    window.scrollTo(0, 0); esdaYoz();
+    const q0 = App.qadam, joyida = () => { window.scrollTo(0, y0); return Math.abs(window.scrollY - y0) < 3; };
+    try {
+      const ish = f(el, y.arg, y.q);
+      if (joyida()) { delete yz.kut; yz.y = y0; }   // keshdan darhol chizildi
+      await ish;
+      if (q0 === App.qadam && yz.kut !== undefined) { joyida(); delete yz.kut; yz.y = Math.round(window.scrollY); }
+    } catch (e) {
+      if (q0 === App.qadam) delete yz.kut;
       if (e.kod === "KIRISH") return;
       if (App.joriyYol !== location.hash || q0 !== App.qadam) return;
       el.innerHTML = `<div class="card"><div class="empty">${ic("alert")}<p><b>Xato:</b> ${esc(e.message)}</p><button class="btn" onclick="App.route()">Qayta urinish</button></div></div>`;
@@ -254,7 +296,7 @@
   }
   App.route = route;
   // «?yangi=1» — oynani bir marta ochadi: saqlangach sahifa yangilanganda qayta ochilmasin
-  App.yangiOlib = () => { const h = location.hash.replace(/([?&])yangi=1&?/, "$1").replace(/[?&]$/, ""); history.replaceState(null, "", h); App.joriyYol = location.hash; };
+  App.yangiOlib = () => { const h = location.hash.replace(/([?&])yangi=1&?/, "$1").replace(/[?&]$/, ""); history.replaceState(history.state, "", h); App.joriyYol = location.hash; };
   App.qobiq = qobiq;
   App.yol = yol;
   window.addEventListener("hashchange", route);
