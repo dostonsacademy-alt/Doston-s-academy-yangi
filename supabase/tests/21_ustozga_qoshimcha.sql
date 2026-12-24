@@ -1,7 +1,7 @@
 -- Sinov (60-qism): ustozga ulushdan tashqari qo'shimcha haq — hisobga qo'shiladi, foydadan bir marta ayiriladi, oylik bilan beriladi.
 begin;
 select set_config('app.bugun', '2026-12-24', true) \g /dev/null
-update public.sozlamalar set qiymat = '"2026-11-01"' where kalit = 'BOSHLANISH_OYI';
+update public.sozlamalar set qiymat = '"2026-11-01"' where kalit in ('BOSHLANISH_OYI', 'OQT_HISOB_OYI');
 insert into auth.users (id, email, encrypted_password) values ('00000000-0000-0000-0000-000000000018', 'a19@doston.local', 'x'), ('00000000-0000-0000-0000-000000000019', 'u19@doston.local', 'x');
 insert into auth.sessions (id, user_id) values ('10000000-0000-0000-0000-000000000018', '00000000-0000-0000-0000-000000000018'), ('10000000-0000-0000-0000-000000000019', '00000000-0000-0000-0000-000000000019');
 insert into public.filiallar (id, nom) values (1, 'Markaziy');
