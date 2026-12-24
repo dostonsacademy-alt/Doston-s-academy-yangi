@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="robots" content="noindex, nofollow">
+  <!-- Telegram ichida (bot menyusi) ochilsa — bot sahifasiga o'tadi -->
+  <script>if (/tgWebApp/.test(location.hash + location.search)) location.replace("mini/" + location.search + location.hash);</script>
+  <title>Doston Academy</title>
+  <meta name="description" content="Doston's Academy — o'quvchilar, davomat, to'lovlar va reestr boshqaruv paneli">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="../img/favicon-64.png">
+  
+  <link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Doston Academy">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/app.css?k=1">
+  <link rel="stylesheet" href="../css/bayram.css?k=1">
+</head>
+<body>
+  <noscript>Sayt ishlashi uchun JavaScript yoqilgan bo'lishi kerak.</noscript>
+  <script src="../js/vendor/supabase.js"></script>
+  <script src="../js/config.js?k=1"></script>
+  <script src="../js/api.js?k=1"></script>
+  <script src="namuna.js?k=1"></script>
+  <script src="../js/ui.js?k=1"></script>
+  <script>
+  (()=>{const q=new URLSearchParams(location.search),h=q.get("h"),f0=window.fetch;window.SOROV=0;
+  if(q.get("tema"))localStorage.setItem("da_tema",q.get("tema"));else localStorage.removeItem("da_tema");
+  if(h!=="kesh"&&h!=="eski")localStorage.removeItem("da_obhavo");
+  if(h==="eski"){const j=JSON.parse(localStorage.da_obhavo||"null");if(j){j.olindi-=7*36e5;j.tugaydi=0;localStorage.da_obhavo=JSON.stringify(j);}}
+  window.fetch=(u,o)=>{if(!String(u).includes("api.met.no"))return f0(u,o);window.SOROV++;window.OXIR=[String(u),o&&Object.keys(o)];
+   if(!h)return f0(u,o);if(h==="uzilgan"||h==="eski")return Promise.reject(new Error("x"));if(h==="500")return Promise.resolve(new Response("x",{status:500}));if(h==="buzuq")return Promise.resolve(new Response("<html>"));
+   const b=Math.floor(Date.now()/36e5)*36e5,[t,s]=(q.get("ob")||"-3.4,lightsnowshowers_night").split(",");
+   return Promise.resolve(new Response(JSON.stringify({properties:{timeseries:[...Array(20)].map((_,i)=>({time:new Date(b+i*36e5).toISOString(),data:{instant:{details:{air_temperature:+t}},next_1_hours:{summary:{symbol_code:s}}}}))}}),{headers:{Expires:new Date(Date.now()+35*6e4).toUTCString()}}));};})();
+  </script>
+  <script src="../js/bayram.js?k=1"></script>
+  
+  <script src="../js/obhavo.js?k=1"></script>
+  <script src="../js/app.js?k=1"></script>
+  <script src="../js/sahifa1.js?k=1"></script>
+  <script src="../js/sahifa2.js?k=1"></script>
+</body>
+</html>
