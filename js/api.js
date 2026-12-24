@@ -45,6 +45,7 @@
     if (!e) return xato("Noma'lum xato");
     if (/Failed to fetch|NetworkError|network|Load failed|fetch failed/i.test(e.message || "")) return xato("Internet yoki server bilan aloqa yo'q. Qayta urinib ko'ring.", "TARMOQ");
     if (e.code === "PGRST301" || /JWT expired|invalid JWT|JWSError/i.test(e.message || "")) return xato("Sessiya tugagan. Qayta kiring.", "KIRISH");
+    if (e.code === "57014" || /statement timeout/i.test(e.message || "")) return xato("Server ulgurmadi, hech narsa o'zgarmadi. Bir daqiqadan keyin yana urinib ko'ring.", "VAQT");
     return xato(e.message || "Xato", e.hint || e.code || "");
   }
 
@@ -87,6 +88,19 @@
     keshQoy(k, j) { kesh[k] = { t: Date.now(), j }; keshSaqla(); },
     keshTozala,
     ozgardi() { if (API.onYangi) setTimeout(API.onYangi, 50); },   // baza darhol yangilanadi — joriy sahifani qayta o'qish
+    // Hamma summa qayta hisoblanadigan amallar (56-qism): baza bo'lib-bo'lib hisoblaydi, qoldi = 0 bo'lguncha davom ettiramiz.
+    // davom — keyingi bo'lak so'rovi (oyni yopish o'zini qayta chaqiradi); holat(bajarildi, jami) — ekranga
+    async qismlab(amal, p, holat, davom) {
+      let j = await soro(amal, Object.assign({ qism: true }, p)), oldin = j.qoldi, bosh = j;
+      for (let i = 0; j.qoldi > 0 && i < 200; i++) {
+        if (holat) holat(Math.max(bosh.jami - j.qoldi, 0), bosh.jami);
+        if (i && j.qoldi >= oldin) await new Promise(r => setTimeout(r, 1500));   // orqa fondagi ish hisoblayapti — kutamiz
+        oldin = j.qoldi;
+        try { j = davom ? await soro(amal, Object.assign({ qism: true, davom: true }, p)) : await soro("hisobDavom", {}); }
+        catch (e) { if (davom) throw e; return Object.assign({}, bosh, { orqada: true }); }   // o'zgarish saqlangan, qolganini baza o'zi tugatadi
+      }
+      return davom ? j : Object.assign({}, bosh, { orqada: j.qoldi > 0 });
+    },
     pinKerak: null, onChiqdi: null, onYangi: null,
     async tayyor() {
       if (MINI) return !!initData();

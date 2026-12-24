@@ -508,7 +508,7 @@
       };
       zaxiraKarta(el.querySelector("#zaxira"));
       el.querySelector("#sYan").onclick = async e => { const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span> Hisoblanmoqda…';
-        try { await API.soro("yangila"); API.keshTozala(); toast("Yangilandi", "ok"); App.route(); } catch (x) { toast(x.message, "err"); b.disabled = false; } };
+        try { const r = await API.qismlab("yangila", {}, (n, j) => { b.innerHTML = `<span class="spin"></span> Hisoblanmoqda: ${n} / ${j}`; }); API.keshTozala(); toast(r.orqada ? "Qolgan summalar bir-ikki daqiqada hisoblanib bo'ladi" : "Yangilandi", "ok"); App.route(); } catch (x) { toast(x.message, "err"); b.disabled = false; } };
     });
   };
 
@@ -765,6 +765,11 @@
       elak(); holat();
     });
   };
+  const hisobHolat = m => (n, j) => {   // oyna ichida «Hisoblanmoqda: 120 / 189»
+    let h = m.querySelector("#hisobH");
+    if (!h) { h = document.createElement("div"); h.id = "hisobH"; h.style.marginTop = "14px"; m.querySelector(".modal-b").appendChild(h); }
+    h.innerHTML = `<div class="small" style="margin-bottom:6px">Summalar qayta hisoblanmoqda: <b class="num">${n} / ${j}</b> o'quvchi</div><div class="bar"><i style="width:${Math.round(n * 100 / (j || 1))}%;background:var(--blue)"></i></div>`;
+  };
   S.oyyopish = async (el, arg, q) => {
     await App.yukla(el, "oyyopish", { oy: "-" }, d => {
       const qoldi = o => Math.max(o.hisob - o.zarar - o.tushgan, 0);
@@ -796,6 +801,7 @@
             <a class="btn sm" href="#/hisobotlar?oy=${o.oy}">${ic("chart")} Hisobot</a></div></div>`;
       };
       el.innerHTML = `<div class="head-row"><div><h1 class="page">Oyni yopish</h1><p class="sub" style="margin:0">Tugagan oyni tekshirib, muzlatish</p></div></div>
+        ${App.men.hisobQoldi ? `<div class="note" style="margin-bottom:16px">${ic("clock")}<div><b>Summalar hisoblanmoqda</b><p>${App.men.hisobQoldi} ta o'quvchi qoldi, bir-ikki daqiqada tugaydi. Keyin sahifani yangilang.</p></div></div>` : ""}
         <details class="card" style="margin-bottom:16px" ${d.oylar.some(o => !o.yopiq && !o.joriy) ? "open" : ""}><summary class="card-h" style="padding-bottom:16px;cursor:pointer;font-weight:600;color:var(--blue)">${ic("eye")} Oy yopish nima?</summary>
           <div class="card-b small" style="padding-top:0">
             <p><b>Oy yopilsa — o'sha oy muzlatiladi:</b> davomat, vazifa, test ballari, narxlar, kelgan / ketgan / guruh almashgan sanalar va o'sha oy sanasi bilan to'lov yozish <b>o'zgartirilmaydi</b>. Har bir o'quvchining shu oy summasi (hisob) va o'qituvchisi qotib qoladi — keyin kimdir eski ma'lumotni tasodifan o'zgartirsa ham hisobotlar buzilmaydi.</p>
@@ -811,16 +817,20 @@
           <label class="check"><input type="checkbox" id="tush"> Tushundim, ${esc(o.nom)} tekshirildi</label>`,
           tugmalar: [{ matn: "Bekor" }, { matn: "Oyni yopish", cls: "pri", f: async m => {
             if (!m.querySelector("#tush").checked) throw new Error("«Tushundim» ni belgilang");
-            const r = await API.soro("oyYop", { oy: o.oy });
+            const r = await API.qismlab("oyYop", { oy: o.oy }, hisobHolat(m), true);
+            if (!r.yopildi) throw new Error("Hisoblash tugamadi, oy hali ochiq. Bir daqiqadan keyin yana bosing");
             API.keshTozala(); App.men = await API.soro("men"); toast(`${r.nom} yopildi`, "ok"); App.qobiq(); App.route(); } }] });
       });
       el.querySelectorAll("[data-och]").forEach(b => b.onclick = () => {
         const o = d.oylar.find(x => x.oy === b.dataset.och);
         modal({ sarl: `${o.nom} ni qayta ochish`, html: `<p style="margin-top:0">Oy ochilsa — uning ma'lumotlarini yana o'zgartirish mumkin bo'ladi va summalar <b>qayta hisoblanadi</b> (hisobotlardagi raqamlar o'zgarishi mumkin). Tuzatib bo'lgach, oyni yana yoping.</p>
-          <div class="fld"><label>Nima uchun ochilmoqda?</label><input class="inp" id="sab" placeholder="Masalan: 7-guruh davomati xato belgilangan"></div>`,
+          <div class="fld"><label for="sab">Nima uchun ochilmoqda?</label><input class="inp" id="sab" placeholder="Masalan: 7-guruh davomati xato belgilangan"></div>${UI.pinMaydon()}
+          <p class="small muted" style="margin:14px 0 0">Faqat bir nechta o'quvchining narxi xato bo'lsa, oyni ochmang: «Narxlarni tuzatish» tugmasi yetarli.</p>`,
           tugmalar: [{ matn: "Bekor" }, { matn: "Qayta ochish", cls: "pri", f: async m => {
-            const r = await API.soro("oyOch", { oy: o.oy, sabab: qiy(m, "#sab") });
-            API.keshTozala(); App.men = await API.soro("men"); toast(`${r.nom} qayta ochildi`, "ok"); App.qobiq(); App.route(); } }] });
+            if (!qiy(m, "#sab")) throw new Error("Nima uchun ochilayotganini yozing");
+            const r = await UI.pinBilan(m, pin => API.qismlab("oyOch", { oy: o.oy, sabab: qiy(m, "#sab"), pin }, hisobHolat(m)));
+            if (!r) return false;
+            API.keshTozala(); App.men = await API.soro("men"); toast(r.orqada ? `${r.nom} qayta ochildi. Qolgan summalar bir-ikki daqiqada hisoblanib bo'ladi` : `${r.nom} qayta ochildi`, "ok"); App.qobiq(); App.route(); } }] });
       });
       const t = q.oy && el.querySelector("#oy-" + q.oy); if (t) t.scrollIntoView({ block: "start" });
     });
