@@ -479,7 +479,7 @@
   App.zararTasdiq = async (tal, tayyor) => {
     const jami = tal.reduce((a, t) => a + t.kut, 0);
     const kim = tal.length === 1 ? `<b>${esc(tal[0].ism)}</b> qarzi <b>${som(jami)}</b>` : `<b>${tal.length} ta</b> ketgan o'quvchining jami <b>${som(jami)}</b> qarzi`;
-    if (!(await tasdiq(`${kim} zararga o'tkazilsinmi?<p class="small muted" style="margin:10px 0 0">Hisobotlarda zarar bo'lib ko'rinadi. Keyin to'lasa, zarar o'zi kamayadi. Xato bo'lsa «To'lovlar» sahifasidagi «Zarar» yozuvini bekor qilasiz.</p>`, "Ha, zararga o'tkazilsin"))) return;
+    if (!(await tasdiq(`${kim} zararga o'tkazilsinmi?<p class="small muted" style="margin:10px 0 0">Hisobotlarda zarar bo'lib ko'rinadi. Keyin to'lasa, zarar o'zi kamayadi. Xato bo'lsa «Qarzdorlar» sahifasi pastidagi «Qaytarish» tugmasi bilan ortga olasiz.</p>`, "Ha, zararga o'tkazilsin"))) return;
     try {
       const r = await API.soro("zararTasdiq", { royxat: tal.map(t => ({ id: t.id, summa: t.kut })) });
       toast(`Zararga o'tdi: ${som(r.summa)}`, "ok");
