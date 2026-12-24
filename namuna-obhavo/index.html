@@ -21,16 +21,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/app.css?k=2">
-  <link rel="stylesheet" href="../css/bayram.css?k=2">
+  <link rel="stylesheet" href="../css/app.css?k=3">
+  <link rel="stylesheet" href="../css/bayram.css?k=3">
 </head>
 <body>
   <noscript>Sayt ishlashi uchun JavaScript yoqilgan bo'lishi kerak.</noscript>
   <script src="../js/vendor/supabase.js"></script>
-  <script src="../js/config.js?k=2"></script>
-  <script src="../js/api.js?k=2"></script>
-  <script src="namuna.js?k=2"></script>
-  <script src="../js/ui.js?k=2"></script>
+  <script src="../js/config.js?k=3"></script>
+  <script src="../js/api.js?k=3"></script>
+  <script src="namuna.js?k=3"></script>
+  <script src="../js/ui.js?k=3"></script>
   <script>
   (()=>{const q=new URLSearchParams(location.search),h=q.get("h"),f0=window.fetch;window.SOROV=0;
   if(q.get("tema"))localStorage.setItem("da_tema",q.get("tema"));else localStorage.removeItem("da_tema");
@@ -41,11 +41,11 @@
    const b=Math.floor(Date.now()/36e5)*36e5,[t,s]=(q.get("ob")||"-3.4,lightsnowshowers_night").split(",");
    return Promise.resolve(new Response(JSON.stringify({properties:{timeseries:[...Array(20)].map((_,i)=>({time:new Date(b+i*36e5).toISOString(),data:{instant:{details:{air_temperature:+t}},next_1_hours:{summary:{symbol_code:s}}}}))}}),{headers:{Expires:new Date(Date.now()+35*6e4).toUTCString()}}));};})();
   </script>
-  <script src="../js/bayram.js?k=2"></script>
+  <script src="../js/bayram.js?k=3"></script>
   
-  <script src="../js/obhavo.js?k=2"></script>
-  <script src="../js/app.js?k=2"></script>
-  <script src="../js/sahifa1.js?k=2"></script>
-  <script src="../js/sahifa2.js?k=2"></script>
+  <script src="../js/obhavo.js?k=3"></script>
+  <script src="../js/app.js?k=3"></script>
+  <script src="../js/sahifa1.js?k=3"></script>
+  <script src="../js/sahifa2.js?k=3"></script>
 </body>
 </html>

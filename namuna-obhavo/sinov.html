@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>Sinov</title><body style="font-family:sans-serif;margin:8px;background:#ddd"><pre id="n">...</pre><div id="d" style="display:flex;gap:10px;flex-wrap:wrap"></div><script>
+<!doctype html><meta charset="utf-8"><title>Sinov</title><body style="font-family:sans-serif;margin:8px;background:#ddd"><pre id="n">...</pre><div id="d" aria-hidden="true" style="display:flex;gap:10px;flex-wrap:wrap"></div><script>
 const q=new URLSearchParams(location.search),K=(q.get("w")||"320,360,390,430").split(","),H=q.get("bal")||520,p=q.get("p")||"h=yolgon";
 const kut=ms=>new Promise(r=>setTimeout(r,ms));
 async function bir(w,p,ol){const f=document.createElement("iframe");f.style.cssText=`width:${w}px;height:${H}px;border:0;background:#fff;flex:none`;f.src="index.html?"+p;d.appendChild(f);for(let i=0;i<60;i++){await kut(250);try{if(f.contentWindow.App&&f.contentWindow.App.men&&f.contentDocument.getElementById("obhavo"))break}catch(e){}}await kut(1200);
