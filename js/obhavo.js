@@ -48,8 +48,8 @@
   function chiz() {
     const b = document.getElementById("obhavo"); if (!b) return;
     const h = hozir();
-    b.hidden = !h; if (!h) return;
-    b.innerHTML = `${rasm(h.rasm)}<b>${h.t}</b>${h.matn ? `<span>${esc(h.matn)}</span>` : ""}`;
+    b.hidden = !h; b.parentNode.classList.toggle("obh-bor", !!h); if (!h) return;
+    b.innerHTML = `${rasm(h.rasm)}<b>${h.t}</b>${h.matn ? `<span>${esc(h.matn)}</span>` : ""}<small>${JOY}</small>`;
     b.title = `${JOY}: ${h.t}${h.matn ? ", " + h.matn.toLowerCase() : ""}`; b.setAttribute("aria-label", "Ob-havo. " + b.title);
   }
 
