@@ -57,7 +57,7 @@
   const foiz = x => typeof x === "number" ? Math.round(x * 100) + "%" : "—";
   const bosh = s => String(s || "?").trim().split(/\s+/).slice(0, 2).map(x => x[0] || "").join("").toUpperCase();
   const bugunK = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  const TOLOV = { toladi: ['green', "To'ladi"], qarz: ['red', "Qarz"], reestr: ['violet', "Reestr"] };
+  const TOLOV = { toladi: ['green', "To'ladi"], qarz: ['red', "Qarz"], reestr: ['violet', "Reestr"], kut: ['amber', "Qarzi tasdiq kutmoqda"], zarar: ['gray', "Zararga o'tgan"] };
   const tolovPill = t => { const x = TOLOV[t] || ['gray', t]; return `<span class="pill ${x[0]}">${x[1]}</span>`; };
 
   function toast(matn, tur) {

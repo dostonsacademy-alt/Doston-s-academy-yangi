@@ -340,7 +340,7 @@
       <p class="small muted m-foot">${j.markazTel ? `Savollar bo'lsa: <a href="tel:${esc(j.markazTel)}">${esc(j.markazTel)}</a> · ` : ""}<a href="#" id="yana">Farzand qo'shish</a> · <a href="#" id="kursY">Kursga yozilish</a></p>`);
     if (window.Bayram) Bayram.mini(el);
     el.querySelectorAll("[data-f]").forEach(b => b.onclick = () => farzand(Number(b.dataset.f), ""));
-    el.querySelector("#oy").onchange = e => farzand(j.id, e.target.value === j.joriy ? "" : e.target.value);
+    el.querySelector("#oy").onchange = e => farzand(j.id, e.target.value);
     el.querySelector("#sozB").onclick = sozlama;
     el.querySelector("#yana").onclick = e => { e.preventDefault(); tanlov(false); };
     el.querySelector("#kursY").onclick = e => { e.preventDefault(); kursYoz(); };

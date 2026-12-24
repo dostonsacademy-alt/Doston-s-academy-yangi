@@ -98,9 +98,9 @@
 | `amallar_jurnali` | kim, jadval, amal, eski, yangi, vaqt |
 
 **Avtomatik hisob (bazadagi funksiyalar)** — o'quvchining narxi, guruh tarixi, to'lovi yoki reestr davomati o'zgarsa, faqat **o'sha o'quvchi** qayta hisoblanadi (millisekundlar):
-1. `oylik_hisob`: butun oy faol — to'liq narx (chegirma yaxlitlanadi); oy o'rtasida kelgan/ketgan — darslar soniga mutanosib; ketgan oyi — 0; reestr — narx × kelgan ÷ rejadagi darslar.
+1. `oylik_hisob`: butun oy faol — to'liq narx (chegirma yaxlitlanadi); oy o'rtasida kelgan/ketgan — darslar soniga mutanosib; ketgan oyi — narx × kelgan darslari ÷ oydagi darslar (2026-12 dan, oldingi oylar 0; 53-qism); reestr — narx × kelgan ÷ rejadagi darslar.
 2. `tolov_taqsimot`: avval eski qarz, keyin eng eski oy (FIFO); ortgani — avans; o'qituvchi ulushi faqat tushgan puldan, o'sha oyni o'qitgan ustozga.
-3. Ketgan o'quvchining to'lanmagan qarzi — avtomatik zarar.
+3. Ketgan o'quvchining to'lanmagan qarzi — qarzdorlardan chiqadi va «tasdiq kutmoqda» bo'lib turadi; admin tasdiqlagandagina zarar (53-qism).
 
 > Bular hozirgi Moliya v11.0 qoidalari bilan **aynan bir xil** bo'lishi shart. Ko'chirishdan keyin har o'quvchi va o'qituvchi summasi solishtiriladi (6-bo'lim).
 
