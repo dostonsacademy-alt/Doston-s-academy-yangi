@@ -109,6 +109,12 @@
     try { return await yubor(i.value); }
     catch (e) { if (e.kod !== "PIN_XATO") throw e; i.value = ""; x.textContent = e.message; i.focus(); return null; }
   }
+  // Tasdiqlash oynasi PIN bilan: yubor(pin, oyna) muvaffaqiyatli tugasa javobi qaytadi, yopilsa — null
+  const pinTasdiq = o => new Promise(res => {
+    let r = null;
+    modal({ sarl: o.sarl || "Tasdiqlang", html: o.html + pinMaydon(), yopildi: () => res(r),
+      tugmalar: [{ matn: "Yopish" }, { matn: o.ha || "Tasdiqlash", cls: "pri", f: async m => { if (o.tekshir) o.tekshir(m); r = await pinBilan(m, pin => o.yubor(pin, m)); return !!r; } }] });
+  });
   const farq = (a, b, f) => a === b ? `<span class="muted">${f(a)}</span>` : `<span style="white-space:nowrap"><span class="muted" style="text-decoration:line-through">${f(a)}</span> <b>${f(b)}</b></span>`;   // eski → yangi
   function tasdiq(matn, ha) {
     return new Promise(res => modal({ sarl: "Tasdiqlang", html: `<p style="margin:0">${matn}</p>`, tugmalar: [{ matn: "Bekor" , f: () => res(false) }, { matn: ha || "Ha", cls: "pri", f: () => res(true) }], yopildi: () => res(false) }));
@@ -168,5 +174,5 @@
     const kun = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), farq = Math.round((kun(h) - kun(t)) / 864e5);
     return farq === 0 ? "bugun " + hm : farq === 1 ? "kecha " + hm : `${String(t.getDate()).padStart(2, "0")}.${String(t.getMonth() + 1).padStart(2, "0")}.${t.getFullYear()} ${hm}`;
   };
-  window.UI = { pul, amalKalit, vaqtN, esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, OYLAR, foiz, bosh, bugunK, tolovPill, toast, pinMaydon, pinBilan, farq, modal, tasdiq, qiy, chiziq, ustun };
+  window.UI = { pul, amalKalit, vaqtN, esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, OYLAR, foiz, bosh, bugunK, tolovPill, toast, pinMaydon, pinBilan, pinTasdiq, farq, modal, tasdiq, qiy, chiziq, ustun };
 })();
