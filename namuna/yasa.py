@@ -3,6 +3,7 @@ import sys,os,shutil,re
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); O=sys.argv[1]; shutil.rmtree(O,ignore_errors=True)
 for d in('js','css','img/bayram'): os.makedirs(f'{O}/{d}')
 for f in('api','ui','bayram','app','sahifa1','sahifa2','mini'): shutil.copy(f'{R}/js/{f}.js',f'{O}/js/')
+m=open(f'{O}/js/mini.js').read(); open(f'{O}/js/mini.js','w').write(m.replace('../img/','img/'))
 for f in('app','mini','bayram'): shutil.copy(f'{R}/css/{f}.css',f'{O}/css/')
 for f in('logo.png','belgi.png'): shutil.copy(f'{R}/img/{f}',f'{O}/img/')
 for f in os.listdir(f'{R}/img/bayram'): shutil.copy(f'{R}/img/bayram/{f}',f'{O}/img/bayram/')

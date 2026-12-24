@@ -81,7 +81,7 @@ html[data-bayram="xotira"] .by-tasma { height: 3px; background: linear-gradient(
 html[data-bayram] .content { flex: 1 0 auto; }
 .by-etak { position: relative; flex: none; width: 100%; aspect-ratio: 2000 / 220; min-height: 112px; max-height: 240px; margin-top: 12px; background: var(--by-etak) 100% 100% / cover no-repeat; pointer-events: none; overflow: hidden; }
 
-html[data-bayram] .side .brand { margin: -18px -12px 6px; padding: 16px 20px 18px; color: var(--by-m); background: linear-gradient(90deg, rgba(var(--by-r), .96), rgba(var(--by-r), .84) 60%, rgba(var(--by-r), .3)), var(--by-kichik) 100% 78% / cover no-repeat; }
+html[data-bayram] .side .brand { margin: -18px -12px 6px; padding: 16px 20px 18px; color: var(--by-m); background: linear-gradient(90deg, rgba(var(--by-r), .96), rgba(var(--by-r), .88) 66%, rgba(var(--by-r), .4)), var(--by-kichik) 100% 78% / cover no-repeat; }
 html[data-bayram] .side .brand small { color: inherit; }
 html[data-bayram] .side .brand small:not(.by-brend) { display: none; }
 .by-brend { opacity: .95; line-height: 1.35; margin-top: 2px; } .by-brend b { color: var(--by-u); font-size: inherit !important; letter-spacing: 0 !important; }
