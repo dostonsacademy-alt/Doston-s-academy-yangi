@@ -229,6 +229,7 @@
     const el = document.getElementById("sahifa");
     if (!el || !App.men) return;
     const y = yol();
+    App.qadam = (App.qadam || 0) + 1;   // har o'tishda oshadi: eski (sekin kelgan) javob yangi sahifa / oy ustiga chizilmasin
     App.joriyYol = location.hash;
     document.querySelectorAll(".nav a[data-h]").forEach(a => a.classList.toggle("on", a.dataset.h === (y.nom === "bosh" ? "#/" : y.h) || (y.nom === "jurnal" && a.dataset.h === "#/davomat") || (y.nom === "oquvchi" && a.dataset.h === "#/oquvchilar")));
     document.querySelector(".app").classList.remove("menu");
@@ -241,14 +242,17 @@
     const f = App.sahifalar[y.nom];
     if (!f) { el.innerHTML = `<div class="empty">Sahifa topilmadi. <a href="#/">Bosh sahifa</a></div>`; return; }
     window.scrollTo(0, 0);
+    const q0 = App.qadam;
     try { await f(el, y.arg, y.q); }
     catch (e) {
       if (e.kod === "KIRISH") return;
-      if (App.joriyYol !== location.hash) return;
+      if (App.joriyYol !== location.hash || q0 !== App.qadam) return;
       el.innerHTML = `<div class="card"><div class="empty">${ic("alert")}<p><b>Xato:</b> ${esc(e.message)}</p><button class="btn" onclick="App.route()">Qayta urinish</button></div></div>`;
     }
   }
   App.route = route;
+  // «?yangi=1» — oynani bir marta ochadi: saqlangach sahifa yangilanganda qayta ochilmasin
+  App.yangiOlib = () => { const h = location.hash.replace(/([?&])yangi=1&?/, "$1").replace(/[?&]$/, ""); history.replaceState(null, "", h); App.joriyYol = location.hash; };
   App.qobiq = qobiq;
   App.yol = yol;
   window.addEventListener("hashchange", route);
@@ -257,11 +261,11 @@
   App.yukla = async (el, amal, p, chiz) => {
     p = Object.assign({}, p || {});
     if (p.oy === undefined || p.oy === "") p.oy = App.oy;
-    const kalit = amal + JSON.stringify(p || {}) + API.sifatida, joy = location.hash;
+    const kalit = amal + JSON.stringify(p || {}) + API.sifatida, qadam = App.qadam;
     const k = API.kesh(kalit);
     if (k) chiz(k); else el.innerHTML = `<div class="loading"><span class="spin"></span> Yuklanmoqda…</div>`;
     const j = await API.soro(amal, p, { kesh: kalit });
-    if (joy !== location.hash) return j;
+    if (qadam !== App.qadam) return null;   // foydalanuvchi boshqa sahifaga yoki boshqa oyga o'tib ketgan
     if (!k || JSON.stringify(k) !== JSON.stringify(j)) chiz(j);
     if (j.yangilandi) sinxYoz(j.yangilandi);
     return j;

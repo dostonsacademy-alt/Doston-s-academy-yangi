@@ -1,17 +1,43 @@
 # Kamchiliklar va tavsiyalar
 
+## 🟢 To'liq tekshiruv (24.12) — baza 52-qism, sayt v55
+Tuzatildi (sinovlar: `supabase/tests/14_tuzatishlar.sql` va brauzer). **Jonli bazaga 52-qism yurgizilmaguncha baza qismi ishlamaydi.**
+* Kelajak edu bo'sh javob bersa oy davomati va reestr puli o'chib ketardi — endi rad etiladi.
+* Aralash guruhda Kelajak belgisi darsni «o'tilgan» qilib, oddiy bolalar ota-onasiga yolg'on «bugun kelmadi» ketardi.
+* Internet uzilib qayta bosilsa to'lov / oylik / xarajat / davlat to'lovi ikki marta yozilardi — endi bir marta (`amalKalit`).
+* Summa vergul bilan (200,000) yozilsa qarz 0 bo'lib qolardi — barcha summa maydonlari bitta qoida bilan o'qiladi (`UI.pul`).
+* PIN xeshi saytdan o'qilardi; 5 xatodan keyin ham to'g'ri PIN o'tardi.
+* Jurnal: internet uzilsa belgilar yo'qolardi — endi saqlab turib, o'zi qayta yuboradi; ilova fonga ketsa darhol yozadi.
+* Guruh kunlari oy o'rtasida o'zgarsa o'tgan kunlarga soxta dars yaratilardi. Moliyada boshqa maydon saqlansa keyingi oyga yozilgan narx o'chardi.
+* Reestr: hali kelmagan darslar ota-onaga «kelmadi» ko'rinardi; vazifa belgisi davomat manbasini buzardi; kelgusi darslarga belgi yozilardi.
+* Davomat % belgilanmagan darslarni hisoblamasdi; kelgusi sanali to'lov qabul qilinardi; o'qituvchisiz guruh puli hisobot jamisida yo'q edi.
+
+Jonli baza tekshiruvi (24.12, faqat o'qib):
+* Jonli funksiyalar, jadvallar, ruxsatlar va cron 0001–0051 bilan bir xil. Pul yozuvlari butun: taqsimot, balans va oylik hisob bir-biriga mos.
+* Kelajak edu ba'zan chala ro'yxat beradi (masalan 44 o'rniga 16 qator, 04, 07, 10, 11-dekabr) va 03.12 da 3 marta bo'sh javob berdi —
+  endi ikkalasi ham to'liq ma'lumotni o'chirmaydi (chala javob 2 soat uzluksiz takrorlansa — qabul qilinadi).
+* Markaz telefoni bazada bitta ortiqcha raqam bilan turibdi — endi sozlamalarda tekshiriladi. Jurnalga PIN xeshi yozilmaydi.
+* K1: Fizika davomati endi kelyapti (4 bola); faol reestr o'quvchilarning hammasi Kelajak edu bilan moslangan.
+* Bu fayl ochiq repoda — o'quvchilar ismi o'rniga kod yoziladi.
+
+Ochiq:
+* K1 (quyida) — qolgan qismi (qatorlar qaysi guruhniki) Kelajak edu Guruhlar ma'lumotisiz aniqlanmaydi.
+* Qaror kerak: guruh o'qituvchisi oy o'rtasida almashsa butun oy ulushi yangi o'qituvchiga o'tadi, saytdagi yozuv esa «keyingi oylar» deydi.
+* Bot Telegram javobini tekshirmaydi — yetib bormagan xabar ham «yuborildi» bo'lib qoladi.
+* Noto'g'ri yozilgan oylikni saytda bekor qilib bo'lmaydi.
+
 ## 🔴 Kelajak edu — navbatdagi tuzatish (03.12)
 
 ### K1. Davomat API to'garakni noto'g'ri beradi — bir fandagi guruhlar bo'linib, Fizika yo'qoladi
 * Kuzatildi (dekabr):
-  * **Javlonbayeva Gulira'no** (Kelajak edu'da: Yosh matematiklar + Fizika kursi) — `GetAllStudentAttendances` 2 qator beradi,
+  * **1-bola** (Kelajak edu'da: Yosh matematiklar + Fizika kursi) — `GetAllStudentAttendances` 2 qator beradi,
     **ikkalasi ham «Yosh matemtatiklar»** (Se-Pay-Sha va Du-Chor-Ju). Fizika umuman kelmaydi.
     Kelajak edu → Guruhlar → Fizika: u **3-guruhda** («Fizika kursi», Chor-Ju-Du 17:30, 2 o'quvchi) — demak Du-Chor-Ju qatori aslida Fizika.
     Noyabrda 5 qator (3 YM + 2 Fizika) kelgan edi.
-  * **Atamuratov Shohruzbek** — 4 qator: YM ×2 + Rus tili ×2 (Se-Pay-Sha / Du-Chor-Ju). Bir xil kunli qatorlarning davomati **aynan bir xil**
+  * **2-bola** — 4 qator: YM ×2 + Rus tili ×2 (Se-Pay-Sha / Du-Chor-Ju). Bir xil kunli qatorlarning davomati **aynan bir xil**
     → API bolaning guruhlarini to'garaklariga ko'paytirib (2 × 2) beradi.
   * Shu sabab saytda bir fan 2–3 qatorga bo'linadi («kunlar bo'yicha»), reestr xabarlarida bir bola ikki marta chiqadi
-    (Mirjonov Bunyodbek / Behruz — Rus tili ham, YM ham).
+    (aka-uka ikki bola — Rus tili ham, YM ham).
 * Sabab (bizda): kengaytma (`kengaytma/ichki.js`) `studentGroupId` ni olmaydi; `kelajak_yukla` to'garakni qatordagi `extraActivityId` dan oladi —
   u esa ishonchsiz.
 * Tuzatish rejasi:
@@ -23,8 +49,8 @@
   3. Bir xil (bola, guruh) nusxalari tashlanadi; **bir to'garakda 2–3 guruh bo'lsa — saytda bitta qator** (jamlanadi).
      ✅ 03.12 qilindi (sayt v50): Kelajak edu sahifasida bir to'garak — bitta qator; kelgan kunlar bir martadan, reja (13 / 14) dan oshmaydi.
      Alohida ko'rinadi faqat admin kunlar bo'yicha har xil fanimizga biriktirgan bo'lsa. Pul (kelajak_yozilish) oldindan shunday edi.
-     Hali ochiq: Fizika (Gulira'no, 3-guruh Du-Chor-Ju) davomat API'sida umuman kelmaydi. 03.12 tekshiruv: shu guruhdagi Farangizda ham yo'q,
-     boshqa Fizika guruhlaridagi bolalarda (Kalandarov Rustam, Sobirjonova Xayotxon) — bor (davomat olingan). Taxmin: Kelajak edu guruhni
+     Hali ochiq: Fizika (1-bola, 3-guruh Du-Chor-Ju) davomat API'sida umuman kelmaydi. 03.12 tekshiruv: shu guruhdagi yana bir bolada ham yo'q,
+     boshqa Fizika guruhlaridagi bolalarda (ikki bola) — bor (davomat olingan). Taxmin: Kelajak edu guruhni
      davomat olingandan keyingina beradi. **Kutilmoqda**: 3-guruhda davomat olingach chiqmasa — guruhlar ro'yxatini olish (K1, 1–2-band).
   4. Bizda yo'q to'garak (Fizika) — «Fanga qo'shish» taklifi.
 
@@ -53,7 +79,7 @@
    Sozlamalar → «Zaxira nusxa»: «Hozir yuborish», «Kompyuterga yuklab olish». Tiklash — `docs/ZAXIRA.md`.
    Kechki bot xabarlari soati endi Sozlamalardagi «Kechki xabarlar soati» (BOT_KUNLIK_SOAT, hozir 20) bo'yicha.
 4. 🟡 **Ma'lumotlar**: 2 ta reestr bolada JSHSHIR yo'q (13/15 yozilgan); 2 ta o'quvchida narx yo'q; 30 ta o'quvchida ota-ona telefoni yo'q
-   (ota-ona botga raqam bilan ulana olmaydi); M-1038 / I-1110 (Abdullayev Shohruz / Shohruzbek) — bitta bola bo'lsa birlashtirish (formada JSHSHIR orqali).
+   (ota-ona botga raqam bilan ulana olmaydi); M-1038 / I-1110 — bitta bola bo'lsa birlashtirish (formada JSHSHIR orqali).
 5. 🟡 **Noyabrni yopish**: Kelajak edu'da bolalarni fanlarga biriktirish → davlat to'lovini yozish → «Oyni yopish».
 6. 🟡 **Asosiy kompyuter**: Kelajak edu kengaytmasini o'rnatish + yangi kalit.
 7. 🟡 **O'tish kuni**: eski Google jadvallar va Apps Script triggerlarini o'chirish (sayt allaqachon Supabase'da ishlayapti) — tasdiqlash kerak.
@@ -65,7 +91,7 @@
 
 ## 01.12 da bajarildi
 * ✅ Bot tokeni (Vault nomi).
-* ✅ Ketib-qaytganlar hisobi (Afruza I-1058, Ziyoda I-1076, Kamron I-1051, Rejabboy M-1016).
+* ✅ Ketib-qaytganlar hisobi (I-1058, I-1076, I-1051, M-1016).
 * ✅ Zarar yopilgan oyda har qayta hisoblashda ustma-ust qo'shilardi (I-1067 noyabr: 200 000 → keyingi kecha 400 000 bo'lardi).
 * ✅ Oyni yopish — faqat admin tasdig'i bilan; yopilgan oyga tegishli davomat, test, narx, a'zolik, to'lov sanasi, xarajat o'zgarmaydi.
 * ✅ Yuqorida oy tanlovi — barcha sahifalar tanlangan oyni ko'rsatadi; yopilgan oy — faqat ko'rish.
@@ -93,14 +119,14 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
 * Tuzatildi (01.12): to'g'ri nom bilan qayta qo'yildi. Tekshirildi: getMe ok, menyu tugmasi → sayt → `mini/`, imzo tekshiruvi ishlaydi.
 * ⚪ Hozirgi bot vaqtinchalik (`@asasdassddasd_bot`). Doimiy bot ochilsa — faqat Vault'dagi tokenni almashtirish kifoya.
 
-## ✅ 0. Ketib, qaytib kelgan o'quvchilar — noyabr hisobi 0 (Afruza va yana 5 kishi) — tuzatildi 01.12 (0016)
+## ✅ 0. Ketib, qaytib kelgan o'quvchilar — noyabr hisobi 0 (I-1058 va yana 5 kishi) — tuzatildi 01.12 (0016)
 * Sabab: guruh tarixida «ketdi» yozuvi bor, keyin o'sha/boshqa guruhga qaytgan. `hisobla()` «ketgan oyi — 0» qoidasini
   oxirgi «ketdi» bo'yicha qo'llaydi — qaytib kelganini hisobga olmaydi.
-* Ta'sir (noyabr hozir 0): I-1058 Karimboyeva Afruza (7-guruh, 01–03.11 ketdi → 03.11 qaytdi, to'lagan 200 000 dekabrga o'tib ketgan,
-  o'qituvchi noyabr ulushida yo'q); I-1076 Bekchonova Ziyoda; M-1016 Saidov Rejabboy; I-1051 Mamatsopyev Kamron;
+* Ta'sir (noyabr hozir 0): I-1058 (7-guruh, 01–03.11 ketdi → 03.11 qaytdi, to'lagan 200 000 dekabrga o'tib ketgan,
+  o'qituvchi noyabr ulushida yo'q); I-1076; M-1016; I-1051;
   I-1035, I-1116 (narxi yo'q).
 * Tuzatish: «ketgan oyi — 0» faqat **qaytib kelmagan** bo'lsa; qaytgan bo'lsa — darslar soniga mutanosib.
-  Kutilgan noyabr: Afruza 200 000 (to'langan), Ziyoda ~230 000, Kamron ~130 000, Rejabboy ~130 000.
+  Kutilgan noyabr: I-1058 200 000 (to'langan), I-1076 ~230 000, I-1051 ~130 000, M-1016 ~130 000.
 * Noyabr yopilgan — qayta ochish kerak (4-band bilan birga).
 
 ## 🔴 2. Bot — faqat ota-onalar uchun (yangi qaror, 01.12)
@@ -143,7 +169,7 @@ Holat: 01.12.2026. Belgilar: ✅ tuzatildi · 🔴 muhim · 🟡 o'rtacha · ⚪
 * 4 ta faol o'quvchida narx yo'q: M-1040, I-1122, I-1116, I-1035 (oldin 7 ta edi).
 * 29 ta faol o'quvchida ota-ona telefoni yo'q → ota-ona botga raqam bilan ulana olmaydi (ism yozib, admin tasdig'i bilan bo'ladi).
   Ko'pi: 1-guruh (7), 7-guruh (5), Diyorbek (4).
-* M-1038 «Abdullayev Shohruz» va I-1110 «Abdullayev Shohruzbek» — telefon bir xil: bitta bola bo'lsa birlashtirish.
+* M-1038 va I-1110 — telefon bir xil: bitta bola bo'lsa birlashtirish.
   (Qolgan bir xil telefonlilar — aka-uka/opa-singil, to'g'ri.)
 
 ## 🟡 7. README va eski repo

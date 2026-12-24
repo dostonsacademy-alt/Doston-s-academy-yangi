@@ -1,6 +1,6 @@
 /* Sahifalar 2: Reestr, To'lovlar, Qarzdorlar, Hisobotlar, O'qituvchilar, Oyligim, Xodimlar, Sozlamalar, Amallar, Profil */
 (function () {
-  const { esc, ic, som, ming, oyNomi, sana, foiz, tolovPill, toast, modal, tasdiq, qiy } = UI;
+  const { esc, ic, som, ming, oyNomi, sana, foiz, tolovPill, toast, modal, tasdiq, qiy, pul, amalKalit } = UI;
   const S = App.sahifalar;
   const oySel = (oylar, oy, id) => `<select class="inp" id="${id || "oySel"}" style="width:auto">${oylar.slice().reverse().map(o => `<option value="${o}" ${o === oy ? "selected" : ""}>${oyNomi(o)}</option>`).join("")}</select>`;
   const oyBog = el => { const s = el.querySelector("#oySel"); if (s) s.onchange = () => App.oyQoy(s.value); };   // sahifadagi oy = yuqoridagi tanlov
@@ -67,7 +67,7 @@
         const jami = qat.reduce((s, x) => s + Number(x.summa), 0), bank = Number((el.querySelector("#dBank").value || "").replace(/\D/g, "")) || 0;
         if (!qat.length) throw new Error("Hech kimga summa yozilmagan");
         if (!(await tasdiq(`<b>${oyNomi(d.oy)}</b> uchun ${qat.length} ta bolaga jami <b>${som(jami)}</b> «Davlat» to'lovi yoziladi.${bank ? `<br>Bankka tushgan: <b>${som(bank)}</b> · farq: <b style="color:${bank - jami ? "var(--red)" : "var(--green)"}">${som(bank - jami)}</b>` : ""}`, "Ha, yozilsin"))) return false;
-        const j = await API.soro("davlatTolov", { oy: d.oy, sana: el.querySelector("#dSana").value, bank: bank || "", izoh: el.querySelector("#dIzoh").value, qatorlar: qat });
+        const j = await API.soro("davlatTolov", amalKalit(m, { oy: d.oy, sana: el.querySelector("#dSana").value, bank: bank || "", izoh: el.querySelector("#dIzoh").value, qatorlar: qat }));
         API.keshTozala(); toast(`Yozildi: ${j.soni} ta bola · ${som(j.jami)}`, "ok"); App.route(); } }] });
     let d;
     const yukla = async oy => {
@@ -107,7 +107,8 @@
   S.reestrjadval = async (el, arg, q) => {
     let d = null, guruhF = q.g || "", tanl = q.id || "";
     const KQ = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
-    const yukla = async () => { d = await API.soro("reestrJadval", { oy: q.oy || App.oy }); chiz(); if (tanl) { const r = d.qatorlar.find(x => x.id === tanl); if (r) setTimeout(() => batafsil(r), 50); tanl = ""; } };
+    const qadam = App.qadam;
+    const yukla = async () => { const j = await API.soro("reestrJadval", { oy: q.oy || App.oy }); if (qadam !== App.qadam) return; d = j; chiz(); if (tanl) { const r = d.qatorlar.find(x => x.id === tanl); if (r) setTimeout(() => batafsil(r), 50); tanl = ""; } };
     // 1 keldi, 0 kelmadi, 2 hali belgilanmagan. Kelajak edu oylarida — faqat Kelajak'dan tushgan belgi; kelajak kunlarda ✕ chiqmaydi
     const holat = (r, k) => { const c = r.k[k]; if (!c) return null; const kel = `${d.oy}-${String(k).padStart(2, "0")}` > d.bugun;
       return c[0] === true ? 1 : c[0] === false ? 0 : !d.kelajak && !kel && c[1] ? 0 : 2; };
@@ -174,7 +175,7 @@
       if (sel) {
         sel.onchange = () => { mm.el.querySelector("#rtW").style.display = sel.value === "boshqa" ? "" : "none"; };
         mm.el.querySelector("#rtB").onclick = async e => {
-          const b = e.currentTarget, v = sel.value === "boshqa" ? mm.el.querySelector("#rtI").value.replace(/\s/g, "") : sel.value;
+          const b = e.currentTarget, v = sel.value === "boshqa" ? (() => { try { return pul(mm.el.querySelector("#rtI").value); } catch (x) { return ""; } })() : sel.value;
           if (sel.value === "boshqa" && !(Number(v) >= 10000)) return toast("Summani so'mda yozing (masalan 560000)", "err");
           b.disabled = true;
           try { const j = await API.soro("reestrTarif", { id: r.id, tarif: v }); API.keshTozala(); toast(`Tarif: ${som(j.tarif)} · bu oy: ${som(j.summa || 0)}`, "ok"); mm.yop(); tanl = r.id; await yukla(); tanl = ""; }
@@ -212,8 +213,8 @@
   // ============================================================ TO'LOVLAR
   S.tolovlar = async (el, arg, q) => {
     const f = { s: "", oy: q.oy || App.oy };
-    await App.yukla(el, "tolovlar", {}, d => chiz(d));
-    if (q.yangi) tanlaVaTol();
+    const d0 = await App.yukla(el, "tolovlar", {}, d => chiz(d));
+    if (q.yangi && d0) { App.yangiOlib(); tanlaVaTol(); }
     function chiz(d) {
       const bugun = UI.bugunK(), bk = d.kassa[bugun] || {}, jamiB = Object.values(bk).reduce((a, x) => a + x, 0);
       const oy = f.oy || d.joriy, oyK = {};
@@ -359,7 +360,7 @@
         <div class="fld"><label>Summa (so'm)</label><input class="inp num" id="xs" inputmode="numeric" placeholder="3000000"></div>
         <div class="fld full"><label>Izoh</label><input class="inp" id="xi" placeholder="Masalan: noyabr ijarasi"></div></div>`,
       tugmalar: [{ matn: "Bekor" }, { matn: "Yozish", cls: "ok", f: async m => {
-        await API.soro("xarajatQosh", { oy: f.oy, turi: qiy(m, "#xt"), summa: qiy(m, "#xs"), izoh: qiy(m, "#xi") });
+        await API.soro("xarajatQosh", amalKalit(m, { oy: f.oy, turi: qiy(m, "#xt"), summa: pul(qiy(m, "#xs")), izoh: qiy(m, "#xi") }));
         API.keshTozala(); toast("Xarajat yozildi", "ok"); foydaChiz(w, oy); } }] });
     w.querySelectorAll("[data-xb]").forEach(b => b.onclick = () => modal({ sarl: "Xarajatni bekor qilish", html: `<p style="margin-top:0">Xarajat o'chirilmaydi — «bekor» deb belgilanadi.</p><div class="fld"><label>Sababi</label><input class="inp" id="xbs"></div>`,
       tugmalar: [{ matn: "Yopish" }, { matn: "Bekor qilish", cls: "pri", f: async m => { await API.soro("xarajatBekor", { id: Number(b.dataset.xb), sabab: qiy(m, "#xbs") }); API.keshTozala(); toast("Bekor qilindi", "ok"); foydaChiz(w, oy); } }] }));
@@ -383,9 +384,10 @@
           <div class="form"><div class="fld"><label>Summa (so'm)</label><input class="inp" id="os" inputmode="numeric" value="${o.qoldiq > 0 ? o.qoldiq : ""}"></div>
           <div class="fld"><label>Qaysi oy uchun</label>${oySel(d.oylar, App.oy, "oo")}</div><div class="fld full"><label>Izoh</label><input class="inp" id="oi"></div></div>`,
           tugmalar: [{ matn: "Bekor" }, { matn: "Berildi", cls: "ok", f: async m => {
-            const s = Math.round(Number(qiy(m, "#os").replace(/\s/g, "")));
+            const s = pul(qiy(m, "#os"));
+            if (!(s > 0)) throw new Error("Summani yozing");
             if (!(await tasdiq(`${esc(o.ism)} ga <b>${som(s)}</b> oylik berildi — yozilsinmi?`))) return false;
-            const r = await API.soro("oylikBer", { ism: o.ism, summa: s, oy: qiy(m, "#oo"), izoh: qiy(m, "#oi") });
+            const r = await API.soro("oylikBer", amalKalit(m, { ism: o.ism, summa: s, oy: qiy(m, "#oo"), izoh: qiy(m, "#oi") }));
             API.keshTozala(); toast("Yozildi. " + (r.xabar || ""), "ok"); App.route(); } }] }); });
       el.querySelectorAll("[data-tah]").forEach(b => b.onclick = () => { const o = top(b.dataset.tah);
         modal({ sarl: o.ism, html: `<div class="form"><div class="fld"><label>Ulush %</label><input class="inp" id="ou" inputmode="numeric" value="${o.ulush}"></div><div class="fld"><label>Telefon</label><input class="inp" id="ot" value="${esc(o.tel)}"></div>
@@ -554,7 +556,7 @@
       tugmalar: [{ matn: "Bekor" }, { matn: ha ? "Qabul qilish va yuborish" : "Rad etish va yuborish", cls: ha ? "ok" : "danger", f: async el => {
         const p = { id: x.id, ha, xat: qiy(el, "#kx") };
         if (ha) Object.assign(p, { fish: qiy(el, "#kf"), guruh: qiy(el, "#kg"), reestr: qiy(el, "#kr") === "1",
-          narx: qiy(el, "#kn").replace(/\s/g, ""), jshshir: qiy(el, "#kj"), qosh: qiy(el, "#kq") });
+          narx: qiy(el, "#kr") === "1" ? "" : pul(qiy(el, "#kn")), jshshir: qiy(el, "#kj"), qosh: qiy(el, "#kq") });
         let r;
         for (let i = 0; i < 3 && !r; i++) {   // bir xil ismli o'quvchi / bitta bolani birlashtirish — so'raydi
           try { r = await API.soro("kursHal", p); }
@@ -674,7 +676,7 @@
   // ============================================================ PROFIL
   S.profil = async el => {
     const m = App.men, f = m.foy;
-    el.innerHTML = `<h1 class="page">Profil</h1><p class="sub">${esc(f.ism)} · ${f.rol === "admin" ? "Administrator" : "O'qituvchi (" + esc(f.oqituvchi) + ")"} · login: ${esc(f.login)}</p>
+    el.innerHTML = `<h1 class="page">Profil</h1><p class="sub">${esc(f.ism)} · ${f.rol === "admin" ? "Administrator" : f.rol === "kassir" ? "Kassir" : "O'qituvchi (" + esc(f.oqituvchi) + ")"} · login: ${esc(f.login)}</p>
       <div class="grid g2"><div class="card"><div class="card-h"><h3>Parolni o'zgartirish</h3></div><div class="card-b"><div class="stack">
         <div class="fld"><label>Joriy parol</label><input class="inp" type="password" id="pe" autocomplete="current-password"></div>
         <div class="fld"><label>Yangi parol</label><input class="inp" type="password" id="py" autocomplete="new-password" placeholder="kamida 6 belgi"></div>

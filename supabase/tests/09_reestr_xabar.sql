@@ -64,6 +64,8 @@ select case when (select soni from public.reestr_ketma('2026-12-10') where yozil
 select case when (select count(*) from public.reestr_ketma('2026-12-10') where yozilish_id in (962, 963)) = 0 then 'PASS' else 'FAIL' end || '  kelganlar ketma-ket ro''yxatida yo''q';
 
 -- 23:00 — sinxron bo'lmagan kun: oxirgi ma'lumot bilan, ogohlantirish bilan
+-- (sinxron vaqti haqiqiy soatdan olinadi — sinov sanasiga moslanadi, aks holda sinov 10.12.2026 dan keyin yiqilardi)
+update public.kelajak_sinx set vaqt = '2026-12-10 07:00+00';
 select set_config('app.soat', '23', true) \g /dev/null
 select public.reestr_soatlik() \g /dev/null
 select case when b.malumot ->> 'ogoh' like 'Kelajak edu kechqurun yangilanmadi%' then 'PASS' else 'FAIL' end || '  23:00: sinxronsiz — ogohlantirish bilan'

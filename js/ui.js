@@ -101,6 +101,21 @@
   function tasdiq(matn, ha) {
     return new Promise(res => modal({ sarl: "Tasdiqlang", html: `<p style="margin:0">${matn}</p>`, tugmalar: [{ matn: "Bekor" , f: () => res(false) }, { matn: ha || "Ha", cls: "pri", f: () => res(true) }], yopildi: () => res(false) }));
   }
+  // Yozilgan summa → butun son: "200 000", "200.000", "200,000" ham 200000. Tushunarsiz bo'lsa — xato (jim 0 / 200 bo'lib ketmaydi)
+  const pul = v => {
+    const s = String(v == null ? "" : v).replace(/[\s\u00a0\u202f]/g, "");
+    if (s === "") return "";
+    if (/^-?\d{1,3}([.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, ""));
+    if (/^-?\d+$/.test(s)) return Number(s);
+    throw new Error(`Summa tushunarsiz: «${v}». Faqat raqam bilan yozing, masalan 200000`);
+  };
+  // Pul yoziladigan so'rovga takrorlanmas kalit: internet uzilib qayta bosilsa, baza ikkinchi marta yozmaydi (52-qism).
+  // Bitta oynada shu ma'lumot — shu kalit; summa yoki boshqa maydon o'zgarsa — yangi kalit
+  const amalKalit = (oyna, p) => {
+    if (!oyna.kalit) oyna.kalit = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    let h = 5381; for (const c of JSON.stringify(p)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0;
+    return Object.assign({}, p, { amalKalit: oyna.kalit + "-" + h.toString(36) });
+  };
   const qiy = (el, sel) => { const x = el.querySelector(sel); return x ? (x.type === "checkbox" ? x.checked : x.value.trim()) : ""; };
 
   // Chiziqli diagramma: seriyalar [{ nom, rang, nuqta: [{x, y}], uzuq }]
@@ -141,5 +156,5 @@
     const kun = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), farq = Math.round((kun(h) - kun(t)) / 864e5);
     return farq === 0 ? "bugun " + hm : farq === 1 ? "kecha " + hm : `${String(t.getDate()).padStart(2, "0")}.${String(t.getMonth() + 1).padStart(2, "0")}.${t.getFullYear()} ${hm}`;
   };
-  window.UI = { vaqtN, esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, OYLAR, foiz, bosh, bugunK, tolovPill, toast, modal, tasdiq, qiy, chiziq, ustun };
+  window.UI = { pul, amalKalit, vaqtN, esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, OYLAR, foiz, bosh, bugunK, tolovPill, toast, modal, tasdiq, qiy, chiziq, ustun };
 })();
