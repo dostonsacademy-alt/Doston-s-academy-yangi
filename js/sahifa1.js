@@ -471,7 +471,7 @@
   };
 
   // Oy hisobi yonidagi izoh: ketgan oyi qanday chiqqani, narx, yopilgan oy
-  const hisobIzoh = (t, x) => x.oy === "ESKI" ? "tizimdan oldingi" : [x.jami ? `${x.kel} / ${x.jami} dars` : "", t.reestr ? "" : x.narx ? `narx ${ming(x.narx)}${Number(x.cheg) > 0 ? ` − ${Number(x.cheg)}%` : ""}` : "narx yozilmagan"].filter(Boolean).join(" · ");
+  const hisobIzoh = (t, x) => x.oy === "ESKI" ? "tizimdan oldingi" : [x.jami ? `${x.kel} / ${x.jami} dars` : "", t.reestr ? "" : x.narx ? `narx\u00a0${ming(x.narx).replace(/\s/g, "\u00a0")}${Number(x.cheg) > 0 ? ` − ${Number(x.cheg)}%` : ""}` : "narx yozilmagan"].filter(Boolean).join(" · ");
   const qolganB = x => x.qoldi > 0 ? `<b style="color:var(--red)">${ming(x.qoldi)}</b>` : x.kut > 0 ? `<b style="color:var(--amber)">${ming(x.kut)}</b>` : x.zarar > 0 ? `<span class="muted">zarar ${ming(x.zarar)}</span>` : "—";
   App.hisobIzoh = hisobIzoh;
 
