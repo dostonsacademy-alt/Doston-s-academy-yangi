@@ -344,3 +344,4 @@ html.pwa-mumkin .btn.pwa-ornat { display: inline-flex !important; justify-conten
 .oy-t .num { white-space: nowrap; }
 @media (max-width: 640px) { .oy-t th, .oy-t td { padding-left: 6px; padding-right: 6px; } .oy-t th:first-child, .oy-t td:first-child { padding-left: 0; } }
 details.card:not([open]) > summary.card-h { padding-bottom: 16px; border-bottom: 0; }
+.dchip.olinmagan { border-bottom: 3px solid var(--amber); }

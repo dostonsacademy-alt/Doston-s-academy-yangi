@@ -39,7 +39,7 @@
       const tez = A ? [["#/tolovlar?yangi=1", "wallet", "To'lov qabul qilish"], ["#/oquvchilar?yangi=1", "plus", "O'quvchi qo'shish"], ["#/davomat", "cal", "Davomat"], ["#/qarzdorlar", "alert", "Qarzdorlar"]]
         : [["#/davomat", "cal", "Davomat belgilash"], ["#/oquvchilar", "grad", "O'quvchilarim"], ["#/oyligim", "wallet", "Mening oyligim"]];
       const bugunlar = d.bugungi.length ? d.bugungi.map(g => `<a class="list-item" href="${jurnalH(g.fan, g.guruh)}"><span class="ic ${g.belgilandi ? "green" : "blue"}">${ic(g.belgilandi ? "check" : "clock")}</span>
-          <div class="tx"><b>${esc(g.guruh)} · ${esc(g.fan)}</b><span>${esc(g.vaqt || "—")} · ${esc(g.oqt || "o'qituvchisiz")} · ${g.soni} o'quvchi${g.belgilandi ? " · belgilandi" : ""}</span></div><span class="chev">${ic("chev")}</span></a>`).join("")
+          <div class="tx"><b>${esc(g.guruh)} · ${esc(g.fan)}</b><span>${esc(g.vaqt || "—")} · ${esc(g.oqt || "o'qituvchisiz")} · ${g.soni} o'quvchi${g.belgilandi ? " · davomat olindi" : g.reestrKeldi ? ` · <b style="color:var(--amber)">davomat olinmagan</b> (reestr: ${g.reestrKeldi} ta keldi)` : ""}</span></div><span class="chev">${ic("chev")}</span></a>`).join("")
         : `<div class="list-item"><div class="tx"><span>Bugun dars yo'q</span></div></div>`;
       let h = `<div class="card hero salom" style="margin-bottom:16px;background:linear-gradient(120deg,var(--blue-bg),var(--panel) 60%)">
         <h1 class="page" style="font-size:24px">${salom()}, ${esc((m.foy.ism || "").split(" ")[0])}!</h1>
@@ -178,13 +178,14 @@
     let tab = q.tab || "dav", darsI = -1, d = null;
     const qadam = App.qadam, shuYerda = () => qadam === App.qadam;
     const tegildi = new Set();   // shu oynada belgi qo'yilgan darslar
-    // Dars o'tilganmi: saytda kamida bittasi «keldi». Kelajak edu'dan tushgan belgi (reestr) yetarli emas — faqat guruhda oddiy o'quvchi
-    // bo'lmasa yoki o'qituvchi shu darsga belgi qo'ygan bo'lsa (bazadagi dars_otildi bilan bir xil)
+    // Dars olinganmi (bazadagi dars_otildi bilan bir xil): ustoz oddiy o'quvchilardan kamida bittasini «Keldi» desa yoki «Hech kim kelmadi» ni bossa.
+    // Kelajak edu'dan tushgan reestr belgisi yetarli emas — faqat guruhda oddiy o'quvchi bo'lmasa
     const otdiF = i => {
       const x = d.darslar[i]; if (!x || !x.ochiq) return false;
+      if (!tegildi.has(i)) return !!x.otdi;
       let K = false, oddiy = false;
       for (const r of d.qatorlar) { const v = r.D[i]; if (kelajakR(r)) K = K || v === 1; else if (v === 1) return true; else if (v !== null) oddiy = true; }
-      return K && (!oddiy || !!x.otdi || tegildi.has(i));
+      return !!x.olindi || (K && !oddiy);
     };
     const navbat = new Map();   // "id|c" → { id, c, v }
     let taymer = null, saqlanmoqda = false, uzildi = 0;
@@ -233,7 +234,15 @@
     }
 
     const kelajakR = r => d.kelajak && r.reestr;   // bu oydan reestr davomati Kelajak edu'dan
-    const kelMatn = i => { const a = d.qatorlar.filter(r => !kelajakR(r) && r.D[i] !== null); return `Keldi: ${a.filter(r => r.D[i] === 1).length} / ${a.length}`; };
+    const oddiyF = i => d.qatorlar.filter(r => !kelajakR(r) && r.D[i] !== null);
+    // Ikki qism alohida: ustoz davomati va Kelajak edu'dan tushgan reestr
+    const holatMatn = i => {
+      const x = d.darslar[i], a = oddiyF(i), k = d.qatorlar.filter(r => kelajakR(r) && r.D[i] !== null), kel = q => q.filter(r => r.D[i] === 1).length;
+      const ustoz = !a.length ? "" : !otdiF(i) ? `<span class="pill amber">${ic("alert")} Davomat hali olinmagan</span>`
+        : x.olindi && !kel(a) ? `<span class="pill green">${ic("check")} Davomat olindi: hech kim kelmadi</span>` : `<span class="pill green">${ic("check")} Davomat olindi: ${kel(a)} / ${a.length} keldi</span>`;
+      const reestr = k.length ? `<span class="pill violet">Reestr (Kelajak edu): ${kel(k)} / ${k.length} keldi</span>` : "";
+      return ustoz + reestr || "Hali hech kim belgilanmagan";
+    };
     const kelajakT = r => `<button class="tg" disabled title="Reestr davomati Kelajak edu'dan olinadi">K ${r.K && r.K[1] ? `${r.K[0]}/${r.K[1]}` : "—"}</button>`;
     // reestr: Kelajak edu'dan ketma-ket tushgan belgi (o'zgartirib bo'lmaydi)
     const kelajakD = (qat, i) => { const v = qat.D[i];
@@ -268,14 +277,15 @@
       if (tab === "dav") {
         const x = d.darslar[darsI] || {}, otdi = otdiF(darsI), dt = x.sana ? new Date(x.sana + "T00:00") : null;
         h += `<div class="dars-chips">${d.darslar.map((s, i) => { const dd = s.sana ? new Date(s.sana + "T00:00") : null;
-          return `<button class="dchip ${i === darsI ? "on" : ""} ${s.ochiq ? "" : "yopiq"} ${otdiF(i) ? "otdi" : ""} ${s.sana === d.bugun ? "bugun" : ""}" data-dars="${i}"><b>${dd ? dd.getDate() : "?"}</b><small>${s.sana === d.bugun ? "bugun" : dd ? KUNQ[dd.getDay()] : ""}</small></button>`; }).join("")}</div>`;
+          return `<button class="dchip ${i === darsI ? "on" : ""} ${s.ochiq ? "" : "yopiq"} ${otdiF(i) ? "otdi" : s.ochiq ? "olinmagan" : ""} ${s.sana === d.bugun ? "bugun" : ""}" data-dars="${i}"><b>${dd ? dd.getDate() : "?"}</b><small>${s.sana === d.bugun ? "bugun" : dd ? KUNQ[dd.getDay()] : ""}</small></button>`; }).join("")}</div>`;
         h += `<div class="card"><div class="card-h" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px">
           <div style="flex:1"><h3>${dt ? `${dt.getDate()}-${UI.OYLAR[dt.getMonth()].toLowerCase()}, ${KUN[dt.getDay()].toLowerCase()}` : "Dars"}</h3>
-          <p id="kelSoni">${x.ochiq ? (otdi ? kelMatn(darsI) : "Hali hech kim belgilanmagan") : "Bu dars hali ochilmagan — dars kuni soat 07:00 da ochiladi"}</p></div>
-          ${x.ochiq ? `<button class="btn sm" id="hammaKeldi">${ic("check")} Hammasi keldi</button>` : ""}</div>
+          <div id="kelSoni" class="small muted" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${x.ochiq ? holatMatn(darsI) : "Bu dars hali ochilmagan — dars kuni soat 07:00 da ochiladi"}</div></div>
+          ${x.ochiq ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="hammaKeldi">${ic("check")} Hammasi keldi</button>${x.olindi ? `<button class="btn sm" id="hechKim" data-v="0">«Hech kim kelmadi» ni qaytarish</button>`
+            : !otdi && oddiyF(darsI).length ? `<button class="btn sm" id="hechKim" data-v="1">${ic("x")} Hech kim kelmadi</button>` : ""}</div>` : ""}</div>
           ${x.ochiq ? `<div class="jbosh"><span>Keldi</span><span>Vazifa</span></div>` : ""}${x.ochiq ? d.qatorlar.map((r, k) => `<div class="jrow ${r.faol ? "" : "soya"}" data-id="${esc(r.id)}"><span class="n">${r.faol ? k + 1 : ""}</span><div class="nm"><b>${esc(r.ism)}</b>${r.reestr ? '<span class="pill violet" style="font-size:11px;padding:1px 7px">reestr</span> ' : ""}${!r.faol ? `<span class="small faint izoh">${esc(r.belgi || "ketgan")}</span>` : ""}</div>
             ${holatD(r, darsI, otdi)} ${holatV(r, darsI)}</div>`).join("") : `<div class="empty">${ic("lock")}<p>Dars ochilgach shu yerda belgilaysiz.</p></div>`}
-        </div><p class="small muted" style="margin-top:10px">Dars «o'tilgan» hisoblanadi, agar kamida bitta o'quvchi «Keldi» deb belgilansa. Boshqa guruhga o'tgan va ketganlar oy oxirigacha ro'yxat oxirida xira ko'rinadi, keyingi oydan chiqmaydi. «—» — o'quvchi o'sha kuni bu guruhda emas edi.</p>`;
+        </div><p class="small muted" style="margin-top:10px">Davomat ustoz kamida bitta o'quvchini «Keldi» deb belgilaganda olingan hisoblanadi, shundan keyin qolganlar «Kelmadi» bo'ladi.${d.kelajak && d.qatorlar.some(r => r.reestr) ? " Kelajak edu'dan tushgan reestr belgisi (K) buni o'zgartirmaydi." : ""} Hech kim kelmagan bo'lsa, «Hech kim kelmadi» ni bosing. Boshqa guruhga o'tgan va ketganlar oy oxirigacha ro'yxat oxirida xira ko'rinadi, keyingi oydan chiqmaydi. «—» — o'quvchi o'sha kuni bu guruhda emas edi.</p>`;
       } else if (tab === "test") {
         const och = d.testlar.filter(t => t.max > 0 && t.ochiq !== false);
         h += `<div class="grid g-main"><div class="card"><div class="card-h"><h3>Test ballari</h3><p>${och.length ? "Ballni yozing — o'zi saqlanadi. Natija rasmi botga yuboriladi." : "Hali ochilgan test yo'q"}</p></div>
@@ -324,18 +334,30 @@
       const tgBos = b => {
         const row = b.closest(".jrow"), id = row.dataset.id, r = d.qatorlar.find(x => x.id === id), x = d.darslar[darsI], D = b.dataset.t === "D";
         const arr = D ? r.D : r.V, v = arr[darsI] === 1 ? 0 : 1, oldin = otdiF(darsI);
-        arr[darsI] = v; tegildi.add(darsI); qoy(id, D ? x.d : x.v, v === 1);
+        arr[darsI] = v; tegildi.add(darsI); if (D && v === 1) x.olindi = false; qoy(id, D ? x.d : x.v, v === 1);
         if (otdiF(darsI) !== oldin) { chiz(); st("O'zgarish bor…"); return; }   // dars "o'tilgan" bo'ldi/bo'lmadi — boshqa qatorlar ham o'zgaradi
         const t = document.createElement("div"); t.innerHTML = D ? holatD(r, darsI, otdiF(darsI)) : holatV(r, darsI);
         const nb = t.firstElementChild; b.replaceWith(nb); nb.onclick = () => tgBos(nb);
-        const ks = el.querySelector("#kelSoni"); if (ks && otdiF(darsI)) ks.textContent = kelMatn(darsI);
+        const ks = el.querySelector("#kelSoni"); if (ks) ks.innerHTML = holatMatn(darsI);
       };
       el.querySelectorAll(".jrow .tg:not([disabled])").forEach(b => b.onclick = () => tgBos(b));
       const hk = el.querySelector("#hammaKeldi");
-      if (hk) hk.onclick = () => { const x = d.darslar[darsI]; d.qatorlar.forEach(r => { if (r.D[darsI] === 0 && r.faol && !kelajakR(r)) { r.D[darsI] = 1; qoy(r.id, x.d, true); } }); chiz(); st("O'zgarish bor…"); };
+      if (hk) hk.onclick = () => { const x = d.darslar[darsI]; tegildi.add(darsI); x.olindi = false; d.qatorlar.forEach(r => { if (r.D[darsI] === 0 && r.faol && !kelajakR(r)) { r.D[darsI] = 1; qoy(r.id, x.d, true); } }); chiz(); if (navbat.size) st("O'zgarish bor…"); };
+      const hech = el.querySelector("#hechKim");
+      if (hech) hech.onclick = async () => {
+        const x = d.darslar[darsI], v = hech.dataset.v === "1", n = oddiyF(darsI).length;
+        if (v && !(await tasdiq(`Bu darsga oddiy o'quvchilardan <b>hech kim kelmadimi</b>?<br><span class="small muted">${n} ta o'quvchi «Kelmadi» bo'ladi va dars o'tilgan hisoblanadi.${x.sana === d.bugun ? " Botga ulangan ota-onalarga kechqurun xabar boradi." : ""}</span>`, "Ha, hech kim kelmadi"))) return;
+        hech.disabled = true;
+        try {
+          await saqla();
+          const j = await API.soro("davomatOlindi", { fan, guruh, dars: x.d, olindi: v });
+          x.olindi = j.olindi; x.otdi = j.otdi; tegildi.delete(d.darslar.indexOf(x)); API.keshTozala();
+          if (shuYerda()) { chiz(); st(`${ic("check")} Saqlandi`, "var(--green)"); }
+        } catch (e) { hech.disabled = false; toast(e.message, "err"); }
+      };
       el.querySelectorAll("td.cl:not(.kj)").forEach(c => c.onclick = () => {
         const id = c.closest("tr").dataset.id, r = d.qatorlar.find(x => x.id === id), i = Number(c.dataset.i), arr = c.dataset.k === "D" ? r.D : r.V;
-        const oldin = otdiF(i); arr[i] = arr[i] === 1 ? 0 : 1; tegildi.add(i); qoy(id, Number(c.dataset.c), arr[i] === 1);
+        const oldin = otdiF(i); arr[i] = arr[i] === 1 ? 0 : 1; tegildi.add(i); if (c.dataset.k === "D" && arr[i] === 1) d.darslar[i].olindi = false; qoy(id, Number(c.dataset.c), arr[i] === 1);
         if (otdiF(i) !== oldin) { chiz(); st("O'zgarish bor…"); return; }
         const a = arr[i]; c.className = `cl ${c.dataset.k === "D" ? "t" + a : "v" + a}`; c.textContent = a ? "✓" : c.dataset.k === "D" && otdiF(i) ? "✗" : "○";
       });
