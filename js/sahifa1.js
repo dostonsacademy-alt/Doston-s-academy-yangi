@@ -579,7 +579,7 @@
           ${r.natija.map(x => qator(`${esc(x.ism)} <span class="small muted">${esc(x.id)}</span>`, `<span>${oylar(x).map(k => `<span style="display:block;white-space:nowrap"><span class="small muted">${oyNomi(k).split(" ")[0]}</span> ${farq(o(x.oldin, k).hisob, o(x.keyin, k).hisob, ming)}</span>`).join("")}</span>`, son(x.oldin), son(x.keyin))).join("")}
           ${bir ? "" : qator(`<b>Jami ${r.natija.length} ta</b>`, farq(jami(x => o(x, oy).hisob || 0, "oldin"), jami(x => o(x, oy).hisob || 0, "keyin"), ming), jm("oldin"), jm("keyin"))}</tbody></table></div>
           <p class="small muted" style="margin:12px 0 0">${r.yopiq ? `${oyNomi(oy)} yopiqligicha qoladi, faqat ${bir ? "shu o'quvchi" : "shu o'quvchilar"} qayta hisoblanadi. ` : ""}${faqat && oy !== J ? "Keyingi oylar narxi o'zgarmaydi." : faqat ? "" : "Narx shu oydan boshlab keyingi hamma oylarga yoziladi."}</p>
-          <div class="fld" style="margin-top:14px"><label for="nIz">Izoh (ixtiyoriy)</label><input class="inp" id="nIz" placeholder="Masalan: narx xato yozilgan"></div>${r.yopiq ? pinMaydon() : ""}`,
+          ${r.yopiq ? pinMaydon() : ""}<div class="fld" style="margin-top:14px"><label for="nIz">Izoh (ixtiyoriy)</label><input class="inp" id="nIz" placeholder="Masalan: narx xato yozilgan"></div>`,
         tugmalar: [{ matn: "Orqaga" }, { matn: "Saqlash", cls: "pri", f: async m => {
           const yubor = pin => API.soro("oyNarxSaqla", { oy, royxat, faqat, sabab: qiy(m, "#nIz"), pin });
           const j = r.yopiq ? await pinBilan(m, yubor) : await yubor();
@@ -611,7 +611,7 @@
         if (p.oldingi === undefined && p.cheg === undefined) { toast("O'zgarish yo'q"); return; }
         if (p.cheg !== undefined && App.yopiqmi(p.oy)) {   // yopiq oy: farq ko'rsatiladi, PIN so'raladi
           if (narx === "") throw new Error("Narxni yozing");
-          if (!(await App.narxKorish(p.oy, [{ id: t.id, narx, cheg: cheg || 0 }], m.querySelector("#mf").checked))) return false;
+          if (!(await App.narxKorish(p.oy, [{ id: t.id, narx, cheg: Number(cheg || 0) }], m.querySelector("#mf").checked))) return false;
           delete p.narx; delete p.cheg; delete p.oy;
           if (p.oldingi === undefined) { App.route(); return; }
         }
@@ -620,10 +620,12 @@
       } }]
     }).el;
     if (t.reestr) return;
-    const so = mm.querySelector("#mo"), mn = mm.querySelector("#mn"), my = mm.querySelector("#mYop"); let yozdi = false;
-    mn.oninput = () => { yozdi = true; };
+    const so = mm.querySelector("#mo"), mn = mm.querySelector("#mn"), my = mm.querySelector("#mYop"), mc = mm.querySelector("#mc"); let yozdi = false, yozdiC = false;
+    mn.oninput = () => { yozdi = true; }; mc.oninput = () => { yozdiC = true; };
     so.onchange = () => {
-      if (!yozdi) mn.value = (t.narx || {})[so.value] || "";   // tanlangan oyning o'z narxi
+      if (!yozdi) mn.value = (t.narx || {})[so.value] || "";   // tanlangan oyning o'z narxi va chegirmasi
+      const h = (t.oyHisob || []).find(x => x.oy === so.value);
+      if (!yozdiC) mc.value = h && h.cheg !== undefined ? h.cheg : t.cheg;
       my.style.display = App.yopiqmi(so.value) ? "" : "none"; my.querySelector("b").textContent = oyNomi(so.value) + " yopilgan";
     };
   }

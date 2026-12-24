@@ -95,7 +95,8 @@
     });
     document.addEventListener("keydown", esc_);
     document.body.appendChild(bg);
-    const f = bg.querySelector("input, select, textarea");
+    const pn = bg.querySelector("#amPin"), f = pn || bg.querySelector("input, select, textarea");
+    if (pn) pn.onkeydown = e => { const b = bg.querySelector(".modal-f .pri"); if (e.key === "Enter" && b && !b.disabled) b.click(); };
     if (f && !o.fokussiz) setTimeout(() => f.focus(), 30);
     return { el: bg, yop };
   }
@@ -108,7 +109,7 @@
     try { return await yubor(i.value); }
     catch (e) { if (e.kod !== "PIN_XATO") throw e; i.value = ""; x.textContent = e.message; i.focus(); return null; }
   }
-  const farq = (a, b, f) => a === b ? `<span class="muted">${f(a)}</span>` : `<span class="muted" style="text-decoration:line-through">${f(a)}</span> <b>${f(b)}</b>`;   // eski → yangi
+  const farq = (a, b, f) => a === b ? `<span class="muted">${f(a)}</span>` : `<span style="white-space:nowrap"><span class="muted" style="text-decoration:line-through">${f(a)}</span> <b>${f(b)}</b></span>`;   // eski → yangi
   function tasdiq(matn, ha) {
     return new Promise(res => modal({ sarl: "Tasdiqlang", html: `<p style="margin:0">${matn}</p>`, tugmalar: [{ matn: "Bekor" , f: () => res(false) }, { matn: ha || "Ha", cls: "pri", f: () => res(true) }], yopildi: () => res(false) }));
   }
