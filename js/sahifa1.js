@@ -525,7 +525,7 @@
           <tr><td class="muted">Qo'shilgan</td><td>${sana(t.qosh)}</td></tr>${A && t.reestr ? `<tr><td class="muted">JSHSHIR</td><td>${t.jshshir ? esc(t.jshshir) : '<span style="color:var(--red)">yozilmagan</span>'}</td></tr>` : ""}${t.ketgan ? `<tr><td class="muted">Ketgan</td><td>${sana(t.ketganSana)}</td></tr>` : ""}
           ${A ? `<tr><td class="muted">Boshlang'ich narx</td><td>${t.reestr ? "Reestr — davomatga qarab" : som(t.narx0)}</td></tr><tr><td class="muted">Chegirma</td><td>${t.cheg === "" ? "—" : t.cheg + "%"}</td></tr>` : ""}
           </tbody></table>
-          ${(t.tarix || []).length ? `<div class="small muted" style="margin:14px 0 6px">Guruh tarixi</div>${t.tarix.map(e => `<div style="display:flex;gap:10px;padding:5px 0"><span class="pill ${e[2] === "Faol" ? "green" : "gray"}">${sana(e[0])}</span><span>${esc(e[1] || "(guruhsiz)")} — ${esc(e[2])}</span></div>`).join("")}` : ""}
+          ${(t.tarix || []).length ? `<div class="small muted" style="margin:14px 0 6px;display:flex;align-items:center;gap:10px"><span>Guruh tarixi</span>${A && t.azolik ? `<button class="btn sm" id="tTar">${ic("edit")} Tuzatish</button>` : ""}</div>${t.tarix.map(e => `<div style="display:flex;gap:10px;padding:5px 0"><span class="pill ${e[2] === "Faol" ? "green" : "gray"}">${sana(e[0])}</span><span>${esc(e[1] || "(guruhsiz)")} — ${esc(e[2])}</span></div>`).join("")}` : ""}
         </div></div>
         <div class="card"><div class="card-h"><h3>Oylar bo'yicha</h3><p>${A ? "Hisob, to'langani va qolgani, so'mda" : "Davomat"}</p></div><div class="card-b tbl-wrap"><table class="tbl oy-t"><thead><tr><th>Oy</th>${A ? `<th class="r">Hisob</th><th class="r">To'langan</th><th class="r">Qolgan</th>` : ""}<th class="r">Davomat</th></tr></thead><tbody>
           ${A && t.oyHisob ? (t.oyHisob.map(x => `<tr><td>${x.oy === "ESKI" ? "Oldingi qarz" : oyNomi(x.oy)}${hisobIzoh(t, x) ? `<br><span class="small faint">${hisobIzoh(t, x)}</span>` : ""}</td>
@@ -549,6 +549,7 @@
       if (A) {
         el.querySelector("#tTol").onclick = () => App.tolovModal(t);
         el.querySelector("#tMol").onclick = () => moliyaModal(t, d);
+        const tr = el.querySelector("#tTar"); if (tr) tr.onclick = async () => { const o = await API.soro("oquvchilar", {}, { kesh: "oquvchilar{}" + API.sifatida }); tarixModal(t, o.guruhlar.filter(g => g.fan === t.fan).map(g => g.guruh)); };
         const tz = el.querySelector("#tZar"); if (tz) tz.onclick = () => App.zararTasdiq([t]);
         el.querySelector("#tTah").onclick = async () => {
           const o = await API.soro("oquvchilar", {}, { kesh: "oquvchilar{}" + API.sifatida });
@@ -589,6 +590,65 @@
       });
     });
   };
+
+  // Guruh tarixini tuzatish (58-qism): xato sana, xato «ketdi / qaytdi» juftligi, guruh almashgan kun. Saqlashdan oldin summalar farqi, keyin PIN
+  function tarixModal(t, guruhlar) {
+    const G = [...new Set([...guruhlar, ...t.azolik.map(a => a.g)])], kun = (s, n) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    let q = t.azolik.map(a => ({ id: a.id, g: a.g, b: a.b, t: a.t || "" }));
+    const m = modal({
+      sarl: `Guruh tarixi: ${t.ism}`, cls: "keng", fokussiz: true,
+      html: `<p class="small muted" style="margin-top:0">Har qator — o'quvchi shu guruhda o'qigan davr. «Gacha» bo'sh bo'lsa, hozir ham o'qiyapti.</p><div id="tQ"></div><button type="button" class="btn sm" id="tQosh" style="margin-top:12px">${ic("plus")} Qator qo'shish</button>`,
+      tugmalar: [{ matn: "Bekor" }, { matn: "Ko'rish va saqlash", cls: "pri", f: async () => {
+        if (!(await tarixKorish(t, q.map(x => ({ id: x.id || "", g: x.g, b: x.b, t: x.t }))))) return false;
+        App.route();
+      } }]
+    }).el;
+    const chiz = () => {
+      m.querySelector("#tQ").innerHTML = q.map((x, i) => {
+        const k = q[i + 1], bosh = k && x.t && k.b && k.b > kun(x.t, 1);
+        return `<div class="tarix-q" data-i="${i}">
+          <div class="fld"><label for="tg${i}">Guruh</label><select class="inp" id="tg${i}" data-k="g">${x.g ? "" : `<option value="">Tanlang</option>`}${G.map(g => `<option ${g === x.g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></div>
+          <div class="fld"><label for="tb${i}">Qaysi kundan</label><input class="inp" type="date" id="tb${i}" data-k="b" value="${x.b}"></div>
+          <div class="fld"><label for="tt${i}">Gacha</label><input class="inp" type="date" id="tt${i}" data-k="t" value="${x.t}"></div>
+          <button type="button" class="btn sm" data-del aria-label="${i + 1}-qatorni olib tashlash" style="height:42px" ${q.length < 2 ? "disabled" : ""}>${ic("x")}</button></div>
+          ${bosh ? `<div class="note" style="margin-top:10px;align-items:center"><div style="flex:1"><b>${sana(kun(x.t, 1))} – ${sana(kun(k.b, -1))}</b><p>Bu kunlarda guruhda emas deb yozilgan</p></div><button type="button" class="btn sm" data-oraliq="${i}" style="flex:none">Oraliqni olib tashlash</button></div>` : ""}`;
+      }).join("");
+      m.querySelectorAll("[data-k]").forEach(e => e.onchange = () => { q[e.closest("[data-i]").dataset.i][e.dataset.k] = e.value; chiz(); });
+      m.querySelectorAll("[data-del]").forEach(e => e.onclick = () => { q.splice(e.closest("[data-i]").dataset.i, 1); chiz(); });
+      m.querySelectorAll("[data-oraliq]").forEach(e => e.onclick = () => {   // bitta guruh bo'lsa ikki qator birlashadi, boshqa guruh bo'lsa keyingisi darhol boshlanadi
+        const i = Number(e.dataset.oraliq), k = q[i + 1];
+        if (k.g === q[i].g) { q[i].t = k.t; q.splice(i + 1, 1); } else k.b = kun(q[i].t, 1);
+        chiz();
+      });
+    };
+    m.querySelector("#tQosh").onclick = () => { const o = q[q.length - 1]; q.push({ g: "", b: o.t ? kun(o.t, 1) : "", t: "" }); chiz(); };
+    chiz();
+  }
+  async function tarixKorish(t, qator) {
+    const so = q => API.soro("tarixSaqla", Object.assign({ id: t.id, belgi: t.azolik, qator }, q)), r = await so({ tekshir: true });
+    const o = (x, k) => x.oylar[k] || {}, ul = x => Object.values(x.oylar).reduce((a, k) => a + Number(k.ulush || 0), 0);
+    const oylar = [...new Set([...Object.keys(r.oldin.oylar), ...Object.keys(r.keyin.oylar)])].sort().filter(k => (o(r.oldin, k).hisob || 0) !== (o(r.keyin, k).hisob || 0));
+    const satr = (nom, a, b) => `<tr><td>${nom}</td><td class="r num">${farq(a || 0, b || 0, ming)}</td></tr>`;
+    const eslatma = [
+      r.yopiq.length ? `${r.yopiq.map(oyNomi).join(", ")} yopiqligicha qoladi, faqat shu o'quvchining summasi qayta hisoblanadi.` : "",
+      ...r.bosliq.map(b => `${sana(b.b)} – ${sana(b.t)}: guruhda emas, bu kunlar hisoblanmaydi.`),
+      r.belgi ? `${r.belgi} ta darsda «Keldi» belgisi bor, lekin yozilgan sanalar bo'yicha o'sha kuni bu guruhda emas. Sanalarni tekshiring.` : "",
+      r.ketgan ? `Saqlansa, o'quvchi ${sana(r.ketgan)} dan ketgan hisoblanadi.` : t.ketgan ? "Saqlansa, o'quvchi yana faol bo'ladi." : ""].filter(Boolean);
+    return new Promise(res => {
+      let ok = false;
+      modal({
+        sarl: "Tekshirib oling", yopildi: () => res(ok),
+        html: `<table class="tbl"><tbody>${oylar.map(k => satr(`${oyNomi(k)} hisobi`, o(r.oldin, k).hisob, o(r.keyin, k).hisob)).join("") || `<tr><td colspan="2" class="muted">Oylik hisob o'zgarmaydi</td></tr>`}
+          ${satr("Qarz", r.oldin.qarz, r.keyin.qarz)}${satr("Avans", r.oldin.avans, r.keyin.avans)}${r.oldin.kut || r.keyin.kut ? satr("Zarar tasdig'ini kutmoqda", r.oldin.kut, r.keyin.kut) : ""}${satr("Ustoz ulushi", ul(r.oldin), ul(r.keyin))}</tbody></table>
+          ${eslatma.length ? `<div class="note" style="margin-top:14px">${ic("alert")}<div>${eslatma.map(x => `<p>${esc(x)}</p>`).join("")}</div></div>` : ""}
+          ${pinMaydon()}<div class="fld" style="margin-top:14px"><label for="tIz">Izoh (ixtiyoriy)</label><input class="inp" id="tIz" placeholder="Masalan: ketgan sana xato yozilgan"></div>`,
+        tugmalar: [{ matn: "Orqaga" }, { matn: "Saqlash", cls: "pri", f: async m => {
+          if (!(await pinBilan(m, pin => so({ pin, izoh: qiy(m, "#tIz") })))) return false;
+          ok = true; API.keshTozala(); toast("Guruh tarixi tuzatildi", "ok");
+        } }]
+      });
+    });
+  }
 
   function moliyaModal(t, d) {
     const mm = modal({

@@ -135,6 +135,9 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .inp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent); }
 .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .form .full { grid-column: 1 / -1; }
+.tarix-q { display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 10px; align-items: end; padding: 10px 0; }
+.tarix-q > * { min-width: 0; }
+@media (max-width: 640px) { .tarix-q { grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line2); } .tarix-q .fld:first-child { grid-column: 1; } .tarix-q [data-del] { grid-column: 2; grid-row: 1; justify-self: end; } }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
 .tabs button { border: 0; background: transparent; padding: 10px 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
 .tabs button.on { color: var(--blue); border-bottom-color: var(--blue); }
