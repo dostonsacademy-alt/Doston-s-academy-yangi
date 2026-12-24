@@ -283,7 +283,7 @@
               <b class="num" style="color:var(--red)">${som(t.qarz)}</b>${t.reestr ? "" : `<button class="btn ok sm" data-tol="${esc(t.id)}">${ic("plus")}</button>`}</div>`).join("")}</div>`;
         }).join("") || `<div class="card empty">${ic("check")} Qarzdor yo'q!</div>`;
         const kut = (d.kut || []).filter(t => !q.g || t.fan + "|" + t.guruh === q.g), kj = kut.reduce((a, t) => a + t.kut, 0);
-        if (kut.length || (d.zararlar || []).length) h += `<div class="head-row" id="kutB" style="margin-top:26px"><div><h2 style="margin:0;font-size:19px">Ketganlar: zarar tasdig'ini kutmoqda</h2><p class="sub" style="margin:4px 0 0">Yuqoridagi qarzga kirmaydi. Ketgan oyi: oylik narx × kelgan darslari ÷ oydagi darslar. Tasdiqlamaguningizcha zarar hisoblanmaydi.</p></div><div class="sp"></div>
+        if (kut.length || (d.zararlar || []).length) h += `<div class="head-row" id="kutB" style="margin-top:26px"><div><h2 style="margin:0;font-size:19px">${kut.length ? "Ketganlar: zarar tasdig'ini kutmoqda" : "Ketganlar"}</h2><p class="sub" style="margin:4px 0 0">${kut.length ? "Yuqoridagi qarzga kirmaydi. Ketgan oyi: oylik narx × kelgan darslari ÷ oydagi darslar. Tasdiqlamaguningizcha zarar hisoblanmaydi." : "Tasdiq kutayotgan qarz yo'q."}</p></div><div class="sp"></div>
             ${kut.length > 1 ? `<button class="btn" id="kutHam">Hammasini zararga o'tkazish</button>` : ""}</div>`;
         if (kut.length) h += `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>${kut.length} ta o'quvchi · ${som(kj)}</h3></div>
             ${kut.map(t => `<div class="list-item kut-q"><div class="tx"><b><a href="#/oquvchi/${encodeURIComponent(t.id)}" style="color:inherit">${esc(t.ism)}</a> <span class="faint small">${esc(t.id)}</span></b>
