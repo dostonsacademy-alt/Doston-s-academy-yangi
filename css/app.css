@@ -340,3 +340,4 @@ html.pwa-mumkin .btn.pwa-ornat { display: inline-flex !important; justify-conten
 .kut-t > div { display: flex; gap: 8px; }
 @media (max-width: 640px) { .kut-q { flex-direction: column; } .kut-t { width: 100%; display: flex; align-items: center; justify-content: space-between; } }
 .list-item .tx .kut-h b { display: inline; }
+#kutB { scroll-margin-top: 84px; }
