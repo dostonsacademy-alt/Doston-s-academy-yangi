@@ -710,6 +710,61 @@
     el.querySelector("#chq").onclick = () => API.chiqish();
   };
   // ============================================================ OYNI YOPISH (admin)
+  // Bir oyning narxlari: bir nechta o'quvchini ketma-ket tuzatish (yopiq oy yopiqligicha qoladi, PIN bilan)
+  S.oynarx = async (el, arg, q) => {
+    const oz = new Map(); let f = { s: "", g: "", q: false }, faqat = true;
+    await App.yukla(el, "oyNarx", { oy: q.oy }, d => {
+      oz.clear();
+      const guruhlar = [...new Set(d.royxat.map(x => x.fan + "|" + x.guruh))], oy = d.oy, boshqaOy = oy !== d.joriy;
+      el.innerHTML = `<a href="#/oyyopish?oy=${oy}" class="small">${ic("left")} Oyni yopish</a>
+        <div class="head-row" style="margin-top:8px"><div><h1 class="page">Oylik narxlar</h1><p class="sub" style="margin:0">${d.yopiq ? `${esc(d.nom)} yopiqligicha qoladi, faqat tuzatilgan o'quvchilar qayta hisoblanadi` : esc(d.nom)}</p></div><div class="sp"></div>${oySel(App.men.oylar, oy)}</div>
+        <div class="card"><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap"><input class="inp" id="nS" placeholder="Ism yoki ID" style="flex:1;min-width:180px">
+          <select class="inp" id="nG" style="width:auto"><option value="">Hamma guruh</option>${guruhlar.map(g => `<option value="${esc(g)}">${esc(g.split("|")[1])} · ${esc(g.split("|")[0])}</option>`).join("")}</select>
+          <label class="check"><input type="checkbox" id="nQ"> Faqat qarzi borlar</label></div>
+        <div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>O'quvchi</th><th>Guruh</th><th class="r">Narx</th><th class="r">Chegirma, %</th><th class="r">Hisob</th><th class="r">To'langan</th><th class="r">Qarz</th>${boshqaOy ? `<th class="r">${oyNomi(d.joriy).split(" ")[0]} narxi</th>` : ""}</tr></thead><tbody>
+          ${d.royxat.map((x, i) => `<tr data-i="${i}"><td class="first"><a href="#/oquvchi/${encodeURIComponent(x.id)}">${esc(x.ism)}</a> <span class="small muted">${esc(x.id)}${x.ketgan ? " · ketgan" : ""}</span></td><td data-l="Guruh">${esc(x.guruh)}</td>
+            <td class="r" data-l="Narx"><input class="inp num" data-n inputmode="numeric" aria-label="Narx: ${esc(x.ism)}" style="width:120px;height:36px;text-align:right" value="${x.narx == null ? "" : ming(x.narx)}"></td>
+            <td class="r" data-l="Chegirma, %"><input class="inp num" data-c inputmode="numeric" aria-label="Chegirma: ${esc(x.ism)}" style="width:64px;height:36px;text-align:right" value="${Number(x.cheg) || ""}" placeholder="0"></td>
+            <td class="r num" data-l="Hisob">${ming(x.hisob)}</td><td class="r num" data-l="To'langan">${x.tol ? ming(x.tol) : "—"}</td><td class="r num" data-l="Qarz">${x.qarz ? `<b style="color:var(--red)">${ming(x.qarz)}</b>` : "—"}</td>
+            ${boshqaOy ? `<td class="r num" data-l="${oyNomi(d.joriy).split(" ")[0]} narxi">${x.hozir == null ? "—" : ming(x.hozir)}</td>` : ""}</tr>`).join("") || `<tr><td colspan="8" class="empty">O'quvchi yo'q</td></tr>`}</tbody></table></div>
+          <div class="empty" id="nYoq" style="display:none">Topilmadi</div></div>
+        <div id="nPan" class="card" style="position:sticky;bottom:12px;margin-top:14px;display:none;z-index:5"><div class="card-b" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px">
+          <b id="nSon"></b>${boshqaOy ? `<div class="seg" id="nF"><button type="button" class="${faqat ? "on" : ""}" data-f="1">Faqat ${oyNomi(oy).split(" ")[0].toLowerCase()}</button><button type="button" class="${faqat ? "" : "on"}" data-f="">Keyingi oylarga ham</button></div>` : ""}
+          <div style="flex:1"></div><button class="btn" id="nBek">Bekor</button><button class="btn pri" id="nKor">Ko'rish va saqlash</button></div></div>`;
+      const satr = [...el.querySelectorAll("tr[data-i]")], pan = el.querySelector("#nPan"), tz = x => String(x).toLowerCase().replace(/[ʻʼ'`‘’]/g, "");
+      const elak = () => { let n = 0; satr.forEach(tr => { const x = d.royxat[tr.dataset.i], k = (!f.s || tz(x.ism + " " + x.id).includes(tz(f.s))) && (!f.g || f.g === x.fan + "|" + x.guruh) && (!f.q || x.qarz > 0 || oz.has(x.id)); tr.style.display = k ? "" : "none"; if (k) n++; }); el.querySelector("#nYoq").style.display = n || !satr.length ? "none" : ""; };
+      const holat = () => { pan.style.display = oz.size ? "" : "none"; el.querySelector("#nSon").textContent = `${oz.size} ta o'zgarish`; };
+      satr.forEach(tr => {
+        const x = d.royxat[tr.dataset.i], n = tr.querySelector("[data-n]"), c = tr.querySelector("[data-c]");
+        const ozgar = () => {
+          const nv = n.value.replace(/\D/g, ""), cv = c.value.replace(",", ".").trim();
+          const bir = nv === String(x.narx == null ? "" : x.narx) && Number(cv || 0) === Number(x.cheg || 0);
+          if (bir) oz.delete(x.id); else oz.set(x.id, { id: x.id, narx: nv, cheg: cv || 0, ism: x.ism });
+          tr.style.background = bir ? "" : "var(--blue-bg)"; holat();
+        };
+        n.oninput = c.oninput = ozgar;
+        n.onblur = () => { const v = n.value.replace(/\D/g, ""); n.value = v === "" ? "" : ming(Number(v)); };
+        n.onfocus = () => n.select();
+        n.onkeydown = e => { if (e.key !== "Enter") return; const k = satr.filter(z => z.style.display !== "none"), y = k[k.indexOf(tr) + 1]; if (y) y.querySelector("[data-n]").focus(); };   // Enter — keyingi o'quvchi
+      });
+      const nS = el.querySelector("#nS"), nG = el.querySelector("#nG"), nQ = el.querySelector("#nQ");
+      nS.value = f.s; nG.value = f.g; nQ.checked = f.q;
+      nS.oninput = () => { f.s = nS.value.trim(); elak(); }; nG.onchange = () => { f.g = nG.value; elak(); }; nQ.onchange = () => { f.q = nQ.checked; elak(); };
+      el.querySelector("#oySel").onchange = e => { location.hash = "#/oynarx?oy=" + e.target.value; };
+      el.querySelectorAll("#nF button").forEach(b => b.onclick = () => { faqat = !!b.dataset.f; el.querySelectorAll("#nF button").forEach(z => z.classList.toggle("on", z === b)); });
+      el.querySelector("#nBek").onclick = () => App.route();
+      el.querySelector("#nKor").onclick = async e => {
+        const b = e.currentTarget, r = [...oz.values()];
+        const bosh = r.find(x => x.narx === ""); if (bosh) return toast(`${bosh.ism}: narxni yozing`, "err");
+        const ch = r.find(x => !(Number(x.cheg) >= 0 && Number(x.cheg) <= 100)); if (ch) return toast(`${ch.ism}: chegirma 0 dan 100 gacha`, "err");
+        b.disabled = true;
+        try { if (await App.narxKorish(oy, r.map(x => ({ id: x.id, narx: Number(x.narx), cheg: Number(x.cheg) })), boshqaOy ? faqat : false)) App.route(); }
+        catch (x) { toast(x.message, "err"); }
+        b.disabled = false;
+      };
+      elak(); holat();
+    });
+  };
   S.oyyopish = async (el, arg, q) => {
     await App.yukla(el, "oyyopish", { oy: "-" }, d => {
       const qoldi = o => Math.max(o.hisob - o.zarar - o.tushgan, 0);
@@ -737,6 +792,7 @@
           <div style="display:flex;gap:8px;padding:0 20px 18px;flex-wrap:wrap">
             ${o.joriy ? "" : o.yopiq ? `<button class="btn sm" data-och="${o.oy}">${ic("lock")} Qayta ochish</button>`
               : `<button class="btn ${tayyor ? "pri" : ""}" data-yop="${o.oy}">${ic("lock")} ${esc(o.nom)} ni yopish</button>`}
+            <a class="btn sm" href="#/oynarx?oy=${o.oy}">${ic("wallet")} Narxlarni tuzatish</a>
             <a class="btn sm" href="#/hisobotlar?oy=${o.oy}">${ic("chart")} Hisobot</a></div></div>`;
       };
       el.innerHTML = `<div class="head-row"><div><h1 class="page">Oyni yopish</h1><p class="sub" style="margin:0">Tugagan oyni tekshirib, muzlatish</p></div></div>
@@ -745,7 +801,8 @@
             <p><b>Oy yopilsa — o'sha oy muzlatiladi:</b> davomat, vazifa, test ballari, narxlar, kelgan / ketgan / guruh almashgan sanalar va o'sha oy sanasi bilan to'lov yozish <b>o'zgartirilmaydi</b>. Har bir o'quvchining shu oy summasi (hisob) va o'qituvchisi qotib qoladi — keyin kimdir eski ma'lumotni tasodifan o'zgartirsa ham hisobotlar buzilmaydi.</p>
             <p><b>Nima o'zgarishda davom etadi:</b> kech kelgan to'lovlar (bugungi sana bilan yoziladi) — ular avval eng eski qarzni, ya'ni yopilgan oy qarzini ham yopadi; reestr puli davlatdan keyin tushsa ham shunday. O'qituvchi ulushi to'lov qaysi oy uchun bo'lsa, o'sha oyga yoziladi.</p>
             <p><b>Qachon yopish kerak:</b> oy tugagach, barcha darslar belgilangani va narxlar yozilganini tekshirib. Oy o'zi yopilmaydi — yopilmaguncha bosh sahifada eslatma turadi.</p>
-            <p><b>Xato topilsa:</b> «Qayta ochish» — sababi yozilib, amallar jurnaliga tushadi. Tuzatib, yana yopasiz.</p></div></details>
+            <p><b>Oylik narx xato bo'lsa:</b> oyni ochish shart emas. «Narxlarni tuzatish» da bir nechta o'quvchini birdan to'g'rilab, PIN bilan saqlaysiz.</p>
+            <p><b>Boshqa xato topilsa:</b> «Qayta ochish» — sababi yozilib, amallar jurnaliga tushadi. Tuzatib, yana yopasiz.</p></div></details>
         ${d.oylar.map(karta).join("")}`;
       el.querySelectorAll("[data-yop]").forEach(b => b.onclick = () => {
         const o = d.oylar.find(x => x.oy === b.dataset.yop), bel = o.belgilanmagan.reduce((a, x) => a + x.soni, 0);

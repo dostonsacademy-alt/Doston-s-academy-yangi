@@ -62,10 +62,11 @@
     try {
       const j = MINI ? await rpc("mini_soro", { p_init: initData(), p_amal: amal, p: arg })
                      : await rpc("sayt_" + amal.toLowerCase(), { p: arg });
+      if (j && j.pinXato) throw xato(j.pinXato, j.kod);   // muhim amalda PIN noto'g'ri: hech narsa saqlanmadi
       if (opt.kesh) { kesh[opt.kesh] = { t: Date.now(), j }; keshSaqla(); }
       return j;
     } catch (e) {
-      if (e.kod === "KIRISH") { if (MINI) { if (API.onMiniKirish) API.onMiniKirish(e); } else API.chiqdi(); throw e; }
+      if (e.kod === "KIRISH") { document.querySelectorAll(".modal-bg").forEach(x => x.remove()); if (MINI) { if (API.onMiniKirish) API.onMiniKirish(e); } else API.chiqdi(); throw e; }
       if ((e.kod === "PIN" || e.kod === "PIN_ORNAT") && API.pinKerak && !opt.pinsiz) {
         await API.pinKerak(e.kod);
         return soro(amal, p, opt);

@@ -99,6 +99,16 @@
     if (f && !o.fokussiz) setTimeout(() => f.focus(), 30);
     return { el: bg, yop };
   }
+  // Muhim amalda PIN qayta so'raladi: maydon va uni yuborish (xato bo'lsa — maydon ostida yoziladi, oyna yopilmaydi)
+  const pinMaydon = () => `<div class="fld" style="margin-top:14px;max-width:260px"><label for="amPin">PIN kodingiz</label><input class="inp pin-inp" id="amPin" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20"><span class="small" id="amPinX" style="color:var(--red)"></span></div>`;
+  async function pinBilan(m, yubor) {
+    const i = m.querySelector("#amPin"), x = m.querySelector("#amPinX");
+    x.textContent = "";
+    if (!/^\S{4,20}$/.test(i.value)) { x.textContent = "PIN kodni yozing"; i.focus(); return null; }
+    try { return await yubor(i.value); }
+    catch (e) { if (e.kod !== "PIN_XATO") throw e; i.value = ""; x.textContent = e.message; i.focus(); return null; }
+  }
+  const farq = (a, b, f) => a === b ? `<span class="muted">${f(a)}</span>` : `<span class="muted" style="text-decoration:line-through">${f(a)}</span> <b>${f(b)}</b>`;   // eski → yangi
   function tasdiq(matn, ha) {
     return new Promise(res => modal({ sarl: "Tasdiqlang", html: `<p style="margin:0">${matn}</p>`, tugmalar: [{ matn: "Bekor" , f: () => res(false) }, { matn: ha || "Ha", cls: "pri", f: () => res(true) }], yopildi: () => res(false) }));
   }
@@ -157,5 +167,5 @@
     const kun = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), farq = Math.round((kun(h) - kun(t)) / 864e5);
     return farq === 0 ? "bugun " + hm : farq === 1 ? "kecha " + hm : `${String(t.getDate()).padStart(2, "0")}.${String(t.getMonth() + 1).padStart(2, "0")}.${t.getFullYear()} ${hm}`;
   };
-  window.UI = { pul, amalKalit, vaqtN, esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, OYLAR, foiz, bosh, bugunK, tolovPill, toast, modal, tasdiq, qiy, chiziq, ustun };
+  window.UI = { pul, amalKalit, vaqtN, esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, OYLAR, foiz, bosh, bugunK, tolovPill, toast, pinMaydon, pinBilan, farq, modal, tasdiq, qiy, chiziq, ustun };
 })();
