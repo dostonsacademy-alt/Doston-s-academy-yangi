@@ -348,3 +348,34 @@ html.pwa-mumkin .btn.pwa-ornat { display: inline-flex !important; justify-conten
 @media (max-width: 640px) { .oy-t th, .oy-t td { padding-left: 6px; padding-right: 6px; } .oy-t th:first-child, .oy-t td:first-child { padding-left: 0; } }
 details.card:not([open]) > summary.card-h { padding-bottom: 16px; border-bottom: 0; }
 .dchip.olinmagan { border-bottom: 3px solid var(--amber); }
+
+/* Ob-havo (yuqori panel, js/obhavo.js) */
+.obhavo { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px 0 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--muted); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; flex: none; }
+.obhavo[hidden] { display: none; }
+.obhavo:hover { color: var(--text); }
+.obhavo b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.obhavo .i { width: 21px; height: 21px; }
+.obhavo .i path, .obhavo .i circle, .obh-oyna .i path, .obh-oyna .i circle { stroke: #8393a8; }
+.obhavo .i .q, .obh-oyna .i .q { stroke: #f0a010; } .obhavo .i .o, .obh-oyna .i .o { stroke: #7f8fd6; }
+.obhavo .i .y, .obh-oyna .i .y { stroke: #3b8be8; } .obhavo .i .k, .obh-oyna .i .k { stroke: #56aee0; stroke-width: 2.6; }
+.obh-oyna { display: flex; align-items: center; gap: 16px; } .obh-oyna .i { width: 60px; height: 60px; }
+.obh-oyna b { display: block; font-size: 32px; line-height: 1.15; } .obh-oyna span { color: var(--muted); }
+.obh-manba { margin: 16px 0 0; font-size: 12px; color: var(--muted); }
+.obhavo small { display: none; }
+.obhavo span { overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+/* Ob-havo ko'ringanda qidiruv maydoni torayadi, boshqa tugmalar joyida qoladi */
+@media (min-width: 601px) {
+  .top.obh-bor .sp { display: none; } .obhavo { margin-left: auto; }
+  .top.obh-bor .search { flex: 0 1 280px; min-width: 0; overflow: hidden; } .top.obh-bor .search .lbl { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 601px) and (max-width: 1300px) { .obhavo { padding: 0 8px 0 6px; gap: 4px; } .obhavo span { display: none; } }
+@media (max-width: 1440px) { .top.obh-bor .search kbd { display: none; } }
+@media (max-width: 1100px) { .top.obh-bor #kelajakChip { display: none; } }
+/* Telefonda tugmalar qatorida joy yo'q: ob-havo eng tepada alohida qator, sahifa surilganda yuqoriga chiqib ketadi */
+@media (max-width: 600px) {
+  .top.obh-bor { flex-wrap: wrap; top: -32px; } .top.obh-bor .sp { display: none; }
+  .obhavo { order: -1; flex: 0 0 100%; min-width: 0; justify-content: center; height: 24px; padding: 0; border: 0; background: none; }
+  .obhavo span, .obhavo small { min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; }
+  .obhavo small { display: block; font-size: 12px; flex-shrink: 1000; } .obhavo small::before { content: "·"; margin-right: 6px; }
+}
+@media (max-width: 350px) { .top.obh-bor { padding: 10px; gap: 8px 6px; } }

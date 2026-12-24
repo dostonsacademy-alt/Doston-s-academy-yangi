@@ -95,7 +95,7 @@
     });
     document.addEventListener("keydown", esc_);
     document.body.appendChild(bg);
-    const pn = bg.querySelector("#amPin"), f = pn || bg.querySelector("input, select, textarea");
+    const pn = bg.querySelector("#amPin"), f = bg.querySelector("input, select, textarea");
     if (pn) pn.onkeydown = e => { const b = bg.querySelector(".modal-f .pri"); if (e.key === "Enter" && b && !b.disabled) b.click(); };
     if (f && !o.fokussiz) setTimeout(() => f.focus(), 30);
     return { el: bg, yop };
