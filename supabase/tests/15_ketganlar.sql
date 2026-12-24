@@ -23,6 +23,7 @@ insert into public.narxlar (yozilish_id, oydan, narx, chegirma_foiz) select n, '
 create or replace function public.sayt_ctx(p jsonb) returns jsonb language sql as $$
   select case when current_setting('app.rol', true) = 'oqituvchi' then '{"rol":"oqituvchi","admin":false,"kassir":false,"xodim":"75000000-0000-0000-0000-000000000002","oqt":"75000000-0000-0000-0000-000000000002","login":"ustoz15","ism":"Ustoz"}'::jsonb
               else '{"rol":"superadmin","admin":true,"kassir":false,"xodim":"75000000-0000-0000-0000-000000000001","login":"admin15","ism":"Admin"}'::jsonb end $$;
+create or replace function public.amal_pin(p jsonb) returns jsonb language sql as $$ select null::jsonb $$;   -- PIN 20-sinovda
 create or replace function pg_temp.ok(b boolean, t text) returns text language sql as $$ select case when coalesce(b, false) then 'PASS' else 'FAIL' end || '  ' || t $$;
 create or replace function pg_temp.keldi(y int, kunlar text[], g int default 1) returns void language sql as $$
   insert into public.davomat (dars_id, yozilish_id, keldi) select d.id, y, true from public.darslar d where d.guruh_id = g and d.sana::text = any (kunlar) on conflict (dars_id, yozilish_id) do update set keldi = true $$;

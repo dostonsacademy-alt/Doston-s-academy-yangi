@@ -1,6 +1,6 @@
 /* Sahifalar 1: Bosh sahifa, Guruhlar, Davomat, Jurnal, O'quvchilar, O'quvchi */
 (function () {
-  const { esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, foiz, tolovPill, toast, modal, tasdiq, qiy, pul, amalKalit, pinMaydon, pinBilan, farq } = UI;
+  const { esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, foiz, tolovPill, toast, modal, tasdiq, qiy, pul, amalKalit, pinMaydon, pinBilan, pinTasdiq, farq } = UI;
   const S = App.sahifalar;
   const admin = () => App.men && App.men.admin;
   const jurnalH = (fan, guruh) => `#/jurnal/${encodeURIComponent(fan)}/${encodeURIComponent(guruh)}`;
@@ -175,7 +175,8 @@
 
   S.jurnal = async (el, arg, q) => {
     const fan = arg[0], guruh = arg[1];
-    let tab = q.tab || "dav", darsI = -1, d = null;
+    const f = App.filtr({ tab: q.tab || "dav" }, true);   // ochilgan bo'lim qaytganda ham o'sha
+    let tab = f.tab, darsI = -1, d = null;
     const qadam = App.qadam, shuYerda = () => qadam === App.qadam;
     const tegildi = new Set();   // shu oynada belgi qo'yilgan darslar
     // Dars olinganmi (bazadagi dars_otildi bilan bir xil): ustoz oddiy o'quvchilardan kamida bittasini «Keldi» desa yoki «Hech kim kelmadi» ni bossa.
@@ -325,7 +326,7 @@
     }
 
     function bog() {
-      el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; chiz(); if (tab === "test") testRoy(); });
+      el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = f.tab = b.dataset.tab; chiz(); if (tab === "test") testRoy(); });
       const os = el.querySelector("#oySel");
       if (os) os.onchange = () => App.oyQoy(os.value);
       el.querySelectorAll("[data-dars]").forEach(b => b.onclick = () => { darsI = Number(b.dataset.dars); chiz(); });
@@ -442,11 +443,11 @@
   App.oquvchiModal = oquvchiModal;
 
   S.oquvchilar = async (el, arg, q) => {
-    const f = { s: "", fan: "", g: q.g || "", holat: "Faol", tolov: "", reestr: q.reestr || "", maxsus: q.f || "" };
-    if (q.g) f.fan = q.g.split("|")[0];
+    const f0 = { s: "", fan: q.g ? q.g.split("|")[0] : "", g: q.g || "", holat: "Faol", tolov: "", reestr: q.reestr || "", maxsus: q.f || "" }, f = App.filtr(f0, !!(q.g || q.f || q.reestr));
     const d = await App.yukla(el, "oquvchilar", {}, dd => chiz(dd));
     if (q.yangi && d && d.admin) { App.yangiOlib(); oquvchiModal(d); }
     function chiz(d) {
+      if (!q.g && f.g && !d.guruhlar.some(g => g.fan + "|" + g.guruh === f.g)) f.g = "";   // eslab qolingan guruh endi yo'q
       const norm = s => String(s || "").toLowerCase().replace(/[ʻʼ'`‘’]/g, "");
       const tal = d.tal.filter(t => {
         if (f.maxsus === "narxsiz") return !t.ketgan && !t.reestr && !(Number((t.narx || {})[d.joriy]) > 0) && !(t.narx0 > 0);
@@ -471,6 +472,7 @@
           <select class="inp" id="fg"><option value="">Barcha guruhlar</option>${d.guruhlar.filter(g => !f.fan || g.fan === f.fan).map(g => `<option value="${esc(g.fan + "|" + g.guruh)}" ${g.fan + "|" + g.guruh === f.g ? "selected" : ""}>${esc(g.guruh)} · ${esc(g.fan)}</option>`).join("")}</select>
           <select class="inp" id="fh">${["Faol", "Ketgan", "Hammasi"].map(x => `<option ${x === f.holat ? "selected" : ""}>${x}</option>`).join("")}</select>
           <select class="inp" id="ft"><option value="">To'lov: hammasi</option><option value="toladi" ${f.tolov === "toladi" ? "selected" : ""}>To'lagan</option><option value="qarz" ${f.tolov === "qarz" ? "selected" : ""}>Qarzdor</option><option value="reestr" ${f.tolov === "reestr" ? "selected" : ""}>Reestr</option><option value="kut" ${f.tolov === "kut" ? "selected" : ""}>Ketgan: tasdiq kutmoqda</option><option value="zarar" ${f.tolov === "zarar" ? "selected" : ""}>Ketgan: zararga o'tgan</option></select>
+          ${f.s || f.fan || f.g || f.tolov || f.reestr || f.holat !== "Faol" ? `<button class="btn" id="fToz">${ic("x")} Filtrni tozalash</button>` : ""}
         </div>
         <div class="card"><div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>FISH</th><th>Fan · guruh</th><th>Holat</th><th>Telefon</th><th>To'lov</th>${d.admin ? `<th class="r">Qarz / avans</th>` : ""}<th class="r">Davomat (${UI.OYLAR[Number(App.oy.slice(5)) - 1].slice(0, 3)})</th></tr></thead><tbody>
         ${tal.map(t => `<tr class="click ${t.ketgan ? "ketgan" : ""}" data-id="${esc(t.id)}"><td class="first"><b>${esc(t.ism)}</b> <span class="faint small">${esc(t.id)}</span></td>
@@ -485,6 +487,7 @@
       el.querySelector("#ff").onchange = e => { f.fan = e.target.value; f.g = ""; chiz(d); };
       el.querySelector("#fg").onchange = e => { f.g = e.target.value; chiz(d); };
       el.querySelector("#fh").onchange = e => { f.holat = e.target.value; chiz(d); };
+      const tz = el.querySelector("#fToz"); if (tz) tz.onclick = () => { if (q.g || q.f || q.reestr) { App.filtrUnut(); location.hash = "#/oquvchilar"; return; } Object.assign(f, f0); chiz(d); };
       el.querySelector("#ft").onchange = e => { f.tolov = e.target.value; if ((f.tolov === "kut" || f.tolov === "zarar") && f.holat === "Faol") f.holat = "Ketgan"; chiz(d); };
       el.querySelectorAll("tr[data-id]").forEach(r => r.onclick = () => { location.hash = "#/oquvchi/" + encodeURIComponent(r.dataset.id); });
       const y = el.querySelector("#oYangi");
@@ -501,11 +504,10 @@
   App.zararTasdiq = async (tal, tayyor) => {
     const jami = tal.reduce((a, t) => a + t.kut, 0);
     const kim = tal.length === 1 ? `<b>${esc(tal[0].ism)}</b> qarzi <b>${som(jami)}</b>` : `<b>${tal.length} ta</b> ketgan o'quvchining jami <b>${som(jami)}</b> qarzi`;
-    if (!(await tasdiq(`${kim} zararga o'tkazilsinmi?<p class="small muted" style="margin:10px 0 0">Hisobotlarda zarar bo'lib ko'rinadi. Keyin to'lasa, zarar o'zi kamayadi. Xato bo'lsa «Qarzdorlar» sahifasi pastidagi «Qaytarish» tugmasi bilan ortga olasiz.</p>`, "Ha, zararga o'tkazilsin"))) return;
-    try {
-      const r = await API.soro("zararTasdiq", { royxat: tal.map(t => ({ id: t.id, summa: t.kut })) });
-      toast(`Zararga o'tdi: ${som(r.summa)}`, "ok");
-    } catch (e) { toast(e.message, "err"); if (e.kod !== "ESKIRGAN") return; }
+    const r = await pinTasdiq({ ha: "Zararga o'tkazish", html: `<p style="margin:0">${kim} zararga o'tkazilsinmi?</p><p class="small muted" style="margin:10px 0 0">Hisobotlarda zarar bo'lib ko'rinadi. Keyin to'lasa, zarar o'zi kamayadi. Xato bo'lsa «Qarzdorlar» sahifasi pastidagi «Qaytarish» tugmasi bilan ortga olasiz.</p>`,
+      yubor: async pin => { try { return await API.soro("zararTasdiq", { royxat: tal.map(t => ({ id: t.id, summa: t.kut })), pin }); } catch (e) { if (e.kod !== "ESKIRGAN") throw e; toast(e.message, "err"); return { eskirgan: true }; } } });
+    if (!r) return;
+    if (!r.eskirgan) toast(`Zararga o'tdi: ${som(r.summa)}`, "ok");
     API.keshTozala();
     if (tayyor) tayyor(); else App.route();
   };
@@ -515,7 +517,7 @@
     const id = arg[0];
     await App.yukla(el, "oquvchi", { id }, d => {
       const t = d.t, A = !!d.tolovlar;
-      let h = `<a href="#/oquvchilar" class="small">${ic("left")} O'quvchilar</a>
+      let h = `${App.orqaga("#/oquvchilar", "O'quvchilar")}
         <div class="head-row" style="margin-top:8px"><span class="av" style="width:52px;height:52px;font-size:18px">${esc(UI.bosh(t.ism))}</span>
         <div><h1 class="page">${esc(t.ism)}</h1><div style="display:flex;gap:6px;flex-wrap:wrap">${holatPill(t)} <span class="pill blue">${esc(t.fan)} · ${esc(t.guruh)}</span> ${t.reestr ? '<span class="pill violet">Reestr</span>' : ""} ${tolovPill(t.tolov)}</div></div>
         <div class="sp"></div>${A ? `<button class="btn" id="tTah">${ic("edit")} Tahrirlash</button><button class="btn" id="tMol">${ic("wallet")} Moliya</button><button class="btn ok" id="tTol">${ic("plus")} To'lov</button>` : ""}</div>
@@ -706,8 +708,15 @@
         const usul = el.querySelector("#pu .on").textContent, summa = pul(qiy(el, "#ps"));
         if (summa !== "" && !(summa > 0)) throw new Error("Summa noto'g'ri");
         if (summa === "" && usul !== "Zarar") throw new Error("Summani yozing");
-        if (!(await tasdiq(`<b>${esc(t.ism)}</b> dan ${summa === "" ? "butun qarz" : `<b>${som(summa)}</b>`} — ${esc(usul)}. Tasdiqlaysizmi?`, "Ha, yozilsin"))) return false;
-        const r = await API.soro("tolovQosh", amalKalit(m, { id: t.id, summa, usul, izoh: qiy(el, "#pi"), sana: qiy(el, "#pd") }));
+        const p = amalKalit(m, { id: t.id, summa, usul, izoh: qiy(el, "#pi"), sana: qiy(el, "#pd") });
+        let r;
+        if (usul === "Zarar") {   // qarzni zararga chiqarish — PIN bilan
+          r = await pinTasdiq({ ha: "Zararga o'tkazish", html: `<p style="margin:0"><b>${esc(t.ism)}</b>: ${summa === "" ? "butun qarzi" : `<b>${som(summa)}</b>`} zararga o'tkazilsinmi?</p>`, yubor: pin => API.soro("tolovQosh", Object.assign({ pin }, p)) });
+          if (!r) return false;
+        } else {
+          if (!(await tasdiq(`<b>${esc(t.ism)}</b> dan <b>${som(summa)}</b> — ${esc(usul)}. Tasdiqlaysizmi?`, "Ha, yozilsin"))) return false;
+          r = await API.soro("tolovQosh", p);
+        }
         API.keshTozala();
         toast(`Qabul qilindi: ${som(r.summa)}${r.taq ? " → " + r.taq : ""}`, "ok");
         if (tayyor) tayyor(r); else App.route();
