@@ -1,6 +1,6 @@
 /* Sahifalar 1: Bosh sahifa, Guruhlar, Davomat, Jurnal, O'quvchilar, O'quvchi */
 (function () {
-  const { esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, foiz, tolovPill, toast, modal, tasdiq, qiy, pul, amalKalit } = UI;
+  const { esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, foiz, tolovPill, toast, modal, tasdiq, qiy, pul, amalKalit, pinMaydon, pinBilan, farq } = UI;
   const S = App.sahifalar;
   const admin = () => App.men && App.men.admin;
   const jurnalH = (fan, guruh) => `#/jurnal/${encodeURIComponent(fan)}/${encodeURIComponent(guruh)}`;
@@ -558,15 +558,47 @@
     });
   };
 
+  // Oy narxini tuzatish: avval farq ko'rsatiladi, keyin PIN bilan saqlanadi. true — saqlandi
+  App.narxKorish = async (oy, royxat, faqat) => {
+    const r = await API.soro("oyNarxSaqla", { oy, royxat, faqat, tekshir: true }), J = App.men.joriy;
+    const o = (x, k) => (x.oylar[k] || {});
+    const jami = (f, q) => r.natija.reduce((a, x) => a + f(x[q]), 0), bir = r.natija.length === 1;
+    const oylar = x => Object.keys(x.keyin.oylar).sort().filter(k => k === oy || o(x.oldin, k).hisob !== o(x.keyin, k).hisob);
+    const ul = q => Object.keys(q.oylar).reduce((a, k) => a + Number(q.oylar[k].ulush || 0), 0);
+    const kut = r.natija.some(x => x.oldin.kut || x.keyin.kut);
+    const qator = (nom, x, e, y) => `<tr><td class="first">${nom}</td><td class="r num" data-l="Hisob">${x}</td>
+      <td class="r num" data-l="Qarz">${farq(e.qarz, y.qarz, ming)}</td><td class="r num" data-l="Avans">${farq(e.avans, y.avans, ming)}</td>
+      ${kut ? `<td class="r num" data-l="Tasdiq kutmoqda">${farq(e.kut, y.kut, ming)}</td>` : ""}<td class="r num" data-l="Ustoz ulushi">${farq(e.ul, y.ul, ming)}</td></tr>`;
+    const son = q => ({ qarz: q.qarz, avans: q.avans, kut: q.kut, ul: ul(q) });
+    const jm = q => ({ qarz: jami(x => x.qarz, q), avans: jami(x => x.avans, q), kut: jami(x => x.kut, q), ul: jami(ul, q) });
+    return new Promise(res => {
+      let ok = false;
+      modal({
+        sarl: `${oyNomi(oy)} narxi: tekshirib oling`, cls: "keng", yopildi: () => res(ok),
+        html: `<div class="tbl-wrap"><table class="tbl cards"><thead><tr><th>O'quvchi</th><th class="r">Hisob</th><th class="r">Qarz</th><th class="r">Avans</th>${kut ? `<th class="r">Tasdiq kutmoqda</th>` : ""}<th class="r">Ustoz ulushi</th></tr></thead><tbody>
+          ${r.natija.map(x => qator(`${esc(x.ism)} <span class="small muted">${esc(x.id)}</span>`, `<span>${oylar(x).map(k => `<span style="display:block;white-space:nowrap"><span class="small muted">${oyNomi(k).split(" ")[0]}</span> ${farq(o(x.oldin, k).hisob, o(x.keyin, k).hisob, ming)}</span>`).join("")}</span>`, son(x.oldin), son(x.keyin))).join("")}
+          ${bir ? "" : qator(`<b>Jami ${r.natija.length} ta</b>`, farq(jami(x => o(x, oy).hisob || 0, "oldin"), jami(x => o(x, oy).hisob || 0, "keyin"), ming), jm("oldin"), jm("keyin"))}</tbody></table></div>
+          <p class="small muted" style="margin:12px 0 0">${r.yopiq ? `${oyNomi(oy)} yopiqligicha qoladi, faqat ${bir ? "shu o'quvchi" : "shu o'quvchilar"} qayta hisoblanadi. ` : ""}${faqat && oy !== J ? "Keyingi oylar narxi o'zgarmaydi." : faqat ? "" : "Narx shu oydan boshlab keyingi hamma oylarga yoziladi."}</p>
+          ${r.yopiq ? pinMaydon() : ""}<div class="fld" style="margin-top:14px"><label for="nIz">Izoh (ixtiyoriy)</label><input class="inp" id="nIz" placeholder="Masalan: narx xato yozilgan"></div>`,
+        tugmalar: [{ matn: "Orqaga" }, { matn: "Saqlash", cls: "pri", f: async m => {
+          const yubor = pin => API.soro("oyNarxSaqla", { oy, royxat, faqat, sabab: qiy(m, "#nIz"), pin });
+          const j = r.yopiq ? await pinBilan(m, yubor) : await yubor();
+          if (!j) return false;
+          ok = true; API.keshTozala(); toast(bir ? "Saqlandi" : `${j.natija.length} ta o'quvchi narxi tuzatildi`, "ok");
+        } }]
+      });
+    });
+  };
+
   function moliyaModal(t, d) {
-    modal({
+    const mm = modal({
       sarl: `Moliya: ${t.ism}`,
       html: `<div class="form">
         <div class="fld"><label>Oylik narx (so'm)</label><input class="inp" id="mn" inputmode="numeric" placeholder="200000" ${t.reestr ? "disabled" : ""} value="${(t.narx || {})[d.joriy] ? t.narx[d.joriy] : ""}"></div>
         <div class="fld"><label>Qaysi oydan boshlab</label><select class="inp" id="mo">${d.oylar.map(o => `<option value="${o}" ${o === d.joriy ? "selected" : ""}>${oyNomi(o)}</option>`).join("")}</select></div>
         <div class="fld"><label>Chegirma %</label><input class="inp" id="mc" inputmode="numeric" value="${esc(t.cheg)}" placeholder="0"></div>
         <div class="fld"><label>Oldingi qarz (tizimdan oldin), so'm</label><input class="inp" id="mq" inputmode="numeric" value="${t.oldingi ? t.oldingi : ""}" placeholder="Avans bo'lsa minus: -200000"></div>
-      </div><p class="small muted" style="margin:14px 0 0">${t.reestr ? "Reestr o'quvchi narxi davomatdan hisoblanadi (Sozlamalar → REESTR_NARX)." : "Narx tanlangan oydan boshlab keyingi oylarga ham amal qiladi."}</p>`,
+      </div><div class="note blue" id="mYop" style="margin-top:14px;display:none">${ic("lock")}<div><b></b><p>Oyni ochish shart emas: farqni ko'rasiz va PIN bilan saqlaysiz.</p><label class="check" style="margin-top:8px"><input type="checkbox" id="mf"> Faqat shu oyga, keyingi oylar eski narxida qolsin</label></div></div><p class="small muted" style="margin:14px 0 0">${t.reestr ? "Reestr o'quvchi narxi davomatdan hisoblanadi (Sozlamalar → REESTR_NARX)." : "Narx tanlangan oydan boshlab keyingi oylarga ham amal qiladi."}</p>`,
       tugmalar: [{ matn: "Bekor" }, { matn: "Saqlash", cls: "pri", f: async m => {
         const narx = t.reestr ? "" : pul(qiy(m, "#mn")), cheg = qiy(m, "#mc").replace(",", ".").replace("%", ""), oldingi = pul(qiy(m, "#mq"));
         if (narx !== "" && narx < 0) throw new Error("Narx manfiy bo'lmaydi");
@@ -577,10 +609,25 @@
         const eskiN = (t.narx || {})[d.joriy], teng = narx === (eskiN ? Number(eskiN) : "") && Number(cheg || 0) === Number(t.cheg || 0);
         if (!t.reestr && !(teng && p.oy === d.joriy)) { p.narx = narx; p.cheg = cheg; }
         if (p.oldingi === undefined && p.cheg === undefined) { toast("O'zgarish yo'q"); return; }
+        if (p.cheg !== undefined && App.yopiqmi(p.oy)) {   // yopiq oy: farq ko'rsatiladi, PIN so'raladi
+          if (narx === "") throw new Error("Narxni yozing");
+          if (!(await App.narxKorish(p.oy, [{ id: t.id, narx, cheg: Number(cheg || 0) }], m.querySelector("#mf").checked))) return false;
+          delete p.narx; delete p.cheg; delete p.oy;
+          if (p.oldingi === undefined) { App.route(); return; }
+        }
         await API.soro("moliyaSaqla", p);
         API.keshTozala(); toast("Saqlandi", "ok"); App.route();
       } }]
-    });
+    }).el;
+    if (t.reestr) return;
+    const so = mm.querySelector("#mo"), mn = mm.querySelector("#mn"), my = mm.querySelector("#mYop"), mc = mm.querySelector("#mc"); let yozdi = false, yozdiC = false;
+    mn.oninput = () => { yozdi = true; }; mc.oninput = () => { yozdiC = true; };
+    so.onchange = () => {
+      if (!yozdi) mn.value = (t.narx || {})[so.value] || "";   // tanlangan oyning o'z narxi va chegirmasi
+      const h = (t.oyHisob || []).find(x => x.oy === so.value);
+      if (!yozdiC) mc.value = h && h.cheg !== undefined ? h.cheg : t.cheg;
+      my.style.display = App.yopiqmi(so.value) ? "" : "none"; my.querySelector("b").textContent = oyNomi(so.value) + " yopilgan";
+    };
   }
 
   // ============================================================ TO'LOV MODALI (hamma joydan)
