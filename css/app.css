@@ -363,6 +363,8 @@ details.card:not([open]) > summary.card-h { padding-bottom: 16px; border-bottom:
 /* Telefonda tugmalar qatorida joy yo'q: ob-havo eng tepada alohida qator, sahifa surilganda yuqoriga chiqib ketadi */
 @media (max-width: 600px) {
   .top.obh-bor { flex-wrap: wrap; top: -32px; } .top.obh-bor .sp { display: none; }
-  .obhavo { order: -1; flex: 0 0 100%; justify-content: center; height: 24px; padding: 0; border: 0; background: none; }
-  .obhavo small { display: inline; font-size: 12px; } .obhavo small::before { content: "·"; margin-right: 6px; }
+  .obhavo { order: -1; flex: 0 0 100%; min-width: 0; justify-content: center; height: 24px; padding: 0; border: 0; background: none; }
+  .obhavo span, .obhavo small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .obhavo small { display: block; font-size: 12px; flex-shrink: 1000; } .obhavo small::before { content: "·"; margin-right: 6px; }
 }
+@media (max-width: 350px) { .top.obh-bor { padding: 10px; gap: 8px 6px; } }
