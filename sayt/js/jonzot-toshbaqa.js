@@ -1,0 +1,11 @@
+/* Yoz: cho'l toshbaqachasi. Umumiy qismi — jonzot.js */
+Jonzot.qosh("toshbaqa", {
+  nom: "Toshbaqacha", ish: "tarvuz", kurtka: ["#8fd3ff", "#3f8fd6", "#2a5fa0"],
+  rang: { tana: ["#b9d67a", "#8db552", "#5f8a35"], qorin: ["#fff6d8", "#f3dfa4", "#d3b566"] },
+  orqa: () => `<path d="M0-56C22-56 34-42 34.500-25C35-8 20-2 0-2S-35-8-34.500-25C-34-42-22-56 0-56Z" fill="#8a5a2f"/><path d="M0-53C20-53 31-40 31.500-25.500C32-10 18-5 0-5S-32-10-31.500-25.500C-31-40-20-53 0-53Z" fill="#b57d43"/><path d="M-31-31L-22-27L-29-13M-22-27L-20-45M31-31L22-27L29-13M22-27L20-45" stroke="#7a4d26" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  oyoq: (u, s) => `<g transform="scale(${s} 1)"><path d="M4 .8C3-3 4-9 11-9C18-9 20-4 19 .8Z" fill="${u("t")}"/><path d="M9 .5a1.800 1.800 0 0 1 3.200 0M13.500 .5a1.800 1.800 0 0 1 3.200 0" fill="#fff6d8"/></g>`,
+  qol: (u, s) => `<path d="M0-3C${s * 7}-2 ${s * 10} 8 ${s * 8} 18C${s * 7.5} 24.500 ${-s * 1.5} 24.500 ${-s * 1.5} 18C${-s * 3} 12 ${-s * 3.5} 2 0-3Z" fill="${u("t")}"/><path d="M${s * 1} 20.500l${s * .3} 2M${s * 4} 20.500l${s * .3} 2" stroke="#5f8a35" stroke-width="1.200" stroke-linecap="round"/><ellipse cx="${s * 4}" cy="6" rx="1.500" ry="2" fill="#5f8a35" opacity=".45"/>`,
+  tana: u => `<path d="M0-47C15-47 22-36 22-23C22-8 14-3 0-3S-22-8-22-23C-22-36-15-47 0-47Z" fill="${u("o")}" stroke="#c39a4d" stroke-width="1.200"/><path d="M0-46V-4M-21-29Q0-25 21-29M-21-16Q0-12 21-16" stroke="#c39a4d" stroke-width="1.300" fill="none" opacity=".8"/>`,
+  bosh: u => `<path d="M0-78C15-78 23.500-68 23.500-56.500C23.500-43 13-37 0-37S-23.500-43-23.500-56.500C-23.500-68-15-78 0-78Z" fill="${u("t")}"/><path d="M0-52C8-52 17-51 17-46C16.500-40.500 8-38.300 0-38.300S-16.500-40.500-17-46C-17-51-8-52 0-52Z" fill="#e6efb8" opacity=".8"/><g fill="#5f8a35" opacity=".45"><ellipse cx="-19" cy="-61" rx="1.800" ry="2.400"/><ellipse cx="19.500" cy="-61" rx="1.800" ry="2.400"/></g><ellipse cx="-14" cy="-48.500" rx="3.700" ry="2.500" fill="#ff8f6b" opacity=".6"/><ellipse cx="15" cy="-48.500" rx="3.700" ry="2.500" fill="#ff8f6b" opacity=".6"/>`,
+  yuz: () => `<path d="M-1.500-50.500v.6M3-50.500v.6" stroke="#4d7128" stroke-width="1.500" stroke-linecap="round"/><path d="M-6.500-46.500Q1-39.500 8.500-46.500" stroke="#3f5d20" stroke-width="1.500" fill="none" stroke-linecap="round"/>`
+});

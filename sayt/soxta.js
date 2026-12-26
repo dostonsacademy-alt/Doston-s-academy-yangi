@@ -4,6 +4,7 @@
   const Asl = Date, N = window.NAMUNA = { siljish: 0, rol: "admin" };
   class Soxta extends Asl { constructor(...a) { if (a.length) super(...a); else super(Asl.now() + N.siljish); } static now() { return Asl.now() + N.siljish; } }
   window.Date = Soxta;
+  { const o = (location.search.match(/ob=(-?\d+)?_(\w*)/) || []); const x = o[0] ? { harorat: Number(o[1] || 0), belgi: o[2] || '' } : null; window.Obhavo = { qobiq() { }, xom: () => N.ob === undefined ? x : N.ob }; }
   // Toshkent vaqti bilan berilgan kunga o'tish
   N.ot = (y, oy, kun, soat, daq) => { N.siljish = Asl.UTC(y, oy - 1, kun, soat - 5, daq || 0) - Asl.now(); };
   window.DA_CONFIG = { SUPABASE_URL: "namuna", SUPABASE_ANON_KEY: "namuna", MARKAZ: "Doston's Academy" };

@@ -1,4 +1,4 @@
-/* Qish bezaklari: bosh sahifada kartalar ustiga sekin yig'iladigan qor (bosilganda to'kiladi) va qor bola yasaydigan pingvincha (js/pingvin.js).
+/* Qish bezaklari: bosh sahifada kartalar ustiga sekin yig'iladigan qor (bosilganda to'kiladi).
    js/bayram.js qor yog'adigan bayramlarda (BAYRAMLAR: qish) o'zi yuklaydi; boshqa kunlari yoki bezak o'chirilgan bo'lsa bu fayl umuman olinmaydi.
    Faqat bosh sahifa: jadvalli kartalar, jurnal, davomat va to'lov oynalariga tegmaydi. */
 (function () {
@@ -7,8 +7,7 @@
   const B = 15, T = 7;                                   // uyum balandligi va karta chetidan osilib turadigan qismi (px)
   const NS = "http://www.w3.org/2000/svg";
   const holat = new Map();                               // karta tartibi → nechanchi qadam (boshqa sahifadan qaytilganda ham saqlanadi)
-  const manba = (document.currentScript || {}).src || "js/qish.js";
-  let ildiz = null, ro = null, taymer = 0, son = 0, pv = null;
+  let ildiz = null, ro = null, taymer = 0, son = 0;
 
   const tasodif = u => () => (u = (u * 16807) % 2147483647) / 2147483647;   // har kartaning qori doim bir xil shaklda
   const n1 = x => Math.round(x * 10) / 10;
@@ -34,7 +33,7 @@
     if (document.hidden || sekin.matches) return;
     ildiz.querySelectorAll(".by-qor").forEach(q => { const k = holat.get(q._i); if (k < TOLA) { holat.set(q._i, k + 1); osish(q); } });
   }
-  function toxta() { clearInterval(taymer); taymer = 0; if (ro) ro.disconnect(); ro = null; if (pv) pv(); pv = null; }
+  function toxta() { clearInterval(taymer); taymer = 0; if (ro) ro.disconnect(); ro = null; }
 
   // Qorning to'kilishi: bo'laklar kartadan sirg'alib tushadi, bir soniyadan keyin iz qolmaydi
   function tokil(q) {
@@ -63,49 +62,8 @@
     tokil(q);
   }
 
-  // ---------------------------------------------------------------- Pingvincha
-  // Joyi har o'lchamda o'zi topiladi: salomlashuv kartasining pastida yozuv, tugma va qahramonlardan bo'sh qolgan eng keng joy.
-  // Telefonda bo'sh joy bo'lmasa, keyingi kartaning qori ustida turadi va unga ozgina joy ochiladi
-  let pvFayl = null;
-  function pingvin(el, salom) {
-    if (!window.Pingvin) {
-      if (!pvFayl) { pvFayl = document.createElement("script"); pvFayl.src = manba.replace("qish.js", "pingvin.js"); document.head.appendChild(pvFayl); }
-      pvFayl.addEventListener("load", () => { if (salom.isConnected && ildiz === el && !pv) pingvin(el, salom); }, { once: true });
-      return;
-    }
-    const keyin = salom.nextElementSibling, j = document.createElement("div"), NIS = Pingvin.BOY / Pingvin.EN;
-    j.className = "by-pingvin"; let bor = "";
-    const joyla = () => {
-      const H = salom.getBoundingClientRect(), quti = salom.querySelector(".by-quti"), keng = quti && getComputedStyle(quti).display !== "none";
-      if (!H.width) return;
-      const q = keng ? quti.getBoundingClientRect() : null, ong = keng ? q.left + q.width * .592 : H.right - 6, chap = H.left + 10, tag = keng ? H.bottom : H.bottom + 12;
-      const tosiq = [...salom.querySelectorAll("h1, .sub, .by-matn > *, .chip, .btn")].map(x => { const g = document.createRange(); g.selectNodeContents(x); const b = x.matches(".chip, .btn") ? x.getBoundingClientRect() : g.getBoundingClientRect(); return b; }).filter(b => b.width);
-      const kich = salom.querySelector(".by-kichik"), K = !keng && kich ? kich.getBoundingClientRect() : null;
-      if (K && K.bottom > H.bottom - 20) tosiq.push(K);   // o'rtacha kenglik: sahna o'ng tomonda, pastgacha
-      let top = null;
-      for (let w = keng ? 260 : 230; w >= 150 && !top; w -= 10) {
-        const h = w * NIS, usti = tag - h * .93, x2 = ong, x1 = Math.max(chap, ...tosiq.filter(b => b.bottom + 4 > usti && b.top < tag).map(b => b.right + 8));
-        if (x2 - x1 >= w) top = [w, x2 - w];
-      }
-      const ichida = keng && top;                         // sahna ichida yoki keyingi karta ustida
-      if (!ichida && !keyin) { j.remove(); return; }
-      const ota = ichida ? salom : keyin, O = ota.getBoundingClientRect(), W = top ? top[0] : 200;
-      if (j.parentNode !== ota) ota.appendChild(j);
-      keyin && keyin.classList.toggle("by-yer", !ichida);
-      const orta = !ichida && !top ? Math.round(W * NIS * .93 - 16) : 0;   // bo'sh joy topilmadi: kartalar orasi ochiladi
-      salom.style.marginBottom = 16 + orta + "px";
-      const st = `width:${Math.round(W)}px;left:${Math.round((top ? top[1] : O.right - W - 6) - O.left)}px;` + (ichida ? "bottom:0" : "bottom:calc(100% - 7px)");
-      if (st !== bor) { bor = st; j.style.cssText = st; }
-    };
-    joyla(); if (!j.parentNode) return;
-    const toz = Pingvin.qoy(j, "yasash"), kuz = window.ResizeObserver ? new ResizeObserver(joyla) : null;
-    if (kuz) kuz.observe(salom);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (j.isConnected) joyla(); });
-    pv = () => { if (kuz) kuz.disconnect(); toz(); j.remove(); salom.style.marginBottom = "16px"; if (keyin) keyin.classList.remove("by-yer"); };
-  }
-
   // Bosh sahifa chizilganda chaqiriladi
-  function bosh(el, pingvincha) {
+  function bosh(el) {
     ochir();
     if (!el) return;
     ildiz = el;
@@ -123,7 +81,6 @@
       el.appendChild(y);
       taymer = setInterval(qadam, QADAM);
     }
-    if (pingvincha) pingvin(el, el.querySelector(".salom"));
     if (!el._qor) { el._qor = true; el.addEventListener("click", bosildi); }
   }
   function ochir() {
