@@ -42,12 +42,13 @@
     if (!j || v - j.olindi > ESKI || v < j.olindi - SOAT) return null;
     let n = null;
     for (const x of j.soat) if (x[0] <= v + SOAT / 2) n = x;          // eng yaqin soat
-    return n && v - n[0] < 2 * SOAT ? Object.assign({ t: daraja(n[1]) }, holat(n[2])) : null;
+    return n && v - n[0] < 2 * SOAT ? Object.assign({ t: daraja(n[1]), harorat: n[1], belgi: n[2] }, holat(n[2])) : null;
   }
 
   function chiz() {
     const b = document.getElementById("obhavo"); if (!b) return;
     const h = hozir();
+    document.dispatchEvent(new CustomEvent("da:obhavo"));            // jonzot (js/jonzot-joy.js) shunga qarab kiyinadi
     b.hidden = !h; b.parentNode.classList.toggle("obh-bor", !!h); if (!h) return;
     b.innerHTML = `${rasm(h.rasm)}<b>${h.t}</b>${h.matn ? `<span>${esc(h.matn)}</span>` : ""}<small>${JOY}</small>`;
     b.title = `${JOY}: ${h.t}${h.matn ? ", " + h.matn.toLowerCase() : ""}`; b.setAttribute("aria-label", "Ob-havo. " + b.title);
@@ -94,5 +95,5 @@
   document.addEventListener("visibilitychange", tekshir);
   window.addEventListener("online", tekshir);
 
-  window.Obhavo = { qobiq, holat, daraja };
+  window.Obhavo = { qobiq, holat, daraja, xom: hozir };
 })();

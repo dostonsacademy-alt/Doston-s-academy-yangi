@@ -1,6 +1,6 @@
 /* Doston Academy — service worker: saytni ilova qilib o'rnatish (PWA), tez ochilish, internet yo'qligida xabar.
    Ma'lumotlar (Supabase) keshlanmaydi — har doim bazadan olinadi. Har yangilanishda VERSIYA o'zgaradi (index.html ?v= bilan birga). */
-const VERSIYA = "da-v65";
+const VERSIYA = "da-v66";
 const OLDINDAN = ["manifest.webmanifest", "img/icon-192.png", "img/belgi.png", "img/logo.png", "img/favicon-32.png"];
 const SAHIFA_KUTISH = 1500;   // ms: tarmoq shu vaqtda javob bermasa, sahifa keshdan ochiladi
 

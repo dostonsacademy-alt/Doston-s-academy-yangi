@@ -126,7 +126,7 @@ html[data-bayram] .auth .box { box-shadow: 0 18px 60px rgba(0, 0, 0, .28); }
 :root[data-theme="dark"] .by-yogin i { background: rgba(214, 228, 250, .7); }
 @keyframes by-yogin { to { transform: translate3d(30px, 105vh, 0); } }
 @media (max-width: 860px) { .by-yogin { display: none; } }
-/* Pingvincha (js/pingvin.js): bezakning o'zi bosishga xalaqit bermaydi, faqat pingvinchaning ustidagi tugma bosiladi */
+/* Jonzot (js/jonzot-joy.js): bezakning o'zi bosishga xalaqit bermaydi, faqat jonzotning ustidagi tugma bosiladi */
 .by-yer { position: relative; }
 .by-pingvin, .by-hero > .by-pingvin { position: absolute; z-index: 2; max-width: none; pointer-events: none; }
 .pv { display: block; width: 100%; height: auto; overflow: visible; }
