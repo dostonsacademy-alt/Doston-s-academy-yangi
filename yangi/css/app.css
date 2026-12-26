@@ -200,7 +200,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .och div { position: relative; width: 104px; height: 104px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 6px 26px rgba(37,99,235,.14); }
 .och div::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 5px solid var(--line); border-top-color: var(--blue); border-right-color: var(--blue); animation: sp .9s linear infinite; }
 .och img { width: 60px; height: 60px; object-fit: contain; }
-.och p { margin: 0; } .och b { display: block; color: var(--text); font-size: 20px; margin-bottom: 4px; }
+.och [hidden] { display: none; } .och p { margin: 0; } .och b { display: block; color: var(--text); font-size: 20px; margin-bottom: 4px; }
 /* So'rov ketayotganda: yuqoridagi chiziq, saqlashda yozuv ham. Bosishga xalaqit bermaydi */
 .yuk { position: fixed; inset: 0 0 auto; z-index: 120; height: 0; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .yuk.on { opacity: 1; }
