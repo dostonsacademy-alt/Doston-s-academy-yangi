@@ -1,0 +1,11 @@
+<!doctype html><html lang="uz"><meta charset="utf-8"><title>Yuklanish belgisi</title><style>body{margin:0;padding:22px 24px;background:#e7ecf5;display:flex;gap:26px;justify-content:center;font:600 19px Inter,system-ui;color:#111827}figure{margin:0;width:390px}figcaption{height:44px;text-align:center}iframe{border:0;width:390px;height:740px;border-radius:26px;box-shadow:0 14px 40px rgba(20,40,90,.2);background:#fff;pointer-events:none}</style><body aria-hidden="true">
+<figure><figcaption>Sayt ochilayotganda</figcaption><iframe></iframe></figure><figure><figcaption>Sahifa yuklanayotganda</figcaption><iframe></iframe></figure><figure><figcaption>Saqlanayotganda</figcaption><iframe></iframe></figure>
+<script>
+const kut=ms=>new Promise(r=>setTimeout(r,ms)),b64=o=>btoa(JSON.stringify(o)).replace(/=/g,'');
+(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;while(!navigator.serviceWorker.controller)await kut(50);const sw=navigator.serviceWorker.controller,S=s=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;sw.postMessage({S:s},[c.port2])});
+for(const k of Object.keys(localStorage))if(k.startsWith('da_'))localStorage.removeItem(k);const x=Math.floor(Date.now()/1000)+3500;localStorage.da_auth=JSON.stringify({access_token:b64({alg:'HS256'})+'.'+b64({sub:'a',session_id:'s',exp:x})+'.x',refresh_token:'r',token_type:'bearer',expires_in:3500,expires_at:x,user:{id:'a'}});localStorage.da_login='admin';localStorage.da_pin_vaqt=String(Date.now());
+const f=document.querySelectorAll('iframe'),OSIL="API.sb.rpc=()=>new Promise(()=>{});";
+await S({kesh:true,ushla:600000});f[0].src='yangi/index.html?1';await kut(2500);await S({kesh:true});
+f[1].src='yangi/index.html?2';await kut(3500);f[1].contentWindow.eval(OSIL+"API.keshTozala();location.hash='#/oquvchilar'");
+f[2].src='yangi/index.html?3#/tolovlar';await kut(3500);f[2].contentWindow.eval(OSIL+"API.soro('tolovQosh',{})");await kut(800);document.title='TAYYOR'})()
+</script></body></html>

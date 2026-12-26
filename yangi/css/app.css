@@ -203,7 +203,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .och [hidden] { display: none; } .och p { margin: 0; } .och b { display: block; color: var(--text); font-size: 20px; margin-bottom: 4px; }
 /* So'rov ketayotganda: yuqoridagi chiziq, saqlashda yozuv ham. Bosishga xalaqit bermaydi */
 .yuk { position: fixed; inset: 0 0 auto; z-index: 120; height: 0; pointer-events: none; opacity: 0; transition: opacity .2s; }
-.yuk.on { opacity: 1; }
+.yuk.on { opacity: 1; } html:has(#och) .yuk { display: none; }
 .yuk > i { position: absolute; inset: 0 0 auto; height: 3px; overflow: hidden; background: color-mix(in srgb, var(--blue) 18%, transparent); }
 .yuk > i::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: 3px; background: var(--blue); }
 .yuk.on > i::after { animation: yb 1.1s ease-in-out infinite; }
