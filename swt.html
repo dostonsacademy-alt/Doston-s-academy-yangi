@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>sw</title><pre id="n">…</pre><script>
+const kut=ms=>new Promise(r=>setTimeout(r,ms));(async()=>{for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope.includes('/swt/'))await r.unregister();for(const k of await caches.keys())await caches.delete(k);const N=[];
+const f=document.createElement('iframe');f.style.cssText='width:390px;height:700px';document.body.append(f);f.src='swt/index.html';await kut(6000);const w=f.contentWindow;
+N.push('kirish oynasi: '+!!f.contentDocument.querySelector('#l'));N.push('boshqaradi: '+!!w.navigator.serviceWorker.controller);
+for(const k of await caches.keys())N.push(k+': '+(await(await caches.open(k)).keys()).map(x=>x.url.replace(/.*swt\//,'').slice(0,50)).join(', '));
+const t=performance.now();await new Promise(r=>{f.onload=r;w.location.reload()});await kut(50);const e=f.contentWindow.performance.getEntriesByType('resource').filter(x=>/js|css/.test(x.name)&&/swt/.test(x.name));
+N.push('qayta ochish ms '+Math.round(performance.now()-t)+', fayl '+e.length+', tarmoqdan '+e.filter(x=>x.transferSize>0).length);N.push('kirish oynasi: '+!!f.contentDocument.querySelector('#l'));document.getElementById('n').textContent=N.join('\n')+'\nTAYYOR'})().catch(e=>document.getElementById('n').textContent='XATO '+e.stack)</script>
