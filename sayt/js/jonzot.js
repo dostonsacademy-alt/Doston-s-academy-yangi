@@ -176,7 +176,7 @@ ${qish ? YERI.qor(u) : YERI.ot(...({ bahor: ["#8fcf6a", "#5fae48"], yoz: ["#e3cf
 ${ish === "choy" ? `<g data-p="bug1" stroke="#9fb4cc" stroke-width="2" fill="none" stroke-linecap="round"><path d="M0 0c-3-4 3-6 0-10"/></g>` : ""}
 <ellipse data-p="soya" rx="24" ry="3.600" fill="#4f6a90" opacity=".3"/>
 <g data-p="tan">${T.orqa ? T.orqa(u) : ""}<g data-p="oy1">${T.oyoq(u, -1)}</g><g data-p="oy2">${T.oyoq(u, 1)}</g>${qol(-1)}${T.tana(u)}${kiygan}
-<g data-p="bosh">${T.bosh(u)}<g data-p="koz">${T.koz || '<circle cx="-7.200" r="3.500" fill="#17212e"/><circle cx="8.600" r="3.500" fill="#17212e"/><circle cx="-6" cy="-1.300" r="1.250" fill="#fff"/><circle cx="9.800" cy="-1.300" r="1.250" fill="#fff"/>'}</g>${T.yuz(u)}${h.kiyim === "issiq" ? KOZOYNAK : ""}<g${T.doppi ? ` transform="${T.doppi}"` : ""}>${DOPPI(u)}</g></g>
+<g data-p="bosh">${T.bosh(u)}<g data-p="koz">${T.koz || '<circle cx="-7.200" r="3.500" fill="#17212e"/><circle cx="8.600" r="3.500" fill="#17212e"/><circle cx="-6" cy="-1.300" r="1.250" fill="#fff"/><circle cx="9.800" cy="-1.300" r="1.250" fill="#fff"/>'}</g>${T.yuz(u)}${h.kiyim === "issiq" && !h.yogin ? KOZOYNAK : ""}<g${T.doppi ? ` transform="${T.doppi}"` : ""}>${DOPPI(u)}</g></g>
 ${h.kiyim === "issiq" || (h.fasl === "yoz" && h.kiyim === "iliq") ? "" : `<g data-p="sharf">${SHARF_UCHI}</g>${SHARF}`}
 <g data-p="buyum">${BUYUM[ish]}${ish === "choy" ? `<g data-p="bug2" stroke="#9fb4cc" stroke-width="1.700" fill="none" stroke-linecap="round"><path d="M-3 0c-2.500-3 2.500-5 0-8M3 0c-2.500-3 2.500-5 0-8"/></g>` : ""}</g>${qol(1)}</g>
 ${son(9, i => ish === "supurgi" ? barg(i) : UCHGAN[ish] || "", "uchgan")}${son(h.yogin ? 12 : h.tur === "tipratikan" ? 4 : 0, i => h.yogin ? YOG[h.yogin] : barg(i), "yog")}
