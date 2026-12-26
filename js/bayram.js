@@ -1,6 +1,7 @@
 /* Bayram bezaklari: sana bo'yicha o'zi yoqiladi va o'chadi (Toshkent vaqti), bazaga ulanmaydi.
    Yangi bayram qo'shish: BAYRAMLAR ga bitta qator + img/bayram/<k>-fon|kichik|etak.webp + css/bayram.css dagi ranglari.
-   Rasmlar faqat o'z oynasi kelganda yuklanadi. O'chirish: menyu pasti yoki Profil (shu qurilmada saqlanadi: da_bezak = "0"). */
+   Rasmlar faqat o'z oynasi kelganda yuklanadi. O'chirish: menyu pasti yoki Profil (shu qurilmada saqlanadi: da_bezak = "0").
+   Sayt bu faylni kutmaydi (async): fayl, uslubi yoki rasmi yuklanmasa sahifa bezaksiz, odatdagidek ochiladi. */
 (function () {
   const LS = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -15,8 +16,8 @@
   // ---------------------------------------------------------------- Bayramlar
   // kun: [oy, kun]. oyna: [[oy, kun], [oy, kun]] bo'lmasa — 7 kun oldindan bayram kunining oxirigacha
   const BAYRAMLAR = [
-    { k: "yangiyil", kun: [1, 1], oyna: [[12, 21], [1, 10]], sanoq: "Yangi yilga", soat: true, tabrik: y => `Yangi ${y}\u2011yil muborak!`, tilak: "Yangi yil uyingizga baraka, ishingizga omad olib kelsin.", zarra: "qor", chaqnoq: true },
-    { k: "vatan", kun: [1, 14], oyna: [[1, 11], [1, 18]], sanoq: "Vatan himoyachilari kuniga", tabrik: () => "Vatan himoyachilari kuni muborak!", tilak: "Yurtimiz tinch, osmonimiz musaffo bo'lsin.", zarra: "qor", chaqnoq: true },
+    { k: "yangiyil", kun: [1, 1], oyna: [[12, 21], [1, 10]], sanoq: "Yangi yilga", soat: true, tabrik: y => `Yangi ${y}\u2011yil muborak!`, tilak: "Yangi yil uyingizga baraka, ishingizga omad olib kelsin.", zarra: "qor", chaqnoq: true, qish: true, pingvin: true },
+    { k: "vatan", kun: [1, 14], oyna: [[1, 11], [1, 18]], sanoq: "Vatan himoyachilari kuniga", tabrik: () => "Vatan himoyachilari kuni muborak!", tilak: "Yurtimiz tinch, osmonimiz musaffo bo'lsin.", zarra: "qor", chaqnoq: true, qish: true },
     { k: "ayollar", kun: [3, 8], sanoq: "Xotin-qizlar bayramiga", tabrik: () => "8\u2011mart muborak!", tilak: "Aziz opa-singillar, sizga sog'liq, mehr va baxt tilaymiz.", zarra: "gulbarg", chaqnoq: true },
     { k: "navroz", kun: [3, 21], sanoq: "Navro'z bayramiga", tabrik: () => "Navro'z muborak!", tilak: "Bahor bilan birga xonadoningizga fayz va quvonch kirsin.", zarra: "gulbarg", chaqnoq: true },
     { k: "xotira", kun: [5, 9], sanoq: "", oldin: "9\u2011may, Xotira va qadrlash kuni", tabrik: () => "Xotira va qadrlash kuni", tilak: "Inson xotirasi muqaddas, qadri ulug'.", zarra: "" },
@@ -54,7 +55,7 @@
 
   // ---------------------------------------------------------------- Holat
   const yoqiq = () => LS.get("da_bezak") !== "0";
-  let joriy = null, kalit = "";
+  let joriy = null, kalit = "", uslub = false;            // uslub: css/bayram.css yuklangach true, ungacha hech narsa chizilmaydi
   const kalitOl = h => (h && yoqiq() ? h.b.k + h.holat + h.y : "") + (yoqiq() ? "" : "-");
 
   function belgila() {
@@ -62,7 +63,7 @@
     kalit = kalitOl(joriy);
     const R = document.documentElement, k = joriy && joriy.b.k;
     R.toggleAttribute("data-bayram-bor", !!joriy);
-    if (joriy && yoqiq()) {
+    if (faol()) {
       const nom = window.DA_MINI ? "data-bayram-mini" : "data-bayram";
       R.setAttribute(nom, k);
       for (const n of ["fon", "kichik", "etak", "kirish"]) R.style.setProperty("--by-" + n, `url("${rasm(k + "-" + n)}")`);
@@ -74,7 +75,7 @@
       for (const n of ["fon", "kichik", "etak", "kirish", "tasma", "bolim"]) R.style.removeProperty("--by-" + n);
     }
   }
-  const faol = () => !!(joriy && yoqiq());
+  const faol = () => !!(joriy && uslub && yoqiq());
 
   // ---------------------------------------------------------------- Uchib yuruvchi zarralar (canvas): qor, gulbarg, barg, uchqun, mushak, konfetti
   // Faqat ekranda ko'rinib turganda ishlaydi, sekundiga ~30 kadr; «harakatni kamaytirish» yoqilgan bo'lsa — umuman ishlamaydi
@@ -156,13 +157,23 @@
     konst: () => kadrli("bayroq", 12, 1.5, 1726, 92, 262, 173)
   };
 
+  // Qish bezaklari (js/qish.js): kartalardagi qor va pingvincha. Fayl faqat kerak bo'lgan kunlari yuklanadi
+  let qishFayl = null;
+  function qish(k) {
+    if (!(faol() && joriy.b.qish)) { if (window.Qish) Qish.ochir(); return; }
+    const ild = k.parentElement;
+    if (window.Qish) return Qish.bosh(ild, joriy.b.pingvin);
+    if (!qishFayl) { qishFayl = document.createElement("script"); qishFayl.src = new URL("qish.js?v=" + VER, manba).href; document.head.appendChild(qishFayl); }
+    qishFayl.addEventListener("load", () => { if (k.isConnected) qish(k); }, { once: true });
+  }
+
   // Bosh sahifadagi salomlashuv kartasi → bayram sahnasi
   function bosh(ild) {
     const k = (ild || document).querySelector(".salom");
     if (!k) return;
     k.querySelectorAll(".by-sahna, .by-matn").forEach(x => x.remove());
     k.classList.toggle("by-hero", faol());
-    if (!faol()) return;
+    if (!faol()) return qish(k);
     const s = el("by-sahna", `<div class="by-quti"><img class="by-fon" src="${rasm(joriy.b.k + "-fon")}" alt="" loading="lazy">${QISM[joriy.b.k]()}</div><img class="by-kichik" src="${rasm(joriy.b.k + "-kichik")}" alt="" loading="lazy">`);
     k.insertBefore(s, k.firstChild);
     const m = document.createElement("div"); m.className = "by-matn"; m.innerHTML = matnHTML(joriy);
@@ -171,6 +182,7 @@
     const q = s.firstElementChild, moslash = () => { const w = Math.max(s.clientWidth, s.clientHeight * 4); if (w) { q.style.width = w + "px"; q.style.height = w / 4 + "px"; } };
     moslash(); if (window.ResizeObserver) new ResizeObserver(moslash).observe(s); else window.addEventListener("resize", moslash);
     zarralar(s, joriy.b.zarra, 1.7, joriy.holat === "kuni" && joriy.b.chaqnoq);
+    qish(k);
   }
   const matnHTML = h => h.holat === "oldin" ? `<span class="by-sanoq">${sanoqMatn(h)}</span>` : `<b class="by-tabrik">${sanoqMatn(h)}</b><span class="by-tilak">${h.b.tilak}</span>`;
 
@@ -213,8 +225,13 @@
     if (!faol()) return;
     document.querySelectorAll(".by-brend, .by-sanoq").forEach(x => { x.innerHTML = sanoqMatn(h); });
   }
-  setInterval(tekshir, 60000);
+  setInterval(() => xavfsiz(tekshir)(), 60000);
 
-  const Bayram = window.Bayram = { siljish: window.BAYRAM_SILJISH || 0, BAYRAMLAR, top, faol, yoqiq, almashtir, qobiq, bosh, mini, chiz };
-  belgila();
+  // Bezakdagi xato saytning o'z ishini to'xtatmaydi
+  const xavfsiz = f => (...a) => { try { return f(...a); } catch (e) { console.warn("Bayram bezagi:", e); } };
+  const Bayram = window.Bayram = { siljish: window.BAYRAM_SILJISH || 0, BAYRAMLAR, top, faol, yoqiq, almashtir: xavfsiz(almashtir), qobiq: xavfsiz(qobiq), bosh: xavfsiz(bosh), mini: xavfsiz(mini), chiz: xavfsiz(chiz) };
+  xavfsiz(belgila)();
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = new URL("../css/bayram.css?v=" + VER, manba).href;
+  css.onload = () => { uslub = true; Bayram.chiz(); };    // sahifa bungacha chizilgan bo'lsa, bezak ustiga qo'shiladi
+  document.head.appendChild(css);
 })();

@@ -112,6 +112,27 @@ html[data-bayram] .auth .box { box-shadow: 0 18px 60px rgba(0, 0, 0, .28); }
   html[data-bayram]:not([data-bayram="xotira"]) .content { padding-top: 34px; }
 }
 
+/* ---------- Qish: kartalar ustidagi qor (js/qish.js) ---------- */
+.card.by-qorli { position: relative; overflow: visible; }
+.by-qor { position: absolute; left: -1px; right: -1px; top: -15px; height: 14px; cursor: pointer; }
+.by-qor svg, .by-tokil svg { display: block; overflow: visible; pointer-events: none; transform-origin: 0 19px; }
+.by-qor svg { transition: transform 1.6s ease-out; filter: drop-shadow(0 0 .6px rgba(62, 98, 160, .75)) drop-shadow(0 1px 1.5px rgba(52, 84, 138, .4)); }
+.by-qor.yoq { pointer-events: none; } .by-qor.yoq svg { visibility: hidden; transition: none; }
+.by-tokil { position: absolute; left: -1px; top: -15px; height: 0; z-index: 2; pointer-events: none; }
+.by-tokil i { position: absolute; top: 0; height: 27px; overflow: hidden; filter: drop-shadow(0 0 .6px rgba(62, 98, 160, .75)) drop-shadow(0 1px 1.5px rgba(52, 84, 138, .4)); }
+.by-tokil b { position: absolute; top: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 1px 1px rgba(110, 145, 200, .5); }
+.by-yogin { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.by-yogin i { position: absolute; top: -12px; border-radius: 50%; background: #b3caec; animation: by-yogin linear infinite; }
+:root[data-theme="dark"] .by-yogin i { background: rgba(214, 228, 250, .7); }
+@keyframes by-yogin { to { transform: translate3d(30px, 105vh, 0); } }
+@media (max-width: 860px) { .by-yogin { display: none; } }
+/* Pingvincha (js/pingvin.js): bezakning o'zi bosishga xalaqit bermaydi, faqat pingvinchaning ustidagi tugma bosiladi */
+.by-yer { position: relative; }
+.by-pingvin, .by-hero > .by-pingvin { position: absolute; z-index: 2; max-width: none; pointer-events: none; }
+.pv { display: block; width: 100%; height: auto; overflow: visible; }
+.pv-tugma { position: absolute; bottom: 5%; width: 24%; height: 78%; margin-left: -12%; padding: 0; border: 0; border-radius: 40% 40% 20% 20%; background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.pv-tugma:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
 /* ---------- Ota-onalar bo'limi (Telegram): bitta kichik, harakatsiz rasm ---------- */
 .by-mini { border-radius: var(--r); overflow: hidden; color: var(--by-m); background: rgb(var(--by-r)); }
 .by-mini::before { content: ""; display: block; aspect-ratio: 2.35 / 1; background: var(--by-kichik) 50% 100% / cover no-repeat; -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 99%); mask-image: linear-gradient(180deg, #000 80%, transparent 99%); }
@@ -121,7 +142,7 @@ html[data-bayram] .auth .box { box-shadow: 0 18px 60px rgba(0, 0, 0, .28); }
 
 @media (prefers-reduced-motion: reduce) { .by-quti, .by-quti *, .by-kichik, .by-tasma i { animation: none !important; } .by-samolyot { transform: translate(20%, 0); } .by-bug { display: none; } }
 @media print {
-  .by-tasma, .by-etak, .by-sahna, .by-matn, .by-mini, .by-zarra { display: none !important; }
+  .by-tasma, .by-etak, .by-sahna, .by-matn, .by-mini, .by-zarra, .by-qor, .by-tokil, .by-yogin, .by-pingvin { display: none !important; }
   .by-hero { min-height: 0; background: none !important; color: #000; border-color: #ddd; } .by-hero > * { max-width: none !important; }
   html[data-bayram] body { background: #fff; } html[data-bayram] .content { padding-top: 0 !important; }
 }
