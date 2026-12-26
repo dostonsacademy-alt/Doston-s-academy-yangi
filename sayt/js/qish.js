@@ -80,6 +80,8 @@
       if (!H.width) return;
       const q = keng ? quti.getBoundingClientRect() : null, ong = keng ? q.left + q.width * .592 : H.right - 6, chap = H.left + 10, tag = keng ? H.bottom : H.bottom + 12;
       const tosiq = [...salom.querySelectorAll("h1, .sub, .by-matn > *, .chip, .btn")].map(x => { const g = document.createRange(); g.selectNodeContents(x); const b = x.matches(".chip, .btn") ? x.getBoundingClientRect() : g.getBoundingClientRect(); return b; }).filter(b => b.width);
+      const kich = salom.querySelector(".by-kichik"), K = !keng && kich ? kich.getBoundingClientRect() : null;
+      if (K && K.bottom > H.bottom - 20) tosiq.push(K);   // o'rtacha kenglik: sahna o'ng tomonda, pastgacha
       let top = null;
       for (let w = keng ? 260 : 230; w >= 150 && !top; w -= 10) {
         const h = w * NIS, usti = tag - h * .93, x2 = ong, x1 = Math.max(chap, ...tosiq.filter(b => b.bottom + 4 > usti && b.top < tag).map(b => b.right + 8));

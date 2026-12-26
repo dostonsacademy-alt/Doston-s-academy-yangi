@@ -1,5 +1,6 @@
 /* NAMUNA: bazasiz ko'rsatish uchun soxta ma'lumot. Ismlar va summalar o'ylab topilgan, jonli saytga ulanmaydi. */
 (function () {
+  try { if (localStorage.getItem('sekin')) { const m = window.matchMedia.bind(window); window.matchMedia = x => /reduced-motion/.test(x) ? { matches: true, addEventListener() { } } : m(x); } } catch (e) { }
   const Asl = Date, N = window.NAMUNA = { siljish: 0, rol: "admin" };
   class Soxta extends Asl { constructor(...a) { if (a.length) super(...a); else super(Asl.now() + N.siljish); } static now() { return Asl.now() + N.siljish; } }
   window.Date = Soxta;
