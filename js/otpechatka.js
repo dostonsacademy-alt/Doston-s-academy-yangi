@@ -1,4 +1,4 @@
-/* Barmoq izi, yuz yoki ekran qulfi bilan kirish (passkey / WebAuthn), 63-qism.
+/* Barmoq izi, yuz yoki ekran qulfi bilan kirish (passkey / WebAuthn), 65-qism.
    Barmoq izi qurilmadan chiqmaydi: telefon faqat «egasi tasdiqladi» degan imzoni beradi, uni Supabase Auth tekshiradi (/auth/v1/passkeys/…),
    qaysi qurilmaga ruxsat borligini esa bazamiz (pin_kirishda, sayt_otpechatka*). Parol yoki kalit bu yerda saqlanmaydi.
    Supabase'da passkey tajriba holatida: o'zgarsa faqat shu fayl tuzatiladi. O'chiq bo'lsa login va parol odatdagidek ishlaydi. */
@@ -121,10 +121,11 @@
     let d; try { d = await API.soro("otpechatka", {}, { jim: true }); } catch (e) { return; }
     if (!d.ruxsat && !d.men.length) { w.hidden = true; return; }
     const bor = await mavjud(), shu = d.men.some(q => q.shu);
+    const past = !d.ruxsat ? `<div class="small muted">Hozir sizga yoqilmagan</div>` : !bor ? `<div class="small muted">Bu qurilmada barmoq izi, yuz yoki ekran qulfi topilmadi. Telefoningizdan kirib yoqing.</div>` : shu ? "" : `<button class="btn pri" id="otpQ">${UI.ic("barmoq")} Shu qurilmani qo'shish</button>`;
     w.hidden = false;
-    w.innerHTML = `<div class="card-h"><h3>Barmoq izi bilan kirish</h3><p>Login va parol o'rniga. Muhim amallarda PIN baribir so'raladi</p></div>
+    w.innerHTML = `<div class="card-h" style="padding-bottom:14px"><h3>Barmoq izi bilan kirish</h3><p>Login va parol o'rniga. Muhim amallarda PIN baribir so'raladi</p></div>
       ${d.men.map((q, i) => qator(q, i)).join("")}
-      <div class="card-b">${!d.ruxsat ? `<div class="small muted">Hozir sizga yoqilmagan</div>` : !bor ? `<div class="small muted">Bu qurilmada barmoq izi, yuz yoki ekran qulfi topilmadi. Telefoningizdan kirib yoqing.</div>` : shu ? "" : `<button class="btn pri" id="otpQ">${UI.ic("barmoq")} Shu qurilmani qo'shish</button>`}</div>`;
+      ${past ? `<div class="card-b" style="padding-top:0">${past}</div>` : ""}`;
     const b = w.querySelector("#otpQ");
     if (b) b.onclick = async () => { b.disabled = true; try { await qosh(); await profilKarta(w); } catch (e) { UI.toast(e.message, "err"); } b.disabled = false; };
     w.querySelectorAll("[data-otp]").forEach(b => b.onclick = async () => { try { if (await ochir(d.men[b.dataset.otp])) profilKarta(w); } catch (e) { UI.toast(e.message, "err"); } });

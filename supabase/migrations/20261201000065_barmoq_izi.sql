@@ -1,4 +1,4 @@
--- 63-qism (foydalanuvchi so'rovi, 26.12.2026): saytga barmoq izi (yuz, ekran qulfi) bilan kirish
+-- 65-qism (foydalanuvchi so'rovi, 26.12.2026): saytga barmoq izi (yuz, ekran qulfi) bilan kirish
 --   • Barmoq izi telefondan chiqmaydi. Kalitni Supabase Auth (passkey / WebAuthn) tekshiradi, bu yerda esa qaysi qurilmaga ruxsat berilgani turadi.
 --   • Qurilma faqat shu xodimning PIN kodi bilan qo'shiladi: ochiq qolgan sahifadan foydalanib birov o'z barmog'ini qo'sha olmaydi.
 --     PIN'siz (to'g'ridan-to'g'ri so'rov bilan) qo'shilgan kalit Supabase'da turgani bilan bu yerdagi ro'yxatda yo'q, u bilan ochilgan sessiya yopiladi.
@@ -91,7 +91,7 @@ begin
   if not exists (select 1 from auth.sessions where id = s and created_at > now() - interval '2 minutes') then
     return jsonb_build_object('ok', false, 'kod', 'PIN');
   end if;
-  if public.parolsiz_sessiya() then                                        -- 63-qism: faqat PIN bilan qo'shilgan qurilma va ruxsat berilgan rol
+  if public.parolsiz_sessiya() then                                        -- 65-qism: faqat PIN bilan qo'shilgan qurilma va ruxsat berilgan rol
     q := case when public.otpechatka_mumkin(x.rol::text) then public.otpechatka_ochgan() end;
     if q is null then
       delete from auth.sessions where id = s;
@@ -119,7 +119,7 @@ declare
 begin
   select * into x from public.xodimlar where auth_id = auth.uid() and faol and ochirilgan_vaqt is null;
   if x.id is null or s is null then perform public.xato('Kirish kerak'); end if;
-  if public.parolsiz_begona() then return jsonb_build_object('ok', false, 'kod', 'KIRISH', 'xato', 'Login va parol bilan qayta kiring.'); end if;   -- 63-qism
+  if public.parolsiz_begona() then return jsonb_build_object('ok', false, 'kod', 'KIRISH', 'xato', 'Login va parol bilan qayta kiring.'); end if;   -- 65-qism
   if x.pin_xesh is null then return jsonb_build_object('ok', false, 'kod', 'PIN_ORNAT'); end if;
   -- 52-qism: 5 xatodan keyin sessiya yopilgan — token muddati tugaguncha ham PIN qabul qilinmaydi
   if exists (select 1 from public.pin_tasdiq where session_id = s and xato >= 5) then
@@ -152,7 +152,7 @@ begin
   select * into x from public.xodimlar where auth_id = auth.uid() and faol and ochirilgan_vaqt is null;
   if x.id is null or s is null then perform public.xato('Kirish kerak'); end if;
   if public.parolsiz_begona() or exists (select 1 from public.pin_tasdiq where session_id = s and xato >= 5) then
-    perform public.xato_kod('Login va parol bilan qayta kiring', 'KIRISH');   -- 63-qism: ro'yxatda yo'q yoki o'chirilgan qurilma PIN o'rnata olmaydi
+    perform public.xato_kod('Login va parol bilan qayta kiring', 'KIRISH');   -- 65-qism: ro'yxatda yo'q yoki o'chirilgan qurilma PIN o'rnata olmaydi
   end if;
   if p_yangi is null or p_yangi !~ '^\S{4,20}$' then perform public.xato('PIN 4 tadan 20 tagacha belgi bo''lsin (harf va raqam, bo''sh joysiz)'); end if;
   if x.pin_xesh is not null then
@@ -179,7 +179,7 @@ begin
     update auth.users set encrypted_password = extensions.crypt(p_parol, extensions.gen_salt('bf', 10)), email = em, updated_at = now() where id = p_auth;
     update auth.identities set identity_data = jsonb_build_object('sub', p_auth::text, 'email', em, 'email_verified', true), updated_at = now()
      where user_id = p_auth and provider = 'email';
-    perform public.otpechatka_olib_tashla(array(select id from auth.webauthn_credentials where user_id = p_auth));   -- 63-qism
+    perform public.otpechatka_olib_tashla(array(select id from auth.webauthn_credentials where user_id = p_auth));   -- 65-qism
     delete from auth.sessions where user_id = p_auth;          -- eski sessiyalar yopiladi
     return p_auth;
   end if;
@@ -205,7 +205,7 @@ begin
   if extensions.crypt(coalesce(p ->> 'eski', ''), pw) <> pw then perform public.xato('Joriy parol noto''g''ri'); end if;
   if length(coalesce(p ->> 'yangi', '')) < 6 then perform public.xato('Yangi parol kamida 6 belgi bo''lsin'); end if;
   update auth.users set encrypted_password = extensions.crypt(p ->> 'yangi', extensions.gen_salt('bf', 10)), updated_at = now() where id = x.auth_id;
-  -- 63-qism: boshqa qurilmalarning barmoq izi ham o'chadi (faqat shu qurilmaniki qoladi)
+  -- 65-qism: boshqa qurilmalarning barmoq izi ham o'chadi (faqat shu qurilmaniki qoladi)
   perform public.otpechatka_olib_tashla(array(select id from auth.webauthn_credentials where user_id = x.auth_id
              and id is distinct from (select otpechatka from public.pin_tasdiq where session_id = s)), s);
   delete from auth.sessions where user_id = x.auth_id and id <> s;   -- boshqa qurilmalardan chiqariladi

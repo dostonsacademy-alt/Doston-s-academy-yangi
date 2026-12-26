@@ -1,4 +1,4 @@
--- Sinov (63-qism): barmoq izi (passkey) bilan kirish — ruxsat, PIN, o'chirish, yo'qolgan telefon, ishdan ketgan xodim.
+-- Sinov (65-qism): barmoq izi (passkey) bilan kirish — ruxsat, PIN, o'chirish, yo'qolgan telefon, ishdan ketgan xodim.
 begin;
 insert into auth.users (id, email, encrypted_password) select ('00000000-0000-0000-0000-0000000000' || k)::uuid, 'f' || k || '@doston.local', extensions.crypt('parol' || k, extensions.gen_salt('bf', 4)) from generate_series(41, 43) k;
 insert into public.xodimlar (id, auth_id, login, ism, rol, pin_xesh) values
