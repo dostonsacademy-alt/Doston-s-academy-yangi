@@ -200,6 +200,7 @@
     sinxYoz();
     if (window.Obhavo) Obhavo.qobiq();
     if (window.Bayram) Bayram.qobiq();
+    if (window.Push) Push.qobiq();
   }
 
   async function sifatQoy(v) {

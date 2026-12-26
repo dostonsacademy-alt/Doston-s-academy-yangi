@@ -63,7 +63,7 @@
   // Yuklanish belgisi uchun (js/ui.js): hozir kutilayotgan so'rovlar. Javob kelsa ham, xato bo'lsa ham ro'yxatdan chiqadi — belgi osilib qolmaydi
   const OQISH = new Set(["men", "bosh", "guruhlar", "jurnal", "oquvchilar", "oquvchi", "reestr", "davlat", "reestrJadval", "ulushTafsil", "tolovlar", "kassaOquvchilar", "qarzdorlar", "statistika", "foyda", "oqituvchilar",
     "oyligim", "foydalanuvchilar", "sozlamalar", "testlar", "sorovlar", "jurnalLog", "oyNarx", "oyyopish", "kelajak"]);
-  const OZI = new Set(["belgila", "reestrBelgila", "bildirishnomalar", "zaxira", "zaxirayukla", "hisobDavom", "yangila"]);   // o'z joyida holatini ko'rsatadi
+  const OZI = new Set(["belgila", "reestrBelgila", "bildirishnomalar", "zaxira", "zaxirayukla", "hisobDavom", "yangila", "push"]);   // o'z joyida holatini ko'rsatadi
   const kutish = new Set();
   const xabarBer = () => { try { if (API.onKutish) API.onKutish(kutish); } catch (e) { /* belgi ishga xalaqit bermaydi */ } };
 
@@ -163,7 +163,7 @@
       LS.set("da_pin_vaqt", String(Date.now()));
       return j;
     },
-    async chiqish() { try { await sb.auth.signOut(); } catch (e) { } API.chiqdi(); },
+    async chiqish() { try { if (window.Push) await Push.chiq(); } catch (e) { } try { await sb.auth.signOut(); } catch (e) { } API.chiqdi(); },
     chiqdi() { holat.sessiya = null; keshTozala(); LS.set("da_men", null); LS.set("da_sifatida", null); holat.sifatida = ""; if (API.onChiqdi) API.onChiqdi(); },
     pinVaqt() { return Number(LS.get("da_pin_vaqt") || 0); },
     soro, rpc, LS

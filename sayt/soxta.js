@@ -1,7 +1,7 @@
 /* NAMUNA: bazasiz ko'rsatish uchun soxta ma'lumot. Ismlar va summalar o'ylab topilgan, jonli saytga ulanmaydi. */
 (function () {
   try { if (localStorage.getItem('sekin')) { const m = window.matchMedia.bind(window); window.matchMedia = x => /reduced-motion/.test(x) ? { matches: true, addEventListener() { } } : m(x); } } catch (e) { }
-  const Asl = Date, N = window.NAMUNA = { siljish: 0, rol: "admin" };
+  const Asl = Date, N = window.NAMUNA = { siljish: 0, rol: (location.search.match(/rol=(\w+)/)||[])[1] || "admin" };
   class Soxta extends Asl { constructor(...a) { if (a.length) super(...a); else super(Asl.now() + N.siljish); } static now() { return Asl.now() + N.siljish; } }
   window.Date = Soxta;
   { const o = (location.search.match(/ob=(-?\d+)?_(\w*)/) || []); const x = o[0] ? { harorat: Number(o[1] || 0), belgi: o[2] || '' } : null; window.Obhavo = { qobiq() { }, xom: () => N.ob === undefined ? x : N.ob }; }
@@ -29,6 +29,7 @@
     tolovlar: () => ({ joriy: oyK(), oylar: oylar(), kassir: N.rol === "kassir", kassa: { [kun()]: { Naqd: 600000, Click: 400000 }, [kun(1)]: { Naqd: 800000 } }, tolovlar: ISM.slice(0, 14).map((oq, i) => ({ q: i, id: "N-" + (101 + i), oq, sana: kun(i >> 1), summa: 200000, usul: ["Naqd", "Click", "Karta"][i % 3], oqt: GUR[i % 4].oqt, taq: "joriy oy", izoh: "", qabul: "Kassir" })) }),
     jurnal: p => { const [y, m] = oyK().split("-").map(Number), ds = [], bg = kun(); for (let k = 1; k <= 28; k += 2) ds.push(`${y}-${String(m).padStart(2, "0")}-${String(k).padStart(2, "0")}`); if (!ds.includes(bg)) { ds.push(bg); ds.sort(); }
       return { fan: p.fan, guruh: p.guruh, oqt: "Ustoz A.", kunlar: "Du, Chor, Ju", vaqt: "14:00", oy: oyK(), oylar: oylar(), bugun: bg, yopiq: false, kelajak: false, testlar: [], natija: [], darslar: ds.map(s => ({ sana: s, ochiq: s <= bg, otdi: s < bg })), qatorlar: ISM.slice(0, 12).map((ism, i) => ({ id: "N-" + (101 + i), ism, faol: true, reestr: false, D: ds.map((s, j) => s > bg ? 0 : (i + j) % 5 ? 1 : 0), V: ds.map((s, j) => (i + j) % 3 ? 1 : 0), T: [], N: [] })) }; },
+    push: p => { const L = JSON.parse(localStorage.getItem('sinov_push') || 'null'); let h = L; if (p.amal === 'yoq') { h = { endpoint: p.endpoint, davomat: p.davomat, ishlar: p.ishlar, s: { endpoint: p.endpoint, p256dh: p.p256dh, auth: p.auth }, nom: p.nom }; } if (p.amal === 'ochir') h = null; localStorage.setItem('sinov_push', JSON.stringify(h)); const y = !!h && h.endpoint === p.endpoint; return { kalit: 'BANNLOhrNtmUZ71RKZSgHojdWnxTsSxkErk917wzlCJzmoLEQYYaiFfEjlZBj7Bmb6Cd1q_c0qo58H-yr6c6YYA', yoqiq: y, davomat: h ? h.davomat : true, ishlar: h ? h.ishlar : true, admin: N.rol === 'admin', boshqa: 0, t1: 90, t2: 180, t3: 210 }; },
     belgila: () => ({ ok: true })
   };
   const FARZAND = () => ({ id: 1, fish: "Aziza N.", markaz: "Doston's Academy", oy: oyK(), joriy: oyK(), oylar: oylar(), fanlar: [{ fan: "Matematika", guruh: "1-guruh", oqituvchi: "Ustoz A.", kunlar: "Du, Chor, Ju", vaqt: "14:00", kel: 6, otilgan: 7, vazifa: 5, ozlashtirish: 82, darslar: [1, 3, 5, 8, 10, 12, 15].map((k, i) => ({ sana: `${oyK()}-${String(k).padStart(2, "0")}`, keldi: i !== 3, otildi: true, vazifa: i % 3 !== 1 })), testlar: [], tolov: { hisob: 200000, tolandi: 200000, qarz: 0, avans: 0, narx: 200000 } }] });
