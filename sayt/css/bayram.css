@@ -116,10 +116,10 @@ html[data-bayram] .auth .box { box-shadow: 0 18px 60px rgba(0, 0, 0, .28); }
 .card.by-qorli { position: relative; overflow: visible; }
 .by-qor { position: absolute; left: -1px; right: -1px; top: -15px; height: 14px; cursor: pointer; }
 .by-qor svg, .by-tokil svg { display: block; overflow: visible; pointer-events: none; transform-origin: 0 19px; }
-.by-qor svg { transition: transform 1.6s ease-out; filter: drop-shadow(0 1px 1px rgba(52, 84, 138, .42)); }
+.by-qor svg { transition: transform 1.6s ease-out; filter: drop-shadow(0 0 .6px rgba(62, 98, 160, .75)) drop-shadow(0 1px 1.5px rgba(52, 84, 138, .4)); }
 .by-qor.yoq { pointer-events: none; } .by-qor.yoq svg { visibility: hidden; transition: none; }
 .by-tokil { position: absolute; left: -1px; top: -15px; height: 0; z-index: 2; pointer-events: none; }
-.by-tokil i { position: absolute; top: 0; height: 27px; overflow: hidden; filter: drop-shadow(0 1px 1px rgba(52, 84, 138, .42)); }
+.by-tokil i { position: absolute; top: 0; height: 27px; overflow: hidden; filter: drop-shadow(0 0 .6px rgba(62, 98, 160, .75)) drop-shadow(0 1px 1.5px rgba(52, 84, 138, .4)); }
 .by-tokil b { position: absolute; top: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 1px 1px rgba(110, 145, 200, .5); }
 .by-yogin { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .by-yogin i { position: absolute; top: -12px; border-radius: 50%; background: #b3caec; animation: by-yogin linear infinite; }
