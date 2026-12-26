@@ -218,7 +218,7 @@ ${son(9, i => ish === "supurgi" ? barg(i) : UCHGAN[ish] || "", "uchgan")}${son(h
     const yurit = v => {
       kadr = 0; if (!tirik || !kor) return;
       if (v - oldin >= qadam - 2) { const d = Math.min((v - oldin) / 1000, .1); oldin = v; if (amal) { at += d; if (at > MUDDAT[amal]) { amal = null; at = 0; } } else t += d; chiz(); }
-      if (amal || t < DAM) bosh();
+      if (amal || t < DAM) kadr = requestAnimationFrame(davom);      // bosh() emas: u soatni qaytadan boshlaydi
     };
     const bosh = () => { if (!kadr && tirik && kor && !jim && (amal || t < DAM)) { oldin = performance.now(); kadr = requestAnimationFrame(davom); } };
     const davom = v => yurit(v);
