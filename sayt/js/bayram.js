@@ -1,6 +1,7 @@
 /* Bayram bezaklari: sana bo'yicha o'zi yoqiladi va o'chadi (Toshkent vaqti), bazaga ulanmaydi.
    Yangi bayram qo'shish: BAYRAMLAR ga bitta qator + img/bayram/<k>-fon|kichik|etak.webp + css/bayram.css dagi ranglari.
-   Rasmlar faqat o'z oynasi kelganda yuklanadi. O'chirish: menyu pasti yoki Profil (shu qurilmada saqlanadi: da_bezak = "0"). */
+   Rasmlar faqat o'z oynasi kelganda yuklanadi. O'chirish: menyu pasti yoki Profil (shu qurilmada saqlanadi: da_bezak = "0").
+   Sayt bu faylni kutmaydi (async): fayl, uslubi yoki rasmi yuklanmasa sahifa bezaksiz, odatdagidek ochiladi. */
 (function () {
   const LS = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -54,7 +55,7 @@
 
   // ---------------------------------------------------------------- Holat
   const yoqiq = () => LS.get("da_bezak") !== "0";
-  let joriy = null, kalit = "";
+  let joriy = null, kalit = "", uslub = false;            // uslub: css/bayram.css yuklangach true, ungacha hech narsa chizilmaydi
   const kalitOl = h => (h && yoqiq() ? h.b.k + h.holat + h.y : "") + (yoqiq() ? "" : "-");
 
   function belgila() {
@@ -62,7 +63,7 @@
     kalit = kalitOl(joriy);
     const R = document.documentElement, k = joriy && joriy.b.k;
     R.toggleAttribute("data-bayram-bor", !!joriy);
-    if (joriy && yoqiq()) {
+    if (faol()) {
       const nom = window.DA_MINI ? "data-bayram-mini" : "data-bayram";
       R.setAttribute(nom, k);
       for (const n of ["fon", "kichik", "etak", "kirish"]) R.style.setProperty("--by-" + n, `url("${rasm(k + "-" + n)}")`);
@@ -74,7 +75,7 @@
       for (const n of ["fon", "kichik", "etak", "kirish", "tasma", "bolim"]) R.style.removeProperty("--by-" + n);
     }
   }
-  const faol = () => !!(joriy && yoqiq());
+  const faol = () => !!(joriy && uslub && yoqiq());
 
   // ---------------------------------------------------------------- Uchib yuruvchi zarralar (canvas): qor, gulbarg, barg, uchqun, mushak, konfetti
   // Faqat ekranda ko'rinib turganda ishlaydi, sekundiga ~30 kadr; «harakatni kamaytirish» yoqilgan bo'lsa — umuman ishlamaydi
@@ -224,8 +225,13 @@
     if (!faol()) return;
     document.querySelectorAll(".by-brend, .by-sanoq").forEach(x => { x.innerHTML = sanoqMatn(h); });
   }
-  setInterval(tekshir, 60000);
+  setInterval(() => xavfsiz(tekshir)(), 60000);
 
-  const Bayram = window.Bayram = { siljish: window.BAYRAM_SILJISH || 0, BAYRAMLAR, top, faol, yoqiq, almashtir, qobiq, bosh, mini, chiz };
-  belgila();
+  // Bezakdagi xato saytning o'z ishini to'xtatmaydi
+  const xavfsiz = f => (...a) => { try { return f(...a); } catch (e) { console.warn("Bayram bezagi:", e); } };
+  const Bayram = window.Bayram = { siljish: window.BAYRAM_SILJISH || 0, BAYRAMLAR, top, faol, yoqiq, almashtir: xavfsiz(almashtir), qobiq: xavfsiz(qobiq), bosh: xavfsiz(bosh), mini: xavfsiz(mini), chiz: xavfsiz(chiz) };
+  xavfsiz(belgila)();
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = new URL("../css/bayram.css?v=" + VER, manba).href;
+  css.onload = () => { uslub = true; Bayram.chiz(); };    // sahifa bungacha chizilgan bo'lsa, bezak ustiga qo'shiladi
+  document.head.appendChild(css);
 })();

@@ -19,10 +19,10 @@ if (window.top !== window && !window.DA_MINI) document.documentElement.classList
     p.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { S.payt = b.dataset.p; yangila(); });
   };
   const ota = () => { let f = document.getElementById("nota"); if (NAMUNA.rol !== "ota") { if (f) f.remove(); return; } if (f) f.remove(); f = document.createElement("div"); f.id = "nota"; f.innerHTML = `<iframe title="Ota-ona bo'limi" src="ota.html#${T[S.b][0]}-${S.payt}"></iframe>`; document.documentElement.appendChild(f); };
-  function yangila() { qoy(); API.keshTozala(); Bayram.chiz(); chiz(); ota(); if (NAMUNA.rol !== "ota") App.boshla(); }
+  function yangila() { qoy(); API.keshTozala(); (window.Bayram&&Bayram.chiz()); chiz(); ota(); if (NAMUNA.rol !== "ota") App.boshla(); }
   API.keshTozala();
   if (NAMUNA.rol === "ota") ota();
-  Bayram.chiz(); chiz();
+  (window.Bayram&&Bayram.chiz()); chiz();
   // boshla() birinchi marta sessiyani o'qiydi, keyin rol almashsa ham qayta o'qilsin
   const eski = App.boshla; App.boshla = async () => { await API.tayyor(); return eski(); };
 })();
