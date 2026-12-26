@@ -9,7 +9,7 @@
   const kerakmi = () => App.men && !App.men.kassir && !API.MINI;
   const login = () => App.men.foy.login;
   const reg = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, x) => setTimeout(() => x(new Error("Sayt hali tayyor emas. Sahifani yangilab, qayta urinib ko'ring")), 8000))]);
-  const obuna = async () => BOR ? (await reg()).pushManager.getSubscription() : null;
+  const obuna = async () => { const g = BOR && await navigator.serviceWorker.getRegistration(); return g ? g.pushManager.getSubscription() : null; };
   const ub = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
   const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const soro = p => API.soro("push", p, { jim: true });

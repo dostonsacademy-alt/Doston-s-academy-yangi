@@ -756,7 +756,8 @@
   S.profil = async el => {
     const m = App.men, f = m.foy;
     el.innerHTML = `<h1 class="page">Profil</h1><p class="sub">${esc(f.ism)} · ${f.rol === "admin" ? "Administrator" : f.rol === "kassir" ? "Kassir" : "O'qituvchi (" + esc(f.oqituvchi) + ")"} · login: ${esc(f.login)}</p>
-      <div class="grid g2"><div class="card"><div class="card-h"><h3>Parolni o'zgartirish</h3></div><div class="card-b"><div class="stack">
+      <div class="grid g2">${window.Push && !m.kassir && !API.MINI ? `<div class="card"><div class="card-h" style="padding-bottom:12px"><h3>Telefonga eslatma</h3><p>Davomat kechiksa${m.foy.rol === "admin" ? " yoki ishlar kutib qolsa" : ""}, hazil aralash turtib qo'yadi</p></div><div id="pushK"><div class="card-b"><span class="spin"></span></div></div></div>` : ""}
+      <div class="card"><div class="card-h"><h3>Parolni o'zgartirish</h3></div><div class="card-b"><div class="stack">
         <div class="fld"><label>Joriy parol</label><input class="inp" type="password" id="pe" autocomplete="current-password"></div>
         <div class="fld"><label>Yangi parol</label><input class="inp" type="password" id="py" autocomplete="new-password" placeholder="kamida 6 belgi"></div>
         <button class="btn pri" id="pB">O'zgartirish</button></div></div></div>
@@ -764,8 +765,7 @@
         <div class="fld"><label>Joriy parol</label><input class="inp" type="password" id="ne" autocomplete="current-password"></div>
         <div class="fld"><label>Yangi PIN (4–20 belgi: harf va raqam)</label><input class="inp" type="password" id="ny" autocomplete="off" autocapitalize="none" maxlength="20"></div>
         <button class="btn pri" id="nB">PIN ni o'zgartirish</button></div></div></div>
-      <div class="card"><div class="card-h"><h3>Ko'rinish</h3></div><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="App.temaAlmashtir()">${ic("moon")} Tun / kun rejimi</button>${window.Bayram ? `<button class="btn" id="bzk">${ic("star")} <span data-bezak-holat>Bezaklar: ${Bayram.yoqiq() ? "yoqilgan" : "o'chirilgan"}</span></button>` : ""}<button class="btn" onclick="App.pinEkran('PIN').then(()=>App.route())">${ic("lock")} Hozir qulflash</button><button class="btn danger" id="chq">${ic("out")} Chiqish</button></div></div>
-      ${window.Push && !m.kassir && !API.MINI ? `<div class="card"><div class="card-h" style="padding-bottom:12px"><h3>Telefonga eslatma</h3><p>Davomat kechiksa${m.foy.rol === "admin" ? " yoki ishlar kutib qolsa" : ""}, hazil aralash turtib qo'yadi</p></div><div id="pushK"><div class="card-b"><span class="spin"></span></div></div></div>` : ""}</div>`;
+      <div class="card"><div class="card-h"><h3>Ko'rinish</h3></div><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="App.temaAlmashtir()">${ic("moon")} Tun / kun rejimi</button>${window.Bayram ? `<button class="btn" id="bzk">${ic("star")} <span data-bezak-holat>Bezaklar: ${Bayram.yoqiq() ? "yoqilgan" : "o'chirilgan"}</span></button>` : ""}<button class="btn" onclick="App.pinEkran('PIN').then(()=>App.route())">${ic("lock")} Hozir qulflash</button><button class="btn danger" id="chq">${ic("out")} Chiqish</button></div></div></div>`;
     if (window.Push) Push.karta(el.querySelector("#pushK"));
     el.querySelector("#pB").onclick = async () => { try { await API.soro("parolOzgartir", { eski: el.querySelector("#pe").value, yangi: el.querySelector("#py").value }); toast("Parol o'zgardi. Boshqa qurilmalardan chiqarildingiz", "ok"); el.querySelector("#pe").value = el.querySelector("#py").value = ""; } catch (e) { toast(e.message, "err"); } };
     el.querySelector("#nB").onclick = async () => { try { await API.pinOrnat(el.querySelector("#ny").value, el.querySelector("#ne").value); toast("PIN o'zgardi", "ok"); el.querySelector("#ny").value = el.querySelector("#ne").value = ""; } catch (e) { toast(e.message, "err"); } };
