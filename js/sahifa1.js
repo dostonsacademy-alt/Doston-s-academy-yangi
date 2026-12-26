@@ -92,6 +92,7 @@
       }
       el.innerHTML = h;
       if (window.Bayram) Bayram.bosh(el);
+      if (window.Push) Push.bosh(el);
     });
   };
 

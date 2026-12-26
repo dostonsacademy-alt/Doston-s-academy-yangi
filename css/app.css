@@ -401,3 +401,11 @@ details.card:not([open]) > summary.card-h { padding-bottom: 16px; border-bottom:
   .obhavo small { display: block; font-size: 12px; flex-shrink: 1000; } .obhavo small::before { content: "·"; margin-right: 6px; }
 }
 @media (max-width: 350px) { .top.obh-bor { padding: 10px; gap: 8px 6px; } }
+
+/* Yoqib-o'chirgich (Profil → «Telefonga eslatma») */
+.push-q { cursor: pointer; }
+.yoqgich { appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 999px; background: var(--faint); position: relative; cursor: pointer; transition: background .15s; }
+.yoqgich::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+.yoqgich:checked { background: var(--green); } .yoqgich:checked::after { transform: translateX(18px); }
+.yoqgich:disabled { opacity: .5; cursor: default; } .yoqgich:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .yoqgich, .yoqgich::after { transition: none; } }
