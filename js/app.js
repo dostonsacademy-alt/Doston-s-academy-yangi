@@ -47,6 +47,7 @@
     document.body.innerHTML = `<div class="auth"><form class="box" autocomplete="on">
       ${logo(1)}
       <h2>${esc(markaz())}</h2><p class="s">Boshqaruv paneliga kirish</p>
+      <div id="otpJ"></div>
       <div class="stack">
         <div class="fld"><label for="l">Login</label><input class="inp" id="l" name="username" autocomplete="username" required autocapitalize="none"></div>
         <div class="fld"><label for="p">Parol</label><input class="inp" id="p" name="password" type="password" autocomplete="current-password" required></div>
@@ -57,7 +58,7 @@
     const f = document.querySelector("form");
     f.onsubmit = async ev => {
       ev.preventDefault();
-      const b = f.querySelector("button"), e = f.querySelector("#e");
+      const b = f.querySelector("button[type=submit]"), e = f.querySelector("#e");
       b.disabled = true; b.innerHTML = '<span class="spin"></span>'; e.textContent = "";
       try {
         const j = await API.kirish(f.l.value.trim(), f.p.value);
@@ -65,7 +66,8 @@
         await boshla();
       } catch (x) { e.textContent = x.message; b.disabled = false; b.textContent = "Kirish"; }
     };
-    setTimeout(() => f.l.focus(), 50);
+    if (window.Otpechatka) Otpechatka.tugma(f.querySelector("#otpJ"), Otpechatka.NOMI + " bilan kirish", async j => { if (j.pinOrnat) await pinEkran("PIN_ORNAT"); await boshla(); }, m => { f.querySelector("#e").textContent = m; });
+    if (API.LS.get("da_otp") !== "1") setTimeout(() => f.l.focus(), 50);   // tugma bor bo'lsa klaviatura uni yopib qo'ymasin
   }
 
   // ---------------------------------------------------------------- PIN qulfi
@@ -83,6 +85,7 @@
         <div style="display:flex;justify-content:center">${logo(1)}</div>
         <h2>${ornat ? "Yangi PIN o'rnating" : "PIN kodni kiriting"}</h2>
         <p class="s" style="margin:0 0 14px">${ornat ? "4–20 ta belgi: harf va raqam. Har safar kirishda shu PIN so'raladi" : `Xavfsizlik uchun har ${(App.men && App.men.pinDaqiqa) || 60} daqiqada so'raladi`}</p>
+        <div id="otpP"></div>
         <div class="stack" style="text-align:left">
           <div class="fld"><label for="pin1">${ornat ? "Yangi PIN" : "PIN"}</label>
             <div style="position:relative"><input class="inp pin-inp" id="pin1" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required>
@@ -114,7 +117,14 @@
       }
     };
     document.body.appendChild(el);
-    setTimeout(() => i1.focus(), 50);
+    // Barmoq izi — qulfni ochishning ikkinchi yo'li (yangi PIN o'rnatishda va muhim amallardagi PIN o'rnida emas)
+    if (!ornat && window.Otpechatka) Otpechatka.tugma(el.querySelector("#otpP"), Otpechatka.NOMI + " bilan ochish", j => {
+      if (j.boshqa) { location.hash = "#/"; location.reload(); return; }   // boshqa xodim kirdi: uning menyusi bilan boshidan ochiladi
+      if (j.pinOrnat) { el.remove(); pinVada = null; pinEkran("PIN_ORNAT").then(res); return; }
+      if (j.pinHam) { xato("Endi PIN kodni kiriting"); i1.focus(); return; }
+      tugadi();
+    }, xato);
+    if (ornat || API.LS.get("da_otp") !== "1") setTimeout(() => i1.focus(), 50);
     return p;
   }
   App.pinEkran = pinEkran;
