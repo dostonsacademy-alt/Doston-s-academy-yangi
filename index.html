@@ -1,0 +1,26 @@
+<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tezlik sinovi</title><style>body{margin:8px;font:13px system-ui}iframe{border:1px solid #999;width:390px;height:760px}pre{white-space:pre-wrap}</style>
+<body><pre id="n">boshlanmoqda</pre><div id="j"></div><script>
+const q=new URLSearchParams(location.search),N=document.getElementById('n'),J=document.getElementById('j'),kut=ms=>new Promise(r=>setTimeout(r,ms));
+const b64=o=>btoa(JSON.stringify(o)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+const ESKI={men:180,bosh:440,guruhlar:320,oquvchilar:160,kelajak:1440,reestr:300,tolovlar:80,qarzdorlar:110,jurnal:300},YANGI=Object.assign({},ESKI,{bosh:235,guruhlar:130,kelajak:480,reestr:110});
+let sw;const yubor=S=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=e=>r(e.data);sw.postMessage({S},[c.port2])});
+function sessiya(bor,kesh){for(const k of Object.keys(localStorage))if(k.startsWith('da_'))localStorage.removeItem(k);if(!bor)return;const x=Math.floor(Date.now()/1000)+3500,t=b64({alg:'HS256'})+'.'+b64({sub:'a',session_id:'s',role:'authenticated',exp:x})+'.x';localStorage.da_auth=JSON.stringify({access_token:t,refresh_token:'r',token_type:'bearer',expires_in:3500,expires_at:x,user:{id:'a'}});localStorage.da_login='admin';localStorage.da_pin_vaqt=String(Date.now());if(kesh)for(const k in kesh)localStorage[k]=kesh[k]}
+async function och(v,S,hash){await yubor(S);const f=document.createElement('iframe');J.replaceChildren(f);const t0=performance.now(),R={};f.src=v+'/index.html?t='+Math.random()+(hash||'');
+ const nishon={korindi:d=>{const b=d.body;return b&&d.styleSheets.length&&(b.querySelector('.och,.loading,.auth,.app'))&&b.getBoundingClientRect().height>0},kirish:d=>d.querySelector('#l'),qobiq:d=>d.querySelector('.side'),malumot:d=>{const s=d.querySelector('#sahifa');return s&&!s.querySelector('.loading')&&s.textContent.length>200}};
+ while(performance.now()-t0<15000){const d=f.contentDocument;if(d&&d.URL!=='about:blank')for(const k in nishon)if(!(k in R))try{if(nishon[k](d))R[k]=Math.round(performance.now()-t0)}catch(e){}if(R.malumot||(R.kirish&&!q.get('x')))break;await kut(16)}
+ await kut(300);return[R,f]}
+(async()=>{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;while(!navigator.serviceWorker.controller)await kut(50);sw=navigator.serviceWorker.controller;
+ if(q.get('rasm')){const v=q.get('v')||'yangi';sessiya(q.get('s')!=='0');if(q.get('tema'))localStorage.da_tema=q.get('tema');await yubor({kesh:true,oldindan:true,ushla:+q.get('ushla')||0,server:YANGI});const f=document.createElement('iframe');J.replaceChildren(f);f.style.width=(q.get('w')||390)+'px';f.style.height=(q.get('h')||700)+'px';if(q.get('js'))f.onload=()=>f.contentWindow.eval(q.get('js'));f.src=v+'/index.html?t='+Math.random()+'#/'+(q.get('p')||'');N.remove();return}
+ const out={};const soni=+q.get('n')||3;
+ for(const v of ['eski','yangi']){const sv=v==='eski'?ESKI:YANGI,old=v==='yangi';out[v]={};
+  const olch=async(nom,bor,S,hash,tayyorla)=>{const a=[];for(let i=0;i<soni;i++){sessiya(bor,tayyorla);N.textContent=v+' '+nom+' '+i;a.push((await och(v,Object.assign({server:sv,oldindan:old},S),hash))[0])}out[v][nom]={};for(const k of new Set(a.flatMap(x=>Object.keys(x)))){const z=a.map(x=>x[k]).sort((x,y)=>x-y);out[v][nom][k]=z[z.length>>1]}};
+  await olch('birinchi: kirish oynasi',false,{kesh:false});
+  await olch('birinchi: ichkariga',true,{kesh:false});
+  const kesh={};for(const k of ['da_kesh_v3','da_men'])if(localStorage[k])kesh[k]=localStorage[k];
+  await olch('qayta ochish',true,{kesh:true},'',kesh);
+  await olch('saqlashdan keyin ochish',true,{kesh:true},'',kesh.da_men?{da_men:kesh.da_men}:{});
+  await olch('Kelajak edu',true,{kesh:true},'#/kelajak',kesh.da_men?{da_men:kesh.da_men}:{});
+  await olch('Guruhlar',true,{kesh:true},'#/guruhlar',kesh.da_men?{da_men:kesh.da_men}:{});
+ }
+ let m='TAYYOR (ms, 150 ms / 1,6 Mbit)\n';for(const n in out.eski)m+=n+': eski '+JSON.stringify(out.eski[n])+'  yangi '+JSON.stringify(out.yangi[n])+'\n';N.textContent=m;document.title='TAYYOR'})().catch(e=>N.textContent='XATO '+e.stack);
+</script></body></html>
