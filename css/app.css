@@ -401,3 +401,9 @@ details.card:not([open]) > summary.card-h { padding-bottom: 16px; border-bottom:
   .obhavo small { display: block; font-size: 12px; flex-shrink: 1000; } .obhavo small::before { content: "·"; margin-right: 6px; }
 }
 @media (max-width: 350px) { .top.obh-bor { padding: 10px; gap: 8px 6px; } }
+
+/* Barmoq izi bilan kirish (63-qism) */
+.otp-btn { width: 100%; height: 50px; font-size: 15px; font-weight: 600; justify-content: center; border-color: var(--blue); color: var(--blue); }
+.otp-btn .i { width: 22px; height: 22px; }
+.otp-yoki { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--faint); font-size: 12px; } .otp-yoki::before, .otp-yoki::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.otp-katta { display: grid; place-items: center; margin: 4px 0 14px; color: var(--blue); } .otp-katta .i { width: 64px; height: 64px; }

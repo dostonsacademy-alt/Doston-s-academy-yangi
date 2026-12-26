@@ -511,7 +511,8 @@
           <td data-l="Holat">${u.faol ? '<span class="pill green">Faol</span>' : '<span class="pill gray">O\'chirilgan</span>'}${u.parol ? "" : ' <span class="pill red">parol yo\'q</span>'}</td><td data-l="PIN">${u.pin ? "✅" : "—"}</td><td data-l="Oxirgi kirish" class="small">${u.oxirgi ? new Date(u.oxirgi).toLocaleString("uz-UZ") : "—"}</td>
           <td><button class="btn sm" data-u="${esc(u.login)}">${ic("edit")}</button></td></tr>`).join("")}
         </tbody></table></div></div>
-        <p class="small muted">Xodim o'chirilmaydi — «Faol» belgisi olinadi. Parol esdan chiqsa — shu yerda yangi parol bering. Telegram Mini App'ga ulanganlar «TG» belgisi bilan.</p>`;
+        <p class="small muted">Xodim o'chirilmaydi — «Faol» belgisi olinadi. Parol esdan chiqsa — shu yerda yangi parol bering. Telegram Mini App'ga ulanganlar «TG» belgisi bilan.</p><div class="card" id="otpA" hidden></div>`;
+      if (window.Otpechatka) Otpechatka.adminKarta(el.querySelector("#otpA"));
       const ochModal = u => {
         const yangi = !u;
         u = u || { login: "", ism: "", rol: "oqituvchi", oqituvchi: "", faol: true };
@@ -764,9 +765,11 @@
         <div class="fld"><label>Joriy parol</label><input class="inp" type="password" id="ne" autocomplete="current-password"></div>
         <div class="fld"><label>Yangi PIN (4–20 belgi: harf va raqam)</label><input class="inp" type="password" id="ny" autocomplete="off" autocapitalize="none" maxlength="20"></div>
         <button class="btn pri" id="nB">PIN ni o'zgartirish</button></div></div></div>
+      <div class="card" id="otpC" hidden></div>
       <div class="card"><div class="card-h"><h3>Ko'rinish</h3></div><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="App.temaAlmashtir()">${ic("moon")} Tun / kun rejimi</button>${window.Bayram ? `<button class="btn" id="bzk">${ic("star")} <span data-bezak-holat>Bezaklar: ${Bayram.yoqiq() ? "yoqilgan" : "o'chirilgan"}</span></button>` : ""}<button class="btn" onclick="App.pinEkran('PIN').then(()=>App.route())">${ic("lock")} Hozir qulflash</button><button class="btn danger" id="chq">${ic("out")} Chiqish</button></div></div></div>`;
     el.querySelector("#pB").onclick = async () => { try { await API.soro("parolOzgartir", { eski: el.querySelector("#pe").value, yangi: el.querySelector("#py").value }); toast("Parol o'zgardi. Boshqa qurilmalardan chiqarildingiz", "ok"); el.querySelector("#pe").value = el.querySelector("#py").value = ""; } catch (e) { toast(e.message, "err"); } };
     el.querySelector("#nB").onclick = async () => { try { await API.pinOrnat(el.querySelector("#ny").value, el.querySelector("#ne").value); toast("PIN o'zgardi", "ok"); el.querySelector("#ny").value = el.querySelector("#ne").value = ""; } catch (e) { toast(e.message, "err"); } };
+    if (window.Otpechatka) Otpechatka.profilKarta(el.querySelector("#otpC"));
     const bz = el.querySelector("#bzk"); if (bz) bz.onclick = () => Bayram.almashtir();
     el.querySelector("#chq").onclick = () => API.chiqish();
   };
