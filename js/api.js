@@ -49,20 +49,38 @@
     return xato(e.message || "Xato", e.hint || e.code || "");
   }
 
-  async function rpc(nom, args) {
-    const { data, error } = await sb.rpc(nom, args || {});
-    if (error) throw xatoAyir(error);
-    return data;
+  // chegara (ms) — faqat o'qiydigan so'rovlarga: shu vaqtda javob kelmasa to'xtatiladi va «Qayta urinish» chiqadi (yozadigan so'rov hech qachon uzilmaydi)
+  async function rpc(nom, args, chegara) {
+    let so = sb.rpc(nom, args || {}), t = 0, uzildi = false;
+    if (chegara && window.AbortController && so.abortSignal) { const c = new AbortController(); t = setTimeout(() => { uzildi = true; c.abort(); }, chegara); so = so.abortSignal(c.signal); }
+    try {
+      const { data, error } = await so;
+      if (error) throw uzildi ? xato("Internet juda sekin: javob kelmadi. Qayta urinib ko'ring.", "TARMOQ") : xatoAyir(error);
+      return data;
+    } finally { clearTimeout(t); }
   }
+
+  // Yuklanish belgisi uchun (js/ui.js): hozir kutilayotgan so'rovlar. Javob kelsa ham, xato bo'lsa ham ro'yxatdan chiqadi — belgi osilib qolmaydi
+  const OQISH = new Set(["men", "bosh", "guruhlar", "jurnal", "oquvchilar", "oquvchi", "reestr", "davlat", "reestrJadval", "ulushTafsil", "tolovlar", "kassaOquvchilar", "qarzdorlar", "statistika", "foyda", "oqituvchilar",
+    "oyligim", "foydalanuvchilar", "sozlamalar", "testlar", "sorovlar", "jurnalLog", "oyNarx", "oyyopish", "kelajak"]);
+  const OZI = new Set(["belgila", "reestrBelgila", "bildirishnomalar", "zaxira", "zaxirayukla", "hisobDavom", "yangila"]);   // o'z joyida holatini ko'rsatadi
+  const kutish = new Set();
+  const xabarBer = () => { try { if (API.onKutish) API.onKutish(kutish); } catch (e) { /* belgi ishga xalaqit bermaydi */ } };
 
   // so'rov: PIN / kirish kerak bo'lsa — App ga aytadi, PIN kiritilgach o'zi qayta yuboradi
   async function soro(amal, p, opt) {
     opt = opt || {};
-    const arg = Object.assign({}, p || {});
-    if (holat.sifatida) arg.sifatida = holat.sifatida;
+    const arg = Object.assign({}, p || {}), sf = holat.sifatida, oqish = OQISH.has(amal);
+    if (sf) arg.sifatida = sf;
+    const k = opt.jim ? null : { t: Date.now(), tur: oqish || OZI.has(amal) ? "" : arg.tekshir ? "hisob" : "saqlash" };
+    if (k) { kutish.add(k); xabarBer(); }
     try {
-      const j = MINI ? await rpc("mini_soro", { p_init: initData(), p_amal: amal, p: arg })
-                     : await rpc("sayt_" + amal.toLowerCase(), { p: arg });
+      let j;
+      try {
+        j = MINI ? await rpc("mini_soro", { p_init: initData(), p_amal: amal, p: arg }, oqish ? 30000 : 0)
+                 : await rpc("sayt_" + amal.toLowerCase(), { p: arg }, oqish ? 30000 : 0);
+      } finally { if (k) { kutish.delete(k); xabarBer(); } }
+      if (amal === "men" && !MINI && j) LS.set("da_men", JSON.stringify({ t: Date.now(), login: LS.get("da_login"), sf, j }));
       if (j && j.pinXato) throw xato(j.pinXato, j.kod);   // muhim amalda PIN noto'g'ri: hech narsa saqlanmadi
       if (opt.kesh) { kesh[opt.kesh] = { t: Date.now(), j }; keshSaqla(); }
       return j;
@@ -101,7 +119,19 @@
       }
       return davom ? j : Object.assign({}, bosh, { orqada: j.qoldi > 0 });
     },
-    pinKerak: null, onChiqdi: null, onYangi: null,
+    // Oxirgi marta kim kirgani (menyu va qobiq uchun): sayt shu bilan darhol chiziladi, yangisi orqada so'raladi.
+    // Faqat shu login va PIN muddati tugamagan bo'lsa beriladi; chiqishda va boshqa login kirganda o'chadi
+    menSaqlangan() {
+      try {
+        const m = JSON.parse(LS.get("da_men") || "null");
+        if (!m || !m.j || MINI || m.login !== LS.get("da_login") || (m.sf || "") !== holat.sifatida) return null;
+        if (m.j.joriy !== new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 7)) return null;   // yangi oy boshlangan
+        return m.j;
+      } catch (e) { return null; }
+    },
+    pinOtgan(m) { const v = API.pinVaqt(); return !v || Date.now() - v > ((m && m.pinDaqiqa) || 60) * 60000; },
+    kirilgan() { return !!LS.get("da_auth"); },
+    pinKerak: null, onChiqdi: null, onYangi: null, onKutish: null,
     async tayyor() {
       if (MINI) return !!initData();
       const { data } = await sb.auth.getSession();
@@ -115,7 +145,7 @@
       const { data, error } = await sb.auth.signInWithPassword({ email: login + "@doston.local", password: parol });
       if (error) throw xato(/invalid/i.test(error.message) ? "Login yoki parol noto'g'ri" : error.message);
       holat.sessiya = data.session;
-      if (LS.get("da_login") !== login) keshTozala();
+      if (LS.get("da_login") !== login) { keshTozala(); LS.set("da_men", null); }
       LS.set("da_login", login);
       const j = await rpc("pin_kirishda");
       if (j.kod === "PIN") throw xato("Kirishda xato, qayta urinib ko'ring");
@@ -134,7 +164,7 @@
       return j;
     },
     async chiqish() { try { await sb.auth.signOut(); } catch (e) { } API.chiqdi(); },
-    chiqdi() { holat.sessiya = null; keshTozala(); LS.set("da_sifatida", null); holat.sifatida = ""; if (API.onChiqdi) API.onChiqdi(); },
+    chiqdi() { holat.sessiya = null; keshTozala(); LS.set("da_men", null); LS.set("da_sifatida", null); holat.sifatida = ""; if (API.onChiqdi) API.onChiqdi(); },
     pinVaqt() { return Number(LS.get("da_pin_vaqt") || 0); },
     soro, rpc, LS
   };

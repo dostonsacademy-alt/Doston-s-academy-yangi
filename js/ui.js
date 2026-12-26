@@ -174,5 +174,22 @@
     const kun = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), farq = Math.round((kun(h) - kun(t)) / 864e5);
     return farq === 0 ? "bugun " + hm : farq === 1 ? "kecha " + hm : `${String(t.getDate()).padStart(2, "0")}.${String(t.getMonth() + 1).padStart(2, "0")}.${t.getFullYear()} ${hm}`;
   };
+  // Yuklanish belgisi: so'rov 0,25 soniyadan uzoq kutilsa yuqorida chiziq, saqlashda «Saqlanmoqda…» yozuvi ham chiqadi; 8 soniyadan oshsa sababi yoziladi.
+  // Hech narsani to'smaydi (bosib bo'lmaydi) va API.onKutish ro'yxati bo'shashi bilan o'zi yo'qoladi
+  let yukT = 0;
+  function yuklanish(q) {
+    clearTimeout(yukT);
+    let b = document.getElementById("yuk");
+    if (!q.size) { if (b) b.className = "yuk"; return; }
+    const eng = Math.min(...Array.from(q, x => x.t)), o = Date.now() - eng;
+    if (o < 250) { yukT = setTimeout(() => yuklanish(q), 255 - o); return; }
+    if (!b) { b = document.createElement("div"); b.id = "yuk"; b.setAttribute("role", "status"); b.innerHTML = `<i></i><span><b class="spin"></b><em></em></span>`; document.documentElement.appendChild(b); void b.offsetWidth; }
+    const tur = Array.from(q, x => x.tur).find(Boolean), sekin = o > 8000;
+    b.querySelector("em").textContent = (tur === "saqlash" ? "Saqlanmoqda…" : tur === "hisob" ? "Hisoblanmoqda…" : "Yuklanmoqda…") + (sekin ? " Internet sekin, kutib turing" : "");
+    b.className = "yuk on" + (tur || sekin ? " yozuv" : "");
+    if (!sekin) yukT = setTimeout(() => yuklanish(q), 8050 - o);
+  }
+  if (window.API) API.onKutish = yuklanish;
+
   window.UI = { pul, amalKalit, vaqtN, esc, ic, som, ming, oyNomi, sana, KUN, KUNQ, OYLAR, foiz, bosh, bugunK, tolovPill, toast, pinMaydon, pinBilan, pinTasdiq, farq, modal, tasdiq, qiy, chiziq, ustun };
 })();

@@ -65,6 +65,8 @@
     document.documentElement.appendChild(b);
   }
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (qaytaYuklash) location.reload(); });
+  // Sahifa keshdan ochilgan, lekin sayt hozir yopiq ekan (sw.js): yopiq sahifaga o'tamiz
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data === "tamir") location.reload(); });
   window.addEventListener("load", async () => {
     try {
       const reg = await navigator.serviceWorker.register("sw.js");

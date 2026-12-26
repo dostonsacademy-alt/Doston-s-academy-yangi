@@ -28,7 +28,7 @@
   };
   setInterval(async () => {
     if (!App.men || !App.men.admin || API.MINI || document.hidden || !document.getElementById("qongiroq")) return;
-    try { const j = await API.soro("men"); App.men.sorovSoni = j.sorovSoni; App.qongiroq(j.bildirishnoma); } catch (e) { /* jim */ }
+    try { const j = await API.soro("men", {}, { jim: true }); App.men.sorovSoni = j.sorovSoni; App.qongiroq(j.bildirishnoma); } catch (e) { /* jim */ }
   }, 180000);
   App.yopiqmi = oy => !!(App.men && (App.men.yopiq || []).includes(oy));
   App.oyQoy = v => {
@@ -43,7 +43,7 @@
 
   // ---------------------------------------------------------------- Kirish
   function kirishEkran(xabar) {
-    App.men = null;
+    App.men = null; pinVada = null;   // ochiq turgan PIN oynasi ham yopiladi
     document.body.innerHTML = `<div class="auth"><form class="box" autocomplete="on">
       ${logo(1)}
       <h2>${esc(markaz())}</h2><p class="s">Boshqaruv paneliga kirish</p>
@@ -306,11 +306,11 @@
     p = Object.assign({}, p || {});
     if (p.oy === undefined || p.oy === "") p.oy = App.oy;
     const kalit = amal + JSON.stringify(p || {}) + API.sifatida, qadam = App.qadam;
-    const k = API.kesh(kalit);
+    const k = API.kesh(kalit), vaqtsiz = x => JSON.stringify(Object.assign({}, x, { yangilandi: 0 }));   // faqat javob vaqti farq qilsa — qayta chizilmaydi
     if (k) chiz(k); else el.innerHTML = `<div class="loading"><span class="spin"></span> Yuklanmoqda…</div>`;
     const j = await API.soro(amal, p, { kesh: kalit });
     if (qadam !== App.qadam) return null;   // foydalanuvchi boshqa sahifaga yoki boshqa oyga o'tib ketgan
-    if (!k || JSON.stringify(k) !== JSON.stringify(j)) chiz(j);
+    if (!k || vaqtsiz(k) !== vaqtsiz(j)) chiz(j);
     if (j.yangilandi) sinxYoz(j.yangilandi);
     return j;
   };
@@ -347,12 +347,26 @@
   document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && App.men && !App.men.kassir) { e.preventDefault(); palitra(); } });
 
   // ---------------------------------------------------------------- Boshlash
-  let tayyor = false;
+  // Sahifalar (sahifa1.js, sahifa2.js) hali yuklanayotgan bo'lishi mumkin: kirish, PIN va «men» so'rovi ularni kutmaydi, faqat sahifa chizish kutadi
+  const sahifalarTayyor = new Promise(r => { if (document.readyState === "complete") r(); else document.addEventListener("DOMContentLoaded", () => r()); });
+  let tayyor = null;
   async function boshla() {
     if (API.MINI && App.miniBoshla) return App.miniBoshla();
-    if (!tayyor) { tayyor = true; try { await API.tayyor(); } catch (e) { } }
+    const eski = API.kirilgan() && API.menSaqlangan();
+    if (!tayyor) tayyor = API.tayyor().catch(() => { });
+    // PIN muddati o'tgani shu qurilmada ma'lum: serverdan «PIN kerak» javobini kutmasdan darhol so'raymiz
+    if (eski && API.pinVaqt() && API.pinOtgan(eski)) { tayyor.then(() => { if (!API.token && pinVada) kirishEkran(); }); await pinEkran("PIN"); }
+    await tayyor;
     if (!API.token) return kirishEkran();
-    document.body.innerHTML = `<div class="loading" style="min-height:100vh"><span class="spin"></span> ${esc(markaz())}</div>`;
+    const s = API.menSaqlangan();
+    if (s && !API.pinOtgan(s)) {   // oxirgi menyu bilan darhol ochamiz, «men» bilan sahifa so'rovi bir vaqtda ketadi
+      App.men = s; qobiq(); document.getElementById("sahifa").innerHTML = `<div class="loading"><span class="spin"></span> Yuklanmoqda…</div>`;
+      const yangi = menYangila(s);
+      await sahifalarTayyor;
+      if (App.men === s) route();
+      return yangi;
+    }
+    if (!document.getElementById("och")) document.body.innerHTML = `<div class="loading" style="min-height:100vh"><span class="spin"></span> ${esc(markaz())}</div>`;
     try { App.men = await API.soro("men"); }
     catch (e) {
       if (e.kod === "KIRISH") return;
@@ -360,8 +374,23 @@
       else { document.body.innerHTML = `<div class="auth"><div class="box" style="text-align:center">${logo(1)}<h2>Ulanib bo'lmadi</h2><p class="s">${esc(e.message)}</p><button class="btn pri" onclick="location.reload()">Qayta urinish</button></div></div>`; return; }
     }
     qobiq();
+    await sahifalarTayyor;
     route();
   }
+  // Saqlangan menyu bilan ochilganda: huquq, oylar yoki boshqa muhim narsa o'zgargan bo'lsa — yangisi bilan qayta chiziladi, faqat sonlar o'zgargan bo'lsa — joyida yangilanadi
+  async function menYangila(s) {
+    let j;
+    try { j = await API.soro("men", {}, { jim: true }); }
+    catch (e) {
+      if (e.kod === "KIRISH" || App.men !== s) return;
+      if (e.kod === "RUXSAT" || /biriktirilmagan|sifatida/.test(e.message)) { API.setSifatida(""); API.LS.set("da_men", null); App.men = null; return boshla(); }
+      return;   // internet xatosini sahifaning o'zi ko'rsatadi
+    }
+    if (App.men !== s) return;
+    const asos = m => JSON.stringify(Object.assign({}, m, { yangilandi: 0, bildirishnoma: 0, sorovSoni: 0, kelajakSinx: 0, hisobQoldi: 0 }));
+    if (asos(s) !== asos(j) || s.sorovSoni !== j.sorovSoni) { App.men = j; qobiq(); await sahifalarTayyor; route(); return; }
+    Object.assign(App.men, j); App.qongiroq(j.bildirishnoma); if (j.kelajakSinx !== undefined) App.kelajakVaqt(j.kelajakSinx);
+  }
   App.boshla = boshla;
-  document.addEventListener("DOMContentLoaded", boshla);
+  if (API.MINI) document.addEventListener("DOMContentLoaded", boshla); else boshla();
 })();

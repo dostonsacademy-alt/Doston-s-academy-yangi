@@ -190,7 +190,29 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 @keyframes tin { from { transform: translateY(8px); opacity: 0; } }
 .spin { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--blue); border-radius: 50%; animation: sp .8s linear infinite; display: inline-block; }
 @keyframes sp { to { transform: rotate(360deg); } }
-.loading { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); padding: 60px 0; }
+/* Yuklanish belgisi: markaz belgisi atrofida aylanadigan halqa (sahifa va oynalarda), tez kelgan javobda miltillamaydi */
+.loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--muted); padding: 60px 0; font-weight: 500; animation: yk .2s ease-out .1s both; }
+.loading .spin { width: 68px; height: 68px; border: 0; border-radius: 50%; animation: none; position: relative; background: url("../img/belgi.png") center / 38px 38px no-repeat, #fff; box-shadow: var(--shadow), 0 0 0 1px var(--line); }
+.loading .spin::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--blue); border-right-color: var(--blue); animation: sp .9s linear infinite; }
+@keyframes yk { from { opacity: 0; } }
+/* Ochilish belgisi (index.html, mini/index.html) */
+.och { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 20px; color: var(--muted); font-size: 15px; font-weight: 500; text-align: center; }
+.och div { position: relative; width: 104px; height: 104px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 6px 26px rgba(37,99,235,.14); }
+.och div::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 5px solid var(--line); border-top-color: var(--blue); border-right-color: var(--blue); animation: sp .9s linear infinite; }
+.och img { width: 60px; height: 60px; object-fit: contain; }
+.och [hidden] { display: none; } .och p { margin: 0; } .och b { display: block; color: var(--text); font-size: 20px; margin-bottom: 4px; }
+/* So'rov ketayotganda: yuqoridagi chiziq, saqlashda yozuv ham. Bosishga xalaqit bermaydi */
+.yuk { font: 14px/1.45 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); position: fixed; inset: 0 0 auto; z-index: 120; height: 0; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.yuk.on { opacity: 1; } html:has(#och) .yuk { display: none; }
+.yuk > i { position: absolute; inset: 0 0 auto; height: 3px; overflow: hidden; background: color-mix(in srgb, var(--blue) 18%, transparent); }
+.yuk > i::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: 3px; background: var(--blue); }
+.yuk.on > i::after { animation: yb 1.1s ease-in-out infinite; }
+@keyframes yb { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.yuk > span { display: none; position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 8px 28px rgba(16,24,40,.18); font-weight: 600; font-size: 13px; white-space: nowrap; max-width: calc(100vw - 24px); }
+.yuk.yozuv > span { display: flex; } .yuk em { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { .loading .spin::after, .och div::after, .spin { animation-duration: 2.4s; } .yuk.on > i::after { animation: none; width: 100%; } }
+/* Telefon: yuqori panel ortidagi xiralashtirish surish va qor paytida qurilmani qiynaydi — oddiy fon */
+@media (max-width: 900px) { .top { backdrop-filter: none; background: var(--bg); } }
 .skel { background: linear-gradient(90deg, var(--line2), var(--line), var(--line2)); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 12px; }
 @keyframes sk { to { background-position: -200% 0; } }
 
