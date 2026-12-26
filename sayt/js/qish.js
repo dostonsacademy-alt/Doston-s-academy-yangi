@@ -16,6 +16,7 @@
   function shakl(w, urug) {
     const r = tasodif(urug), tepa = [], past = [], a = 3, z = w - 3, n = Math.max(6, Math.round(w / 30)), m = Math.max(4, Math.round(w / 17));
     for (let i = 0; i <= n; i++) { const x = a + (z - a) * i / n, chet = Math.min(1, Math.min(x - a, z - x) / 30); tepa.push([x, B + 4 - Math.pow(chet, .55) * (B * (.34 + .66 * r()) + 4)]); }
+    tepa.splice(1, 1, [a + 1, B - 2], [a + 9, 6 + 3 * r()]); tepa.splice(-2, 1, [z - 9, 6 + 3 * r()], [z - 1, B - 2]);
     for (let i = 0; i <= m; i++) { const x = z - (z - a) * i / m, chet = Math.min(1, Math.min(x - a, z - x) / 24); past.push([x, B + 4 - 2.5 * chet + chet * (r() > .72 ? T * r() : 1.6 * r())]); }
     const egri = p => { let s = ""; for (let i = 1; i < p.length - 1; i++) s += `Q${n1(p[i][0])} ${n1(p[i][1])} ${n1((p[i][0] + p[i + 1][0]) / 2)} ${n1((p[i][1] + p[i + 1][1]) / 2)}`; const o = p[p.length - 1]; return s + `L${n1(o[0])} ${n1(o[1])}`; };
     return `M${n1(tepa[0][0])} ${n1(tepa[0][1])}${egri(tepa)}${egri(past)}Z`;
