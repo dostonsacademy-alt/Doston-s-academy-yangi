@@ -1,7 +1,7 @@
 /* Doston Academy — service worker: saytni ilova qilib o'rnatish (PWA), tez ochilish, internet yo'qligida xabar.
    Ma'lumotlar (Supabase) keshlanmaydi — har doim bazadan olinadi. Har yangilanishda VERSIYA o'zgaradi (index.html ?v= bilan birga). */
-const VERSIYA = "da-v67";
-const OLDINDAN = ["manifest.webmanifest", "img/icon-192.png", "img/belgi.png", "img/logo.png", "img/favicon-32.png"];
+const VERSIYA = "da-v68";
+const OLDINDAN = ["manifest.webmanifest", "img/icon-192.png", "img/belgi.png", "img/logo.png", "img/favicon-32.png", "img/push-belgi.png"];
 const SAHIFA_KUTISH = 1500;   // ms: tarmoq shu vaqtda javob bermasa, sahifa keshdan ochiladi
 
 const OFLAYN_LOGO = new URL("img/logo.png", self.registration ? self.registration.scope : self.location.href).href;
@@ -36,6 +36,31 @@ self.addEventListener("activate", e => {
 
 // Sahifa «Yangilash» tugmasi bosilganda yangi versiya darhol ishga tushadi
 self.addEventListener("message", e => { if (e.data === "yangila") self.skipWaiting(); });
+
+// ---------------------------------------------------------------- Telefonga eslatma (push): matn bazadan tayyor keladi (supabase/functions/push)
+self.addEventListener("push", e => {
+  let n = {};
+  try { n = e.data.json().notification || {}; } catch (_) { /* bo'sh yoki buzuq xabar: baribir ko'rsatish shart */ }
+  e.waitUntil(self.registration.showNotification(n.title || "Doston Academy", {
+    body: n.body || "Saytda sizni kutayotgan ish bor.", tag: n.tag || "eslatma", renotify: true, lang: "uz",
+    icon: "img/icon-192.png", badge: "img/push-belgi.png", data: { url: n.navigate || "" }
+  }));
+});
+// Bosilganda: sayt ochiq bo'lsa o'sha oyna, bo'lmasa yangisi — kerakli sahifada. Faqat shu saytning manzili ochiladi
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const asos = self.registration.scope;
+  let otish = "#/";
+  try { const u = new URL((e.notification.data || {}).url, asos); if (u.href.startsWith(asos) && u.hash.startsWith("#/")) otish = u.hash; } catch (_) { }
+  e.waitUntil((async () => {
+    for (const o of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) {
+      if (!o.url.startsWith(asos) || o.url.includes("/mini/") || !("focus" in o)) continue;
+      const f = await o.focus().catch(() => null);
+      if (f) { f.postMessage({ otish }); return; }
+    }
+    await self.clients.openWindow(asos + otish);
+  })());
+});
 
 const shriftmi = u => u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com";
 
