@@ -63,8 +63,8 @@
   // Yuklanish belgisi uchun (js/ui.js): hozir kutilayotgan so'rovlar. Javob kelsa ham, xato bo'lsa ham ro'yxatdan chiqadi — belgi osilib qolmaydi
   const OQISH = new Set(["men", "bosh", "guruhlar", "jurnal", "oquvchilar", "oquvchi", "reestr", "davlat", "reestrJadval", "ulushTafsil", "tolovlar", "kassaOquvchilar", "qarzdorlar", "statistika", "foyda", "oqituvchilar",
     "oyligim", "otpechatka", "foydalanuvchilar", "sozlamalar", "testlar", "sorovlar", "jurnalLog", "oyNarx", "oyyopish", "kelajak"]);
-  const OZI = new Set(["belgila", "reestrBelgila", "bildirishnomalar", "belgilar", "zaxira", "zaxirayukla", "hisobDavom", "yangila", "push"]);   // o'z joyida holatini ko'rsatadi
-  const JIMLAR = new Set(["bildirishnomalar", "belgilar", "push"]);   // bulardan keyin menyudagi belgilarni qayta so'rash shart emas
+  const OZI = new Set(["belgila", "reestrBelgila", "bildirishnomalar", "belgilar", "zaxira", "zaxirayukla", "hisobDavom", "yangila", "push", "etiborsiz"]);   // o'z joyida holatini ko'rsatadi
+  const JIMLAR = new Set(["bildirishnomalar", "belgilar", "push", "etiborsiz"]);   // bulardan keyin menyudagi belgilarni qayta so'rash shart emas
   const kutish = new Set();
   const xabarBer = () => { try { if (API.onKutish) API.onKutish(kutish); } catch (e) { /* belgi ishga xalaqit bermaydi */ } };
 
