@@ -18,18 +18,47 @@
   // Kelajak edu oxirgi sinxron vaqti (yuqori panel) — sahifalar yangisini olganda yangilanadi
   App.kelajakVaqt = v => { if (!App.men || v === undefined) return; App.men.kelajakSinx = v; const c = document.querySelector("#kelajakChip span"); if (c) c.textContent = "Kelajak: " + (v ? UI.vaqtN(v) : "hali yo'q");
     const b = document.querySelector(".kelajak-bosh .kv"); if (b) b.textContent = "Kelajak edu: " + (v ? UI.vaqtN(v) : "hali yo'q"); };
-  // Qo'ng'iroqcha: o'qilmagan xabarlar soni (yuqori panel va menyu)
-  App.qongiroq = n => {
-    if (!App.men || n === undefined) return;
-    App.men.bildirishnoma = n;
-    const b = document.querySelector("#qongiroq .nishon"); if (b) { b.textContent = n > 99 ? "99+" : n || ""; b.hidden = !n; }
-    const a = document.querySelector('.nav a[data-h="#/xabarlar"]');
-    if (a) { let c = a.querySelector(".cnt"); if (!c && n) { c = document.createElement("span"); c.className = "cnt"; a.appendChild(c); } if (c) { c.textContent = n || ""; c.hidden = !n; } }
+  // ---------------------------------------------------------------- Qizil belgilar (66-qism)
+  // j — bazadan: bildirishnoma (o'qilmagan xabarlar soni), qizil (ko'rilishi kerak bo'lgan bo'limlar: menyu nomi), sorovSoni.
+  // «Xabarlar» o'qilmagan xabar bo'lsa, bo'lim esa unga oid eslatma kelib hali ochilmagan bo'lsa qizaradi. Telefonda menyu yopiq turadi: nuqta menyu tugmasida
+  const xabarlimi = m => !m.kassir && !API.MINI && (!m.sifatida || m.sifatida === m.foy.ism);   // admin boshqa ustoz ko'rinishida bo'lsa — yo'q
+  const bolimNomi = h => h === "#/" ? "bosh" : h.slice(2);
+  const qizilmi = h => xabarlimi(App.men) && (h === "#/xabarlar" ? (App.men.bildirishnoma || 0) > 0 : (App.men.qizil || []).includes(bolimNomi(h)));
+  App.belgilar = j => {
+    const m = App.men;
+    if (!m || !j) return;
+    ["bildirishnoma", "qizil", "sorovSoni"].forEach(k => { if (j[k] !== undefined) m[k] = j[k]; });
+    if (!xabarlimi(m)) return;
+    const n = m.bildirishnoma || 0, b = document.querySelector("#qongiroq .nishon");
+    if (b) { b.textContent = n > 99 ? "99+" : n || ""; b.hidden = !n; }
+    let bor = false;
+    document.querySelectorAll(".nav a[data-h]").forEach(a => {
+      const h = a.dataset.h, q = qizilmi(h), son = h === "#/xabarlar" ? n : h === "#/sorovlar" ? m.sorovSoni || 0 : null;
+      if (son !== null) { let c = a.querySelector(".cnt"); if (!c && son) { c = document.createElement("span"); c.className = "cnt"; a.appendChild(c); } if (c) { c.textContent = son || ""; c.hidden = !son; } }
+      a.classList.toggle("qiz", q); bor = bor || q;
+      if (q) a.title = h === "#/xabarlar" ? "O'qilmagan xabar bor" : "Ko'rib qo'yish kerak"; else a.removeAttribute("title");
+    });
+    const bg = document.getElementById("burger");
+    if (bg) { bg.classList.toggle("qiz", bor); bg.setAttribute("aria-label", bor ? "Menyu: ko'rilmagan xabar yoki ish bor" : "Menyu"); }
   };
-  setInterval(async () => {
-    if (!App.men || !App.men.admin || API.MINI || document.hidden || !document.getElementById("qongiroq")) return;
-    try { const j = await API.soro("men", {}, { jim: true }); App.men.sorovSoni = j.sorovSoni; App.qongiroq(j.bildirishnoma); } catch (e) { /* jim */ }
-  }, 180000);
+  let belgiV = 0;   // oxirgi marta qachon so'ralgani
+  async function belgiSora(p) {
+    const m = App.men;
+    if (!m || !xabarlimi(m) || !document.getElementById("qongiroq")) return;
+    belgiV = Date.now();
+    try { const j = await API.soro("belgilar", p || {}, { jim: true }); if (App.men && App.men.foy.login === m.foy.login && (App.men.sifatida || "") === (m.sifatida || "")) App.belgilar(j); } catch (e) { /* jim: keyingi safar */ }
+  }
+  setInterval(() => { if (!document.hidden && !pinVada) belgiSora(); }, 180000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !pinVada && Date.now() - belgiV > 60000) belgiSora(); });
+  // Biror narsa saqlandi (davomat belgilandi, so'rov hal bo'ldi…): kutayotgan ish shu bilan bitgan bo'lsa, qizili darrov o'chsin
+  let belgiT = 0;
+  API.onSaqlandi = () => { const m = App.men; if (!m || !(m.bildirishnoma || (m.qizil || []).length)) return; clearTimeout(belgiT); belgiT = setTimeout(belgiSora, 1500); };
+  // Bo'lim ochilib, ekranga chiqdi: qizili o'chadi. Boshqa o'tishlarda belgilar vaqti-vaqti bilan yangilanadi (masalan davomat belgilangach)
+  function korildi(h) {
+    const b = bolimNomi(h), q = (App.men && App.men.qizil) || [];
+    if (h !== "#/xabarlar" && qizilmi(h)) { App.belgilar({ qizil: q.filter(x => x !== b) }); belgiSora({ korildi: b }); }
+    else if (Date.now() - belgiV > 30000) belgiSora();
+  }
   App.yopiqmi = oy => !!(App.men && (App.men.yopiq || []).includes(oy));
   App.oyQoy = v => {
     API.LS.set("da_oy", v && App.men && v !== App.men.joriy ? v : null);
@@ -154,8 +183,9 @@
       s.push(["Ma'lumotlar", [["#/guruhlar", "group", "Guruhlarim"], ["#/davomat", "cal", "Davomat"], ["#/oquvchilar", "grad", "O'quvchilarim"], ["#/reestr", "bank", "Reestr"], ["#/qarzdorlar", "alert", "To'lov holati"]]]);
       s.push(["Hisob", API.MINI ? [["#/oyligim", "wallet", "Mening oyligim"]] : [["#/oyligim", "wallet", "Mening oyligim"], ["#/profil", "user", "Profil"]]]);
     }
+    if (!API.MINI && !A && xabarlimi(m)) s[s.length - 1][1].unshift(["#/xabarlar", "bell", "Xabarlar"]);
     const son = { "#/sorovlar": m.sorovSoni || 0, "#/xabarlar": m.bildirishnoma || 0, "#/oyyopish": (m.oylar || []).filter(o => o !== m.joriy && !(m.yopiq || []).includes(o)).length };
-    return s.map(([t, a]) => `<div class="nav-sec">${t}</div><nav class="nav">${a.map(([h, i, l]) => `<a href="${h}" data-h="${h}">${ic(i)}<span class="lbl">${l}</span>${son[h] ? `<span class="cnt">${son[h]}</span>` : ""}</a>`).join("")}</nav>`).join("");
+    return s.map(([t, a]) => `<div class="nav-sec">${t}</div><nav class="nav">${a.map(([h, i, l]) => `<a href="${h}" data-h="${h}" class="${qizilmi(h) ? "qiz" : ""}">${ic(i)}<span class="lbl">${l}</span>${son[h] ? `<span class="cnt">${son[h]}</span>` : ""}</a>`).join("")}</nav>`).join("");
   }
 
   function qobiq() {
@@ -184,7 +214,7 @@
           ${m.kelajakSinx !== undefined && m.admin ? `<a class="chip" id="kelajakChip" href="#/kelajak" title="Kelajak edu oxirgi yangilanishi (reestr davomati)">${ic("bank")}<span>Kelajak: ${m.kelajakSinx ? UI.vaqtN(m.kelajakSinx) : "hali yo'q"}</span></a>` : ""}
           <span class="chip" id="sinx" title="Ma'lumotlar Supabase bazasidan"><span class="dot"></span><span id="sinxT">Yangilandi</span></span>
           ${f.rol === "admin" ? `<label class="sifat ${m.sifatida ? "on" : ""}" title="O'qituvchi ko'rinishida tekshirish">${ic("eye")}<select id="sifat"><option value="">Admin</option>${m.oqituvchilar.map(o => `<option ${o === m.sifatida ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>` : ""}
-          ${m.admin && !API.MINI ? `<a class="ibtn qongiroq" id="qongiroq" href="#/xabarlar" title="Xabarlar" aria-label="Xabarlar">${ic("bell")}<span class="nishon" ${m.bildirishnoma ? "" : "hidden"}>${m.bildirishnoma > 99 ? "99+" : m.bildirishnoma || ""}</span></a>` : ""}
+          ${xabarlimi(m) ? `<a class="ibtn qongiroq" id="qongiroq" href="#/xabarlar" title="Xabarlar" aria-label="Xabarlar">${ic("bell")}<span class="nishon" ${m.bildirishnoma ? "" : "hidden"}>${m.bildirishnoma > 99 ? "99+" : m.bildirishnoma || ""}</span></a>` : ""}
           <button class="ibtn" id="yanBtn" title="Yangilash" aria-label="Yangilash">${ic("refresh")}</button>
           <button class="ibtn hide-m" id="temaBtn" title="Tun / kun" aria-label="Mavzu">${ic(tema() === "dark" ? "sun" : "moon")}</button>
         </header>
@@ -207,6 +237,9 @@
     document.querySelectorAll("[data-rol]").forEach(b => b.onclick = () => sifatQoy(b.dataset.rol));
     const sc = document.getElementById("sifatChiq");
     if (sc) sc.onclick = e => { e.preventDefault(); sifatQoy(""); };
+    App.belgilar({});
+    // shu bo'limning o'zida turganda yangi eslatma kelsa — menyudan qayta bosish sahifani yangilaydi va qizilini o'chiradi
+    document.querySelectorAll(".nav a[data-h]").forEach(a => a.addEventListener("click", () => { if (a.classList.contains("qiz") && location.hash === a.dataset.h) route(); }));
     sinxYoz();
     if (window.Obhavo) Obhavo.qobiq();
     if (window.Bayram) Bayram.qobiq();
@@ -278,7 +311,8 @@
     const y = yol(), yz = yozuv(y.nom);
     App.qadam = (App.qadam || 0) + 1;   // har o'tishda oshadi: eski (sekin kelgan) javob yangi sahifa / oy ustiga chizilmasin
     App.joriyYol = location.hash;
-    document.querySelectorAll(".nav a[data-h]").forEach(a => a.classList.toggle("on", a.dataset.h === (y.nom === "bosh" ? "#/" : y.h) || (y.nom === "jurnal" && a.dataset.h === "#/davomat") || (y.nom === "oquvchi" && a.dataset.h === "#/oquvchilar")));
+    const menyuH = y.nom === "bosh" ? "#/" : y.nom === "jurnal" ? "#/davomat" : y.nom === "oquvchi" ? "#/oquvchilar" : y.h;
+    document.querySelectorAll(".nav a[data-h]").forEach(a => a.classList.toggle("on", a.dataset.h === menyuH));
     document.querySelector(".app").classList.remove("menu");
     if (App.men.kassir && !["tolovlar", "profil"].includes(y.nom)) { location.replace("#/tolovlar"); return; }
     // havolada ?oy=... bo'lsa — yuqoridagi tanlov ham shu oyga o'tadi
@@ -297,6 +331,7 @@
       const ish = f(el, y.arg, y.q);
       if (joyida()) { delete yz.kut; yz.y = y0; }   // keshdan darhol chizildi
       await ish;
+      if (q0 === App.qadam) korildi(menyuH);
       if (q0 === App.qadam && yz.kut !== undefined) { joyida(); delete yz.kut; yz.y = Math.round(window.scrollY); }
     } catch (e) {
       if (q0 === App.qadam) delete yz.kut;
@@ -398,9 +433,9 @@
       return;   // internet xatosini sahifaning o'zi ko'rsatadi
     }
     if (App.men !== s) return;
-    const asos = m => JSON.stringify(Object.assign({}, m, { yangilandi: 0, bildirishnoma: 0, sorovSoni: 0, kelajakSinx: 0, hisobQoldi: 0 }));
+    const asos = m => JSON.stringify(Object.assign({}, m, { yangilandi: 0, bildirishnoma: 0, qizil: 0, sorovSoni: 0, kelajakSinx: 0, hisobQoldi: 0 }));
     if (asos(s) !== asos(j) || s.sorovSoni !== j.sorovSoni) { App.men = j; qobiq(); await sahifalarTayyor; route(); return; }
-    Object.assign(App.men, j); App.qongiroq(j.bildirishnoma); if (j.kelajakSinx !== undefined) App.kelajakVaqt(j.kelajakSinx);
+    Object.assign(App.men, j); App.belgilar(j); belgiV = Date.now(); if (j.kelajakSinx !== undefined) App.kelajakVaqt(j.kelajakSinx);
   }
   App.boshla = boshla;
   if (API.MINI) document.addEventListener("DOMContentLoaded", boshla); else boshla();

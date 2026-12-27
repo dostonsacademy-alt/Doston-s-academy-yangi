@@ -705,9 +705,10 @@
   const XAB_TUR = { reestr_ertalab: ["cal", "blue", "Reestr · ertalab"], reestr_kechki: ["alert", "red", "Reestr · kechqurun"], reestr_toldi: ["check", "green", "Reestr · oylik reja"],
     ota_ona_sorov: ["users", "amber", "So'rov"], xodim_sorov: ["users", "amber", "So'rov"], ota_ona_matn: ["users", "amber", "So'rov"],
     ota_ona_ulandi: ["check", "green", "Ota-ona"], xodim_ulandi: ["check", "green", "Xodim"],
-    ota_ona_uzildi: ["alert", "amber", "Ota-ona"], kurs_ariza: ["grad", "blue", "Kurs arizasi"] };
+    ota_ona_uzildi: ["alert", "amber", "Ota-ona"], kurs_ariza: ["grad", "blue", "Kurs arizasi"],
+    eslatma_davomat: ["cal", "red", "Eslatma"], eslatma_admin_davomat: ["cal", "red", "Eslatma"], eslatma_eski: ["cal", "amber", "Eslatma"], eslatma_ishlar: ["alert", "amber", "Eslatma"] };
   S.xabarlar = async (el, arg, q) => {
-    const filtr = q.f || "";
+    const A = App.men.admin, filtr = A ? q.f || "" : "";
     await App.yukla(el, "bildirishnomalar", { turi: filtr || undefined, oy: "-" }, d => {
       const vaqt = x => { const d = new Date(x), z = n => String(n).padStart(2, "0"); return `${z(d.getDate())}.${z(d.getMonth() + 1)} ${z(d.getHours())}:${z(d.getMinutes())}`; };
       const telA = t => t ? `<a class="t" href="tel:${esc(t.replace(/\s/g, ""))}">${esc(t)}</a>` : `<span class="t faint">tel. yo'q</span>`;
@@ -719,6 +720,9 @@
       const tana = x => {
         const m = x.malumot;
         if (!m || !m.tur) return x.matn ? `<div class="matn">${esc(x.matn)}</div>` : "";
+        if (m.tur === "eslatma") return `<div class="matn">${esc(x.matn)}</div>`;
+        if (m.tur === "ishlar") return `${x.matn ? `<div class="matn">${esc(x.matn)}</div>` : ""}<div class="xab-bo">${m.qatorlar.map(r => { const bor = (m.ochiq || []).includes(r.kalit);
+          return `<a class="xab-ish ${bor ? "" : "hal"}" href="${esc(r.havola)}">${ic(bor ? "chev" : "check")}<span>${esc(r.sarlavha)}</span>${bor ? "" : "<b>bajarildi</b>"}</a>`; }).join("")}</div>`;
         if (m.tur === "toldi") return `<div class="xab-bo">${bolim("Oylik reja bajarildi — keyingi darslar pulga qo'shilmaydi", m.qatorlar, "green", r => (r.ortiq ? `ortiqcha: ${r.ortiq} dars` : "") + (r.imkon ? `${r.ortiq ? " · " : ""}oyda yana ${r.imkon} dars bor` : ""))}</div>`;
         if (m.tur === "ertalab") return m.qatorlar && m.qatorlar.length ? `<div class="xab-bo">${m.qatorlar.map(r => qator(r)).join("")}</div>` : `<div class="matn">${esc(x.matn)}</div>`;
         const kun = m.kun ? String(m.kun).slice(8, 10) + "." + String(m.kun).slice(5, 7) : "";
@@ -730,16 +734,18 @@
           ${bolim("Ketma-ket 2 va undan ko'p dars kelmagan", m.ketma, "red", r => `<b style="color:var(--red)">${r.soni} dars</b>: ${esc(r.sanalar || "")}`)}
           ${bolim("Oylik rejani to'ldira olmaydi", m.yetmaydi, "red", r => `<b style="color:var(--red)">${r.yetmaydi} dars yetmaydi</b> (kerak ${r.qoldi}, oyda ${r.imkon} dars qoldi)`)}</div>`;
       };
-      const F = [["", "Hammasi"], ["reestr", "Reestr"], ["reestr_kechki", "Kelmaganlar"], ["reestr_toldi", "Reja to'ldi"], ["ota_ona", "Ota-onalar"]];
-      el.innerHTML = `<div class="head-row"><div><h1 class="page">Xabarlar</h1><p class="sub" style="margin:0">Reestr: ertalab — bugun darsi borlar, kechqurun (Kelajak edu sinxronidan keyin) — kelmaganlar va oylik reja holati, reja to'lganda — darhol. Faqat adminlarga (Telegram'ga ham). Oxirgi 4 kunligi turadi, eskilari o'zi o'chadi.</p></div>
-          <a class="btn" href="#/sorovlar">${ic("users")} So'rovlar${App.men.sorovSoni ? ` <span class="pill red" style="padding:0 7px">${App.men.sorovSoni}</span>` : ""}</a></div>
-        <div class="seg" style="margin-bottom:14px">${F.map(([k, l]) => `<a class="${k === filtr ? "on" : ""}" href="#/xabarlar${k ? "?f=" + k : ""}">${l}</a>`).join("")}</div>
+      const F = [["", "Hammasi"], ["eslatma", "Eslatmalar"], ["reestr", "Reestr"], ["reestr_kechki", "Kelmaganlar"], ["reestr_toldi", "Reja to'ldi"], ["ota_ona", "Ota-onalar"]];
+      el.innerHTML = `<div class="head-row"><div><h1 class="page">Xabarlar</h1><p class="sub" style="margin:0">${A ? "Eslatmalar: davomat kechiksa yoki ish kutib qolsa (telefonga keladigani shu yerga ham tushadi). Reestr: ertalab — bugun darsi borlar, kechqurun (Kelajak edu sinxronidan keyin) — kelmaganlar va oylik reja holati, reja to'lganda — darhol." : "Darsingizning davomati belgilanmay qolsa, eslatma shu yerga ham tushadi. Faqat o'z guruhlaringiz haqida."} Oxirgi 4 kunligi turadi, eskilari o'zi o'chadi.</p></div>
+          ${A ? `<a class="btn" href="#/sorovlar">${ic("users")} So'rovlar${App.men.sorovSoni ? ` <span class="pill red" style="padding:0 7px">${App.men.sorovSoni}</span>` : ""}</a>` : ""}</div>
+        ${!A ? "" : `<div class="seg" style="margin-bottom:14px">${F.map(([k, l]) => `<a class="${k === filtr ? "on" : ""}" href="#/xabarlar${k ? "?f=" + k : ""}">${l}</a>`).join("")}</div>`}
         <div class="card">${d.royxat.filter(x => !filtr || String(x.turi || "").startsWith(filtr)).map(x => { const t = XAB_TUR[x.turi] || ["bell", "gray", "Xabar"];
             return `<div class="xab ${x.oqildi ? "" : "yangi"}"><div class="xab-h"><span class="ic ${t[1]}">${ic(t[0])}</span>
-              <div class="tx"><b>${esc(x.sarlavha)}</b><span>${t[2]} · ${vaqt(x.vaqt)}${x.oqildi ? "" : ' · <b style="display:inline;color:var(--blue)">yangi</b>'}</span></div>
-              ${x.havola ? `<a class="btn sm" href="${esc(x.havola)}">Ochish</a>` : ""}</div>${tana(x)}</div>`; }).join("") || `<div class="empty">${ic("bell")} Xabar yo'q</div>`}</div>`;
-      if (d.oqilmagan) API.soro("bildirishnomalar", { oqildi: true, turi: "-" }).then(j => App.qongiroq(j.oqilmagan)).catch(() => {});
-      else App.qongiroq(0);
+              <div class="tx"><b>${esc(x.sarlavha)}</b><span>${t[2]} · ${vaqt(x.vaqt)}${x.hal ? ' · <b style="display:inline;color:var(--green)">bajarildi</b>' : x.oqildi ? "" : ' · <b style="display:inline;color:var(--red)">yangi</b>'}</span></div>
+              ${x.havola && !x.hal ? `<a class="btn sm" href="${esc(x.havola)}">Ochish</a>` : ""}</div>${tana(x)}</div>`; }).join("") || `<div class="empty">${ic("bell")} Xabar yo'q</div>`}</div>`;
+// faqat ekranga chiqqanlari o'qilgan bo'ladi: boshqa filtrdagisi va shu orada kelgani «yangi»ligicha qoladi
+      const yangi = d.royxat.filter(x => !x.oqildi);
+      if (yangi.length) API.soro("bildirishnomalar", { oqildi: true, oqilganTuri: filtr, gacha: d.royxat[0].id, turi: "-" }, { jim: true }).then(App.belgilar).catch(() => {});
+      else App.belgilar(d);
     });
   };
 

@@ -34,7 +34,9 @@ create or replace function pg_temp.y(x text) returns text language plpgsql as $$
   select string_agg(w.login || '/' || m.tur || '/' || m.sarlavha, ' ; ' order by w.login, m.id) into j from push.xabar m join push.qurilma u on u.id = m.qurilma_id join public.xodimlar w on w.id = u.xodim_id where m.id > (select id from oxir);
   update oxir set id = coalesce((select max(id) from push.xabar), 0); return coalesce(j, '-'); end $$;
 
-select pg_temp.ok(pg_temp.y('2026-12-24 13:05') = '-', 'hech kim yoqmagan: hech narsa yig''ilmaydi');
+select pg_temp.ok(pg_temp.y('2026-12-24 13:05') = '-', 'hech kim yoqmagan: telefonga hech narsa');
+select pg_temp.ok(exists (select 1 from public.bildirishnomalar where turi = 'eslatma_davomat'), 'saytga esa tushadi (66-qism)');
+delete from push.eslatma; delete from public.bildirishnomalar;
 select pg_temp.kim(44) \g /dev/null
 select pg_temp.ok(pg_temp.xatomi('select public.sayt_push()') like '%admin va o''qituvchilar uchun%', 'kassirga yo''q');
 select pg_temp.kim(42) \g /dev/null
