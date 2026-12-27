@@ -346,6 +346,13 @@ html.pwa-mumkin .btn.pwa-ornat { display: inline-flex !important; justify-conten
 .xab .matn { white-space: pre-line; color: var(--muted); font-size: 13px; margin: 8px 0 0 44px; }
 .xab-bo { margin: 12px 0 0 44px; } .xab-bo h4 { margin: 10px 0 6px; font-size: 13px; }
 .xab-ish { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 13.5px; } .xab-ish:first-child { border-top: 0; }
+.xab-ish > a { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 0; color: inherit; } .xab-ish .btn.et { flex: none; }
+.btn.et { font-weight: 500; font-size: 12.5px; padding: 5px 10px; color: var(--muted); }
+.list-item .tx > a { display: block; color: inherit; } .list-item .btn.et, .note .btn.et { margin-top: 8px; }
+.et-son { display: block; width: 100%; padding: 12px 20px; border: 0; border-top: 1px solid var(--line2); background: none; color: var(--muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer; } .et-son:hover { color: var(--text); }
+.et-q { display: flex; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line2); } .et-q .tx { flex: 1; min-width: 0; } .et-q .tx b { display: block; font-weight: 600; }
+.et-q .tx span { display: block; color: var(--muted); font-size: 12.5px; } .et-q .btn { flex: none; } .et-q.chet .tx b { color: var(--muted); }
+.et-q .tx .et-b { color: var(--green); display: flex; gap: 5px; align-items: center; margin-top: 2px; } .et-b .i { width: 13px; height: 13px; } .etibor h4 { margin: 14px 0 4px; font-size: 13px; color: var(--muted); }
 .xab-ish .i { width: 15px; height: 15px; flex: none; } .xab-ish.hal { color: var(--faint); } .xab-ish.hal b { color: var(--green); font-size: 12px; }
 .xab-q { display: grid; grid-template-columns: 52px 1fr auto; gap: 4px 12px; align-items: baseline; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 13px; }
 .xab-q:first-of-type { border-top: 0; }

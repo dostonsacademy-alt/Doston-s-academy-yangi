@@ -721,8 +721,8 @@
         const m = x.malumot;
         if (!m || !m.tur) return x.matn ? `<div class="matn">${esc(x.matn)}</div>` : "";
         if (m.tur === "eslatma") return `<div class="matn">${esc(x.matn)}</div>`;
-        if (m.tur === "ishlar") return `${x.matn ? `<div class="matn">${esc(x.matn)}</div>` : ""}<div class="xab-bo">${m.qatorlar.map(r => { const bor = (m.ochiq || []).includes(r.kalit);
-          return `<a class="xab-ish ${bor ? "" : "hal"}" href="${esc(r.havola)}">${ic(bor ? "chev" : "check")}<span>${esc(r.sarlavha)}</span>${bor ? "" : "<b>bajarildi</b>"}</a>`; }).join("")}</div>`;
+        if (m.tur === "ishlar") return `${x.matn ? `<div class="matn">${esc(x.matn)}</div>` : ""}<div class="xab-bo">${m.qatorlar.map(r => { const bor = (m.ochiq || []).includes(r.kalit), chet = (m.chet || []).includes(r.kalit);
+          return `<div class="xab-ish ${bor ? "" : "hal"}"><a href="${esc(r.havola)}">${ic(bor ? "chev" : "check")}<span>${esc(r.sarlavha)}</span>${bor ? "" : `<b>${chet ? "e'tiborsiz" : "bajarildi"}</b>`}</a>${A && bor && App.etiborTur(r.kalit) ? App.etTugma(r.kalit) : ""}</div>`; }).join("")}</div>`;
         if (m.tur === "toldi") return `<div class="xab-bo">${bolim("Oylik reja bajarildi — keyingi darslar pulga qo'shilmaydi", m.qatorlar, "green", r => (r.ortiq ? `ortiqcha: ${r.ortiq} dars` : "") + (r.imkon ? `${r.ortiq ? " · " : ""}oyda yana ${r.imkon} dars bor` : ""))}</div>`;
         if (m.tur === "ertalab") return m.qatorlar && m.qatorlar.length ? `<div class="xab-bo">${m.qatorlar.map(r => qator(r)).join("")}</div>` : `<div class="matn">${esc(x.matn)}</div>`;
         const kun = m.kun ? String(m.kun).slice(8, 10) + "." + String(m.kun).slice(5, 7) : "";
@@ -737,11 +737,11 @@
       const yangimi = x => !x.oqildi || (filtr && !x.tabOqildi);   // bo'lim ichida: shu bo'limda birinchi marta ko'rilayotgani ham «yangi»
       const F = [["", "Hammasi"], ["eslatma", "Eslatmalar"], ["reestr", "Reestr"], ["reestr_kechki", "Kelmaganlar"], ["reestr_toldi", "Reja to'ldi"], ["ota_ona", "Ota-onalar"]];
       el.innerHTML = `<div class="head-row"><div><h1 class="page">Xabarlar</h1><p class="sub" style="margin:0">${A ? "Eslatmalar: davomat kechiksa yoki ish kutib qolsa (telefonga keladigani shu yerga ham tushadi). Reestr: ertalab — bugun darsi borlar, kechqurun (Kelajak edu sinxronidan keyin) — kelmaganlar va oylik reja holati, reja to'lganda — darhol." : "Darsingizning davomati belgilanmay qolsa, eslatma shu yerga ham tushadi. Faqat o'z guruhlaringiz haqida."} Oxirgi 4 kunligi turadi, eskilari o'zi o'chadi.</p></div>
-          ${A ? `<a class="btn" href="#/sorovlar">${ic("users")} So'rovlar${App.men.sorovSoni ? ` <span class="pill red" style="padding:0 7px">${App.men.sorovSoni}</span>` : ""}</a>` : ""}</div>
+          ${A && d.etiborsiz ? `<button class="btn" data-etibor="">E'tiborsiz: ${d.etiborsiz}</button>` : ""}${A ? `<a class="btn" href="#/sorovlar">${ic("users")} So'rovlar${App.men.sorovSoni ? ` <span class="pill red" style="padding:0 7px">${App.men.sorovSoni}</span>` : ""}</a>` : ""}</div>
         ${!A ? "" : `<div class="seg tablar">${F.map(([k, l]) => `<a class="${k === filtr ? "on" : ""} ${App.tabQizil(k) ? "qiz" : ""}" data-tab="${k}" href="#/xabarlar${k ? "?f=" + k : ""}">${l}</a>`).join("")}</div>`}
         <div class="card">${d.royxat.filter(x => !filtr || String(x.turi || "").startsWith(filtr)).map(x => { const t = XAB_TUR[x.turi] || ["bell", "gray", "Xabar"];
             return `<div class="xab ${yangimi(x) ? "yangi" : ""}"><div class="xab-h"><span class="ic ${t[1]}">${ic(t[0])}</span>
-              <div class="tx"><b>${esc(x.sarlavha)}</b><span>${t[2]} · ${vaqt(x.vaqt)}${x.hal ? ' · <b style="display:inline;color:var(--green)">bajarildi</b>' : yangimi(x) ? ' · <b style="display:inline;color:var(--red)">yangi</b>' : ""}</span></div>
+              <div class="tx"><b>${esc(x.sarlavha)}</b><span>${t[2]} · ${vaqt(x.vaqt)}${x.hal ? ` · <b style="display:inline;color:var(--green)">${((x.malumot || {}).chet || []).length ? "yopildi" : "bajarildi"}</b>` : yangimi(x) ? ' · <b style="display:inline;color:var(--red)">yangi</b>' : ""}</span></div>
               ${x.havola && !x.hal ? `<a class="btn sm" href="${esc(x.havola)}">Ochish</a>` : ""}</div>${tana(x)}</div>`; }).join("") || `<div class="empty">${ic("bell")} Xabar yo'q</div>`}</div>`;
       // faqat ekranga chiqqanlari o'qilgan bo'ladi: boshqa filtrdagisi va shu orada kelgani «yangi»ligicha qoladi. Bo'lim (filtr) qizili faqat o'sha bo'lim ochilganda o'chadi
       const yangi = d.royxat.filter(yangimi);

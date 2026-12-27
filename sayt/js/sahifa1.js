@@ -8,9 +8,39 @@
   const bugunMatn = () => { const d = new Date(); return `${d.getDate()}-${UI.OYLAR[d.getMonth()].toLowerCase()}, ${KUN[d.getDay()].toLowerCase()}`; };
   const DIQ = { zarar: ["wallet", "red"], davomat: ["cal", "amber"], xato: ["alert", "red"], guruh: ["teacher", "amber"], narx: ["wallet", "red"], tarix: ["log", "amber"], tolov: ["wallet", "red"], oqt: ["teacher", "amber"], takror: ["users", "blue"], oy: ["lock", "red"], jshshir: ["bank", "amber"], kelajak: ["bank", "amber"] };
 
+  // ---------------------------------------------------------------- E'tiborsiz qoldirish (67-qism): ataylab shunday qoldirilgan holat (masalan tekin o'qiydigan bola) boshqa eslatilmaydi. Summalarga tegmaydi
+  const ETUR = { narx: "Oylik narxi yozilmagan", ulush: "Ulush foizi yozilmagan", jshshir: "JSHSHIR yozilmagan", ustozsiz: "Ustozi biriktirilmagan guruh", takror: "Takror yozilgan o'quvchi" };
+  const DIQ_ET = { narx: "narx", jshshir: "jshshir", guruh: "ustozsiz", oqt: "ulush", takror: "takror" };   // bosh sahifadagi tur -> bazadagi tur
+  App.etiborTur = k => !!ETUR[k];
+  // tur — bitta turi (hammasi ko'rinadi); bo'sh — faqat e'tiborsiz qoldirilganlari
+  App.etiborsiz = async tur => {
+    let d = await API.soro("etiborsiz", { amal: "royxat", tur }), tegildi = false;
+    const boshida = new Set(d.qatorlar.filter(x => x.chet).map(x => x.tur + x.obyekt));
+    const M = modal({ sarl: tur ? ETUR[tur] : "E'tiborsiz qoldirilganlar", cls: "etibor", fokussiz: true, html: `<div id="etR"></div>`, yopildi: () => { if (tegildi) { API.keshTozala(); App.route(); } } });
+    const ch = () => {
+      const r = d.qatorlar.filter(x => tur || x.chet || boshida.has(x.tur + x.obyekt));   // hozir qaytarilgani ham oyna yopilguncha ko'rinib turadi
+      let old = "";
+      M.el.querySelector("#etR").innerHTML = `<p class="small muted" style="margin:0 0 12px">${tur ? "Ataylab shunday bo'lsa, e'tiborsiz qoldiring: u haqida boshqa eslatilmaydi. Yangisi chiqsa, odatdagidek eslatiladi." : "Bular haqida eslatilmaydi. Qaytarsangiz, yana eslatiladi."} Summalar o'zgarmaydi.</p>
+        ${r.map((x, i) => { const h = !tur && x.tur !== old ? `<h4>${ETUR[x.tur]}</h4>` : ""; old = x.tur;
+          return `${h}<div class="et-q ${x.chet ? "chet" : ""}"><div class="tx"><b>${esc(x.nom)}</b><span>${esc(x.izoh)}</span>${x.chet ? `<span class="et-b">${ic("check")} E'tiborsiz qoldirilgan${x.vaqt ? " · " + UI.vaqtN(x.vaqt) : ""}</span>` : ""}</div>
+            <button class="btn sm" data-et="${i}">${x.chet ? "Qaytarish" : "E'tiborsiz qoldirish"}</button></div>`; }).join("") || `<div class="empty">${tur ? "Bunday holat qolmagan" : "E'tiborsiz qoldirilgani yo'q"}</div>`}`;
+      M.el.querySelectorAll("[data-et]").forEach(b => b.onclick = async () => {
+        const x = r[+b.dataset.et]; M.el.querySelectorAll("[data-et]").forEach(z => z.disabled = true); b.innerHTML = `<span class="spin"></span>`;
+        try { d = await API.soro("etiborsiz", { amal: x.chet ? "qaytar" : "qoy", tur: x.tur, obyekt: x.obyekt, faqat: tur || "" }); tegildi = true; App.belgilar(d); toast(x.chet ? "Qaytarildi: yana eslatiladi" : "E'tiborsiz qoldirildi", "ok"); }
+        catch (e) { toast(e.message, "err"); try { d = await API.soro("etiborsiz", { amal: "royxat", tur }); } catch (_) { /* eski ro'yxat turaveradi */ } }
+        ch();
+      });
+    };
+    ch();
+  };
+  document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-etibor]"); if (!b) return; ev.preventDefault(); if (b.disabled) return; b.disabled = true; App.etiborsiz(b.dataset.etibor || undefined).catch(e => toast(e.message, "err")).finally(() => { b.disabled = false; }); });
+  const etTugma = t => `<button class="btn sm et" data-etibor="${t}">E'tiborsiz qoldirish</button>`;
+  App.etTugma = etTugma;
+
   function diqqatHTML(d) {
     if (!d.length) return `<div class="list-item">${`<span class="ic green">${ic("check")}</span>`}<div class="tx"><b>Hammasi joyida</b><span>Hozircha e'tibor talab qiladigan narsa yo'q</span></div></div>`;
-    return d.slice(0, 8).map(x => { const t = DIQ[x.tur] || ["alert", "amber"]; const tag = x.havola ? "a" : "div";
+    return d.slice(0, 8).map(x => { const t = DIQ[x.tur] || ["alert", "amber"]; const tag = x.havola ? "a" : "div", et = admin() && DIQ_ET[x.tur];
+      if (et) return `<div class="list-item"><span class="ic ${t[1]}">${ic(t[0])}</span><div class="tx">${x.havola ? `<a href="${x.havola}">` : ""}<b>${esc(x.sarl)}</b><span>${esc(x.matn)}</span>${x.havola ? "</a>" : ""}${etTugma(et)}</div>${x.havola ? `<a class="chev" href="${x.havola}" aria-label="Ochish">${ic("chev")}</a>` : ""}</div>`;
       return `<${tag} class="list-item" ${x.havola ? `href="${x.havola}"` : ""}><span class="ic ${t[1]}">${ic(t[0])}</span><div class="tx"><b>${esc(x.sarl)}</b><span>${esc(x.matn)}</span></div>${x.havola ? `<span class="chev">${ic("chev")}</span>` : ""}</${tag}>`; }).join("") +
       (d.length > 8 ? `<div class="list-item"><div class="tx"><span>Yana ${d.length - 8} ta…</span></div></div>` : "");
   }
@@ -61,7 +91,7 @@
             <div style="margin-top:18px" class="small muted">Kunlik kassa (${oyNomi(d.oy)}): jami <b class="num" style="color:var(--text)">${som(M.kassa)}</b></div>
             ${UI.ustun(d.kunlikKassa, { fmt: v => som(v), aria: "Kunlik tushum" })}
           </div>
-          <div class="card"><div class="card-h" style="padding-bottom:12px"><h3>Diqqat talab qiladi</h3><p>Avval shularni hal qiling</p></div>${diqqatHTML(d.diqqat)}</div>
+          <div class="card"><div class="card-h" style="padding-bottom:12px"><h3>Diqqat talab qiladi</h3><p>Avval shularni hal qiling</p></div>${diqqatHTML(d.diqqat)}${d.etiborsiz ? `<button class="et-son" data-etibor="">E'tiborsiz qoldirilganlar: ${d.etiborsiz} ta</button>` : ""}</div>
         </div>
         <div class="grid g4 keep2" style="margin-bottom:16px">
           <div class="card kpi"><span class="ico">${ic("grad")}</span><div class="v num">${d.faol}<small>ta</small></div><div class="l">Faol o'quvchilar</div>
@@ -467,7 +497,7 @@
       const davK = t => { const v = (t.dav || {})[App.oy]; return typeof v === "number" ? Math.round(v * 100) + "%" : "—"; };
       el.innerHTML = `<div class="head-row"><div><h1 class="page">${d.admin ? "O'quvchilar" : "O'quvchilarim"}</h1><p class="sub" style="margin:0">Faol: ${faolS} · Ketgan: ${d.tal.length - faolS}</p></div><div class="sp"></div>
         ${d.admin ? `<button class="btn pri" id="oYangi">${ic("plus")} O'quvchi qo'shish</button>` : ""}</div>
-        ${f.maxsus ? `<div class="note blue" style="margin-bottom:14px"><div style="flex:1"><b>${f.maxsus === "narxsiz" ? "Oylik narxi yozilmagan o'quvchilar" : f.maxsus === "jshshirsiz" ? "JSHSHIR yozilmagan reestr o'quvchilar" : "Guruh tarixida bo'sh guruh bor"}</b><p>${f.maxsus === "narxsiz" ? "O'quvchini oching → «Moliya» tugmasi orqali narx yozing" : f.maxsus === "jshshirsiz" ? "O'quvchini oching → «Tahrirlash» → JSHSHIR (14 raqam) → «Saqlash». Kelajak edu davomati shu orqali topiladi" : "O'quvchini oching → «Tahrirlash» → «Saqlash» — tarix tuzatiladi"}</p></div><a href="#/oquvchilar" class="btn sm">Filtrni olib tashlash</a></div>` : ""}
+        ${f.maxsus ? `<div class="note blue" style="margin-bottom:14px"><div style="flex:1"><b>${f.maxsus === "narxsiz" ? "Oylik narxi yozilmagan o'quvchilar" : f.maxsus === "jshshirsiz" ? "JSHSHIR yozilmagan reestr o'quvchilar" : "Guruh tarixida bo'sh guruh bor"}</b><p>${f.maxsus === "narxsiz" ? "O'quvchini oching → «Moliya» tugmasi orqali narx yozing" : f.maxsus === "jshshirsiz" ? "O'quvchini oching → «Tahrirlash» → JSHSHIR (14 raqam) → «Saqlash». Kelajak edu davomati shu orqali topiladi" : "O'quvchini oching → «Tahrirlash» → «Saqlash» — tarix tuzatiladi"}</p>${d.admin && f.maxsus !== "tarix" ? etTugma(f.maxsus === "narxsiz" ? "narx" : "jshshir") : ""}</div><a href="#/oquvchilar" class="btn sm">Filtrni olib tashlash</a></div>` : ""}
         <div class="filters"><input class="inp grow" id="fs" placeholder="Ism, ID yoki telefon…" value="${esc(f.s)}">
           <select class="inp" id="ff"><option value="">Barcha fanlar</option>${d.fanlar.map(x => `<option ${x.fan === f.fan ? "selected" : ""}>${esc(x.fan)}</option>`).join("")}</select>
           <select class="inp" id="fg"><option value="">Barcha guruhlar</option>${d.guruhlar.filter(g => !f.fan || g.fan === f.fan).map(g => `<option value="${esc(g.fan + "|" + g.guruh)}" ${g.fan + "|" + g.guruh === f.g ? "selected" : ""}>${esc(g.guruh)} · ${esc(g.fan)}</option>`).join("")}</select>
