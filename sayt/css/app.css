@@ -35,13 +35,22 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 .nav a:hover { background: var(--line2); }
 .nav a.on { background: var(--blue-bg); color: var(--blue); }
 .nav a.on::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--blue); }
-.nav a .cnt { margin-left: auto; font-size: 11px; font-weight: 600; background: var(--red-bg); color: var(--red); border-radius: 999px; padding: 1px 7px; }
+.nav a .cnt { margin-left: auto; font-size: 11px; font-weight: 600; background: var(--line2); color: var(--muted); border-radius: 999px; padding: 1px 7px; }
+.nav a .cnt[hidden] { display: none; }
+/* Qizil belgi: o'qilmagan xabar yoki hali ochib ko'rilmagan bo'lim (66-qism). Ochilgach o'chadi; kulrang son — kutayotgan ishlar soni */
+.nav a.qiz, .nav a.qiz.on { color: var(--red); background: var(--red-bg); font-weight: 600; }
+.nav a.qiz.on::before { background: var(--red); }
+.nav a.qiz .cnt { background: var(--red); color: #fff; }
+.nav a.qiz:not(:has(.cnt:not([hidden])))::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex: none; }
+.burger.qiz { position: relative; }
+.burger.qiz::after { content: ""; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--red); border: 2px solid var(--bg); }
 .side-foot { margin-top: auto; padding-top: 12px; }
 .me-card { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 10px; }
 .av { width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
 .me-card b { display: block; font-size: 13px; } .me-card small { color: var(--muted); font-size: 12px; }
 .app.yigilgan .side .lbl, .app.yigilgan .nav-sec, .app.yigilgan .brand div, .app.yigilgan .me-card div, .app.yigilgan .cnt { display: none; }
 .app.yigilgan .nav a { justify-content: center; }
+.app.yigilgan .side .nav a.qiz::after { content: ""; position: absolute; top: 6px; right: 8px; margin: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
 
 .main { min-width: 0; display: flex; flex-direction: column; }
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 12px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
@@ -336,6 +345,8 @@ html.pwa-mumkin .btn.pwa-ornat { display: inline-flex !important; justify-conten
 .xab-h .tx { flex: 1; min-width: 0; } .xab-h .tx b { display: block; } .xab-h .tx span { color: var(--muted); font-size: 12.5px; }
 .xab .matn { white-space: pre-line; color: var(--muted); font-size: 13px; margin: 8px 0 0 44px; }
 .xab-bo { margin: 12px 0 0 44px; } .xab-bo h4 { margin: 10px 0 6px; font-size: 13px; }
+.xab-ish { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 13.5px; } .xab-ish:first-child { border-top: 0; }
+.xab-ish .i { width: 15px; height: 15px; flex: none; } .xab-ish.hal { color: var(--faint); } .xab-ish.hal b { color: var(--green); font-size: 12px; }
 .xab-q { display: grid; grid-template-columns: 52px 1fr auto; gap: 4px 12px; align-items: baseline; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 13px; }
 .xab-q:first-of-type { border-top: 0; }
 .xab-q .v { font-weight: 700; font-variant-numeric: tabular-nums; } .xab-q .g { color: var(--muted); font-size: 12px; } .xab-q .t { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -409,3 +420,8 @@ details.card:not([open]) > summary.card-h { padding-bottom: 16px; border-bottom:
 .yoqgich:checked { background: var(--green); } .yoqgich:checked::after { transform: translateX(18px); }
 .yoqgich:disabled { opacity: .5; cursor: default; } .yoqgich:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .yoqgich, .yoqgich::after { transition: none; } }
+/* Barmoq izi bilan kirish (65-qism) */
+.otp-btn { width: 100%; height: 50px; font-size: 15px; font-weight: 600; justify-content: center; border-color: var(--blue); color: var(--blue); }
+.otp-btn .i { width: 22px; height: 22px; }
+.otp-yoki { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--faint); font-size: 12px; } .otp-yoki::before, .otp-yoki::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.otp-katta { display: grid; place-items: center; margin: 4px 0 14px; color: var(--blue); } .otp-katta .i { width: 64px; height: 64px; }

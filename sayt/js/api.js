@@ -62,8 +62,9 @@
 
   // Yuklanish belgisi uchun (js/ui.js): hozir kutilayotgan so'rovlar. Javob kelsa ham, xato bo'lsa ham ro'yxatdan chiqadi — belgi osilib qolmaydi
   const OQISH = new Set(["men", "bosh", "guruhlar", "jurnal", "oquvchilar", "oquvchi", "reestr", "davlat", "reestrJadval", "ulushTafsil", "tolovlar", "kassaOquvchilar", "qarzdorlar", "statistika", "foyda", "oqituvchilar",
-    "oyligim", "foydalanuvchilar", "sozlamalar", "testlar", "sorovlar", "jurnalLog", "oyNarx", "oyyopish", "kelajak"]);
-  const OZI = new Set(["belgila", "reestrBelgila", "bildirishnomalar", "zaxira", "zaxirayukla", "hisobDavom", "yangila", "push"]);   // o'z joyida holatini ko'rsatadi
+    "oyligim", "otpechatka", "foydalanuvchilar", "sozlamalar", "testlar", "sorovlar", "jurnalLog", "oyNarx", "oyyopish", "kelajak"]);
+  const OZI = new Set(["belgila", "reestrBelgila", "bildirishnomalar", "belgilar", "zaxira", "zaxirayukla", "hisobDavom", "yangila", "push"]);   // o'z joyida holatini ko'rsatadi
+  const JIMLAR = new Set(["bildirishnomalar", "belgilar", "push"]);   // bulardan keyin menyudagi belgilarni qayta so'rash shart emas
   const kutish = new Set();
   const xabarBer = () => { try { if (API.onKutish) API.onKutish(kutish); } catch (e) { /* belgi ishga xalaqit bermaydi */ } };
 
@@ -82,6 +83,7 @@
       } finally { if (k) { kutish.delete(k); xabarBer(); } }
       if (amal === "men" && !MINI && j) LS.set("da_men", JSON.stringify({ t: Date.now(), login: LS.get("da_login"), sf, j }));
       if (j && j.pinXato) throw xato(j.pinXato, j.kod);   // muhim amalda PIN noto'g'ri: hech narsa saqlanmadi
+      if (!oqish && !JIMLAR.has(amal) && API.onSaqlandi) API.onSaqlandi();
       if (opt.kesh) { kesh[opt.kesh] = { t: Date.now(), j }; keshSaqla(); }
       return j;
     } catch (e) {
@@ -131,7 +133,7 @@
     },
     pinOtgan(m) { const v = API.pinVaqt(); return !v || Date.now() - v > ((m && m.pinDaqiqa) || 60) * 60000; },
     kirilgan() { return !!LS.get("da_auth"); },
-    pinKerak: null, onChiqdi: null, onYangi: null, onKutish: null,
+    pinKerak: null, onChiqdi: null, onYangi: null, onKutish: null, onSaqlandi: null,
     async tayyor() {
       if (MINI) return !!initData();
       const { data } = await sb.auth.getSession();
@@ -151,6 +153,22 @@
       if (j.kod === "PIN") throw xato("Kirishda xato, qayta urinib ko'ring");
       LS.set("da_pin_vaqt", String(Date.now()));
       return j;
+    },
+    // Barmoq izi bilan ochilgan yangi sessiya (js/otpechatka.js). Avval baza ruxsatini tekshiramiz: rad etilsa, hozirgi sessiya joyida qoladi
+    async sessiyaBilan(d) {
+      const so = (yol, tok, tana) => fetch(CFG.SUPABASE_URL + yol, { method: "POST", headers: { apikey: CFG.SUPABASE_ANON_KEY, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify(tana || {}) });
+      let j;
+      try { const r = await so("/rest/v1/rpc/pin_kirishda", d.access_token); j = await r.json(); if (!r.ok) throw xatoAyir(j); } catch (e) { throw e.kod === undefined ? xatoAyir(e) : e; }
+      if (!j.ok) throw xato(j.xato || "Kirishda xato, qayta urinib ko'ring", j.kod === "KIRISH" ? "OTP_YOQ" : j.kod);
+      const eski = holat.sessiya && holat.sessiya.access_token, login = String((d.user && d.user.email) || "").split("@")[0], boshqa = LS.get("da_login") !== login;
+      const { data, error } = await sb.auth.setSession({ access_token: d.access_token, refresh_token: d.refresh_token });
+      if (error) throw xatoAyir(error);
+      holat.sessiya = data.session;
+      if (eski && eski !== d.access_token) so("/auth/v1/logout?scope=local", eski).catch(() => { });   // almashgan eski sessiya ochiq qolmasin
+      if (boshqa) { keshTozala(); LS.set("da_men", null); API.setSifatida(""); }
+      LS.set("da_login", login);
+      LS.set("da_pin_vaqt", j.pinHam || j.pinOrnat ? null : String(Date.now()));
+      return Object.assign({ boshqa }, j);
     },
     async pin(pin) {
       const j = await rpc("pin_tekshir", { p_pin: pin });

@@ -1,6 +1,6 @@
 /* Qish: pingvincha. Umumiy qismi — jonzot.js */
 Jonzot.qosh("pingvin", {
-  nom: "Pingvincha", ish: "choy", kurtka: ["#ffb648", "#f0922a", "#cf6d12"],
+  nom: "Pingvincha", ish: "gulxan", qor: "chana", kurtka: ["#ffb648", "#f0922a", "#cf6d12"],
   rang: { tana: ["#4b74ac", "#2c4a7c", "#1b2f55"], qorin: ["#fff", "#f2f6fc", "#c9d8ec"] },
   oyoq: (u, s) => `<path transform="scale(${s} 1)" d="M5 .8C3 0 3-4.500 7-6C11-7.500 18-5 17 0L15 .8Z" fill="${u("s")}"/><path transform="scale(${s} 1)" d="M9.500 .3v-3M13.500 0v-2.500" stroke="#c65f07" stroke-linecap="round"/>`,
   qol: (u, s) => `<path d="M0-3C${s * 7}-1 ${s * 10} 9 ${s * 7.5} 21C${s * 6.5} 25 ${s * 2.5} 24.500 ${s * .5} 20C${-s * 2} 13 ${-s * 3} 3 0-3Z" fill="${u("t")}"/><path d="M${s * 2} 1C${s * 6} 5 ${s * 7} 12 ${s * 6} 19" stroke="#7ea6d8" fill="none" opacity=".55" stroke-linecap="round"/>`,
