@@ -6,6 +6,11 @@
 --   • Ish bajarilgan bo'lsa (dars belgilandi, so'rov hal bo'ldi) qizili ko'rilmasa ham o'chadi. Bajarilmasa keyingi eslatma yana qizartiradi
 -- =====================================================================
 alter table public.bildirishnomalar add column bolimlar text[] not null default '{}';
+-- Xabarlar sahifasi ichidagi bo'limlar (Eslatmalar, Reestr, Ota-onalar…): xabar o'z bo'limida ochib ko'rilganmi. «Hammasi» ochilganda o'zgarmaydi: yangi xabar qaysi bo'limda ekani ko'rinib turadi
+alter table public.bildirishnomalar add column tab_oqildi boolean not null default false;
+update public.bildirishnomalar set tab_oqildi = true where oqildi;
+create function public.bildirishnoma_qayta() returns trigger language plpgsql set search_path = '' as $$ begin new.tab_oqildi := false; return new; end $$;
+create trigger qayta before update of oqildi on public.bildirishnomalar for each row when (old.oqildi and not new.oqildi) execute function public.bildirishnoma_qayta();   -- kechki reestr xabari yangilansa, yana yangi
 
 -- So'rov xabarlari «So'rovlar» bo'limini qizartiradi (yozadigan funksiyalar o'zgarmaydi)
 create function public.bildirishnoma_bolim() returns trigger language plpgsql set search_path = '' as $$
@@ -40,13 +45,17 @@ create function public.xabar_meniki(c jsonb) returns setof public.bildirishnomal
 create function public.xabar_hal(m jsonb) returns boolean language sql stable security definer set search_path = '' as $$
   select case when m ? 'darslar' then not exists (select 1 from jsonb_array_elements_text(m -> 'darslar') z(id) join public.darslar d on d.id = z.id::int
                                                    where d.holat = 'rejada' and not public.dars_otildi(d.id)) else coalesce((m ->> 'hal')::boolean, false) end $$;
--- Menyudagi belgilar: o'qilmagan xabarlar soni va qizaradigan bo'limlar
+-- Kutayotgan so'rov qolganmi (turi bo'yicha); so'rov bo'lmagan xabarlar uchun doim ha
+create function public.xabar_kutadi(p_turi text) returns boolean language sql stable security definer set search_path = '' as $$
+  select case p_turi when 'xodim_sorov' then exists (select 1 from public.xodim_ulanish where holat = 'kutilmoqda') when 'ota_ona_sorov' then exists (select 1 from public.ota_ona_farzand where holat = 'kutilmoqda')
+                     when 'ota_ona_matn' then exists (select 1 from public.ota_ona_matn_sorov where holat = 'kutilmoqda') when 'kurs_ariza' then exists (select 1 from public.kurs_ariza where holat = 'kutilmoqda') else true end $$;
+-- Belgilar: bildirishnoma — o'qilmagan xabarlar soni, qizil — menyuda qizaradigan bo'limlar, tablar — Xabarlar ichida hali o'z bo'limida ko'rilmagan xabar turlari
 create function public.xabar_belgi(c jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
-  with x as materialized (select b.oqildi, b.bolimlar from public.xabar_meniki(c) b where (not b.oqildi or b.bolimlar <> '{}') and not public.xabar_hal(b.malumot))
+  with x as materialized (select b.turi, b.oqildi, b.tab_oqildi, b.bolimlar from public.xabar_meniki(c) b where (not b.oqildi or not b.tab_oqildi or b.bolimlar <> '{}') and not public.xabar_hal(b.malumot))
   select jsonb_build_object('bildirishnoma', (select count(*) from x where not oqildi),
+    'tablar', coalesce((select jsonb_agg(t.turi order by t.turi) from (select distinct turi from x where not tab_oqildi) t where public.xabar_kutadi(t.turi)), '[]'),
     'qizil', coalesce((select jsonb_agg(distinct q.b) from x, unnest(x.bolimlar) q(b)
-       where q.b <> 'sorovlar' or exists (select 1 from public.xodim_ulanish where holat = 'kutilmoqda') or exists (select 1 from public.ota_ona_farzand where holat = 'kutilmoqda')
-          or exists (select 1 from public.ota_ona_matn_sorov where holat = 'kutilmoqda') or exists (select 1 from public.kurs_ariza where holat = 'kutilmoqda')), '[]')) $$;
+       where q.b <> 'sorovlar' or exists (select 1 from unnest(array['xodim_sorov', 'ota_ona_sorov', 'ota_ona_matn', 'kurs_ariza']) z where public.xabar_kutadi(z))), '[]')) $$;
 
 -- Sayt: belgilarni yangilash; korildi — hozir ochilgan bo'lim, uning qizili o'chadi
 create function public.sayt_belgilar(p jsonb default '{}') returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -65,13 +74,13 @@ declare c jsonb := public.sayt_ctx(p);
 begin
   if coalesce((c ->> 'kassir')::boolean, false) then perform public.xato_kod('Xabarlar admin va o''qituvchilar uchun', 'RUXSAT'); end if;
   if coalesce((p ->> 'oqildi')::boolean, false) then
-    update public.bildirishnomalar set oqildi = true where not oqildi and id <= coalesce((p ->> 'gacha')::bigint, 9223372036854775807)
+    update public.bildirishnomalar set oqildi = true, tab_oqildi = tab_oqildi or coalesce(p ->> 'oqilganTuri', '') <> '' where not (oqildi and tab_oqildi) and id <= coalesce((p ->> 'gacha')::bigint, 9223372036854775807)
        and turi like coalesce(p ->> 'oqilganTuri', '') || '%' and id in (select id from public.xabar_meniki(c));
   end if;
   return public.xabar_belgi(c) || jsonb_build_object(
     'oqilmagan', public.xabar_belgi(c) -> 'bildirishnoma',
     'royxat', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'turi', turi, 'sarlavha', sarlavha, 'matn', coalesce(matn, ''), 'havola', coalesce(havola, ''),
-                 'oqildi', oqildi or hal, 'hal', hal, 'vaqt', vaqt, 'malumot', malumot) order by id desc)
+                 'oqildi', oqildi or hal, 'tabOqildi', tab_oqildi or hal, 'hal', hal, 'vaqt', vaqt, 'malumot', malumot) order by id desc)
                  from (select b.*, public.xabar_hal(b.malumot) hal from public.xabar_meniki(c) b where (p ->> 'turi') is null or b.turi like (p ->> 'turi') || '%' order by b.id desc limit 60) b), '[]'));
 end $$;
 
@@ -215,7 +224,7 @@ update public.sozlamalar set izoh = 'Eslatmalar (telefonga va saytdagi xabarlarg
 
 do $$ declare f regprocedure; begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'push'::regnamespace
-                or (p.pronamespace = 'public'::regnamespace and p.proname in ('bildirishnoma_bolim', 'bildirishnoma_bot', 'xabar_meniki', 'xabar_hal', 'xabar_belgi', 'sayt_belgilar', 'sayt_bildirishnomalar', 'sayt_men')) loop
+                or (p.pronamespace = 'public'::regnamespace and p.proname in ('bildirishnoma_bolim', 'bildirishnoma_qayta', 'bildirishnoma_bot', 'xabar_kutadi', 'xabar_meniki', 'xabar_hal', 'xabar_belgi', 'sayt_belgilar', 'sayt_bildirishnomalar', 'sayt_men')) loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
   end loop;
 end $$;

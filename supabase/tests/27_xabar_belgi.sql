@@ -91,6 +91,25 @@ select pg_temp.ok(pg_temp.b(41) = '2 / davomat,sorovlar', 'yangi so''rov: So''ro
 select pg_temp.ok(pg_temp.b(41, '{"korildi":"sorovlar"}') = '2 / davomat', 'ochildi: o''chdi');
 update public.bildirishnomalar set bolimlar = '{sorovlar}' where turi = 'kurs_ariza'; update public.kurs_ariza set holat = 'rad';
 select pg_temp.ok(pg_temp.b(41) = '2 / davomat', 'kutayotgan so''rov qolmasa bo''lim qizarmaydi');
+-- Xabarlar ichidagi bo'limlar: «Hammasi» ochilsa turadi, o'zi ochilsa o'chadi
+create or replace function pg_temp.tb(k int) returns text language plpgsql as $$ begin perform pg_temp.kim(k); return coalesce((select string_agg(z, ',' order by z) from jsonb_array_elements_text(public.sayt_belgilar() -> 'tablar') z), ''); end $$;
+delete from public.bildirishnomalar;
+insert into public.bildirishnomalar (turi, sarlavha, vaqt) values ('reestr_kechki', 'K', pg_temp.t('2026-12-24 15:00')), ('reestr_toldi', 'T', pg_temp.t('2026-12-24 15:01')), ('ota_ona_uzildi', 'U', pg_temp.t('2026-12-24 15:02')), ('ota_ona_sorov', 'S', pg_temp.t('2026-12-24 15:03'));
+insert into public.bildirishnomalar (kimga, turi, sarlavha, malumot, vaqt) select '80000000-0000-0000-0000-000000000041', 'eslatma_admin_davomat', 'E', jsonb_build_object('darslar', jsonb_build_array(id)), pg_temp.t('2026-12-24 15:04') from public.darslar where guruh_id = 3 and sana = '2026-12-24';
+select pg_temp.ok(pg_temp.tb(41) = 'eslatma_admin_davomat,ota_ona_uzildi,reestr_kechki,reestr_toldi', 'bo''limlar: ' || pg_temp.tb(41) || ' (kutayotgan so''rovi yo''q bo''lgani qizarmaydi)');
+select pg_temp.x(41, '{"oqildi":true,"oqilganTuri":""}') \g /dev/null
+select pg_temp.ok(pg_temp.b(41) = '0 / ' and pg_temp.tb(41) = 'eslatma_admin_davomat,ota_ona_uzildi,reestr_kechki,reestr_toldi', '«Hammasi» ochildi: Xabarlar qizili o''chdi, ichidagi bo''limlar turibdi');
+select pg_temp.ok(not (select (z ->> 'tabOqildi')::boolean from jsonb_array_elements(pg_temp.x(41, '{"turi":"reestr_kechki"}') -> 'royxat') z), 'bo''lim ichida «yangi» bo''lib ko''rinadi');
+select pg_temp.x(41, '{"oqildi":true,"oqilganTuri":"reestr_kechki"}') \g /dev/null
+select pg_temp.ok(pg_temp.tb(41) = 'eslatma_admin_davomat,ota_ona_uzildi,reestr_toldi', 'Kelmaganlar ochildi: faqat o''ziniki o''chdi');
+select pg_temp.x(41, '{"oqildi":true,"oqilganTuri":"reestr"}') \g /dev/null
+select pg_temp.ok(pg_temp.tb(41) = 'eslatma_admin_davomat,ota_ona_uzildi', 'Reestr ochildi: ichidagilari ham o''chdi');
+update public.bildirishnomalar set oqildi = false where turi = 'reestr_kechki';
+select pg_temp.ok(pg_temp.tb(41) = 'eslatma_admin_davomat,ota_ona_uzildi,reestr_kechki' and pg_temp.b(41) = '1 / ', 'kechki xabar yangilansa yana qizaradi');
+insert into public.davomat (dars_id, yozilish_id, keldi) select id, guruh_id, true from public.darslar where guruh_id = 3 and sana = '2026-12-24';
+select pg_temp.ok(pg_temp.tb(41) = 'ota_ona_uzildi,reestr_kechki', 'davomat olindi: Eslatmalar qizili ham o''chdi');
+delete from public.davomat where yozilish_id = 3;
+select pg_temp.ok(pg_temp.tb(43) = '', 'ustozga admin bo''limlari kelmaydi');
 -- eski darslar va admin ishlari
 delete from public.bildirishnomalar; delete from public.narxlar where yozilish_id = 1; delete from public.oqituvchi_ulush where xodim_id = '80000000-0000-0000-0000-000000000043';
 select set_config('app.bugun', '2026-12-28', true) \g /dev/null

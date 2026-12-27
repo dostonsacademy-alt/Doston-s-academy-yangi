@@ -24,10 +24,13 @@
   const xabarlimi = m => !m.kassir && !API.MINI && (!m.sifatida || m.sifatida === m.foy.ism);   // admin boshqa ustoz ko'rinishida bo'lsa — yo'q
   const bolimNomi = h => h === "#/" ? "bosh" : h.slice(2);
   const qizilmi = h => xabarlimi(App.men) && (h === "#/xabarlar" ? (App.men.bildirishnoma || 0) > 0 : (App.men.qizil || []).includes(bolimNomi(h)));
+  // Xabarlar ichidagi bo'lim (filtr): shu turdagi xabar kelib, o'sha bo'limda hali ko'rilmagan. «Hammasi» qizarmaydi
+  App.tabQizil = k => !!k && ((App.men && App.men.tablar) || []).some(t => t.startsWith(k));
   App.belgilar = j => {
     const m = App.men;
     if (!m || !j) return;
-    ["bildirishnoma", "qizil", "sorovSoni"].forEach(k => { if (j[k] !== undefined) m[k] = j[k]; });
+    ["bildirishnoma", "qizil", "tablar", "sorovSoni"].forEach(k => { if (j[k] !== undefined) m[k] = j[k]; });
+    document.querySelectorAll("[data-tab]").forEach(a => a.classList.toggle("qiz", App.tabQizil(a.dataset.tab)));
     if (!xabarlimi(m)) return;
     const n = m.bildirishnoma || 0, b = document.querySelector("#qongiroq .nishon");
     if (b) { b.textContent = n > 99 ? "99+" : n || ""; b.hidden = !n; }
@@ -433,7 +436,7 @@
       return;   // internet xatosini sahifaning o'zi ko'rsatadi
     }
     if (App.men !== s) return;
-    const asos = m => JSON.stringify(Object.assign({}, m, { yangilandi: 0, bildirishnoma: 0, qizil: 0, sorovSoni: 0, kelajakSinx: 0, hisobQoldi: 0 }));
+    const asos = m => JSON.stringify(Object.assign({}, m, { yangilandi: 0, bildirishnoma: 0, qizil: 0, tablar: 0, sorovSoni: 0, kelajakSinx: 0, hisobQoldi: 0 }));
     if (asos(s) !== asos(j) || s.sorovSoni !== j.sorovSoni) { App.men = j; qobiq(); await sahifalarTayyor; route(); return; }
     Object.assign(App.men, j); App.belgilar(j); belgiV = Date.now(); if (j.kelajakSinx !== undefined) App.kelajakVaqt(j.kelajakSinx);
   }
