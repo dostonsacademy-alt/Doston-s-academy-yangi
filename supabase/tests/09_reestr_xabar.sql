@@ -91,7 +91,7 @@ select set_config('app.bugun', '2026-12-20', true), set_config('app.soat', '12',
 select pg_temp.yukla('{2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3}', '{2,2,2,2,2,2,1,1,3,3,3,3,3,3}', '{1,1,1,1,1,1,1,1,3,3,3,3,3,3}', '{1,2,3,4,5,6,7}') \g /dev/null
 select case when k.umumiy = 14 and k.keldi = 14 then 'PASS' else 'FAIL' end || '  har kuni dars: umumiy — oylik reja 14, keldi 14 dan oshmaydi: ' || k.keldi || '/' || k.umumiy
   from public.kelajak_yozilish('2026-12-01') k where k.yozilish_id = 961;
-select case when h.summa = coalesce(y.reestr_tarif, 659200) then 'PASS' else 'FAIL' end || '  reja to''ldi — to''liq tarif: ' || h.summa
+select case when h.summa = round(coalesce(y.reestr_tarif, 659200) * 20 / 31.0) then 'PASS' else 'FAIL' end || '  har kuni dars qo''yilgan: Kelajak edu kabi 20 / 31: ' || h.summa
   from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where h.yozilish_id = 961 and h.oy = '2026-12-01';
 select case when (h.keldi, h.reja) = (20, 14) then 'PASS' else 'FAIL' end || '  reestr_holat: kelgan 20 (cheklanmagan), reja 14'
   from public.reestr_holat('2026-12-01', '2026-12-20') h where h.yozilish_id = 961;

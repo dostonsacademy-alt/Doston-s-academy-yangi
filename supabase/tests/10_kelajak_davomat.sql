@@ -45,6 +45,6 @@ select case when (select vazifa from public.davomat v join public.darslar d on d
 select pg_temp.yukla('{"2026-12-02": 1, "2026-12-04": 2}') \g /dev/null
 select case when pg_temp.jurnal() = '01:✗ 03:✓ 05:· 08:· 10:· 12:·' then 'PASS' else 'FAIL' end || '  Kelajak''da kamaydi — jurnal ham: ' || pg_temp.jurnal();
 -- Pul davomatga emas, Kelajak edu'ga bog'liq: 1 / 13
-select case when h.summa = public.yaxlit(coalesce(y.reestr_tarif, 659200)::numeric * 1 / 13, 1000) then 'PASS' else 'FAIL' end || '  pul Kelajak bo''yicha (1 / 13): ' || h.summa
+select case when h.summa = round(coalesce(y.reestr_tarif, 659200)::numeric * 1 / 13) then 'PASS' else 'FAIL' end || '  pul Kelajak bo''yicha (1 / 13): ' || h.summa
   from public.oylik_hisob h join public.yozilishlar y on y.id = h.yozilish_id where h.yozilish_id = 991 and h.oy = '2026-12-01';
 rollback;
