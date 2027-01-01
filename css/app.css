@@ -298,6 +298,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 /* ---------- Reestr davomat jadvali ---------- */
 .rj .grid-j td.cl { font-weight: 700; min-width: 34px; height: 34px; user-select: none; }
 .rj .grid-j td.cl.t2 { color: var(--faint); background: var(--line2); }
+.rj-iz { display: block; max-width: 230px; margin-top: 2px; font-size: 11px; line-height: 1.3; color: var(--muted); white-space: normal; }
 .rj .grid-j td.cl.qulf { cursor: default; opacity: .55; }
 .rj .grid-j th.bugun { color: var(--blue); }
 .rj .grid-j tfoot td { border-top: 2px solid var(--line); }
